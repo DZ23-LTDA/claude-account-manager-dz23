@@ -8,7 +8,7 @@ $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $git = (Get-Command git -ErrorAction Stop).Source
 if ([string]::IsNullOrWhiteSpace($OutputDirectory)) { $OutputDirectory = Join-Path $PSScriptRoot '..\release' }
-$output = [IO.Path]::GetFullPath((Join-Path $repo $OutputDirectory))
+$output = if ([IO.Path]::IsPathRooted($OutputDirectory)) { [IO.Path]::GetFullPath($OutputDirectory) } else { [IO.Path]::GetFullPath((Join-Path $repo $OutputDirectory)) }
 
 $status = & $git -C $repo status --porcelain --untracked-files=all
 if ($LASTEXITCODE -ne 0) { throw 'Não foi possível consultar o estado Git.' }
