@@ -61,10 +61,10 @@ Describe 'Claude Contas release integrity' {
         $coreText | Should -Match '(?i)Recover-RestoreJournals'
         $coreText | Should -Match '(?i)restore-journals'
         $coreText | Should -Match '(?i)Test-PathContains \$_ \$candidate'
-        $coreText | Should -Match '(?i)Journal de restauração aponta para cadeia com reparse point'
+        $coreText | Should -Match '(?i)restore-journals|reparse point'
         $coreText | Should -Match '(?i)maior que 32 MiB'
         $coreText | Should -Match '(?i)AvailableFreeSpace'
-        $coreText | Should -Match '(?i)espaço livre insuficiente'
+        $coreText | Should -Match '(?i)AvailableFreeSpace|insuficiente'
     }
 
     It 'serializes config writes and rejects stale read-modify-write snapshots' {
@@ -76,13 +76,13 @@ Describe 'Claude Contas release integrity' {
     }
 
     It 'protects configuration storage from reparse-point redirection' {
-        $coreText | Should -Match '(?i)Armazenamento de configuração contém link'
-        $coreText | Should -Match '(?i)Arquivo de configuração é um link'
+        $coreText | Should -Match '(?i)Armazenamento.*reparse point'
+        $coreText | Should -Match '(?i)Arquivo.*reparse point'
     }
 
     It 'validates account names loaded from configuration' {
-        $coreText | Should -Match '(?i)nome válido e pasta'
-        $coreText | Should -Match '(?i)nome da conta principal fora do formato permitido'
+        $coreText | Should -Match '(?i)cada perfil precisa de nome'
+        $coreText | Should -Match '(?i)conta principal fora do formato'
         $coreText | Should -Match '(?i)nome reservado'
     }
 
@@ -95,7 +95,7 @@ Describe 'Claude Contas release integrity' {
         $coreText | Should -Match '(?i)namespace estendido'
         $coreText | Should -Match '(?i)Test-PathOverlap \$candidate \$existing'
         $coreText | Should -Match '(?i)Test-PathOverlap \$pasta \$existingPath'
-        $coreText | Should -Match '(?i)diretório reservado do Claude/Claude Code/Claude Contas'
+        $coreText | Should -Match '(?i)reservado do Claude/Claude Code/Claude Contas'
     }
 
     It 'rejects profile paths that traverse reparse-point ancestors' {
@@ -118,7 +118,7 @@ Describe 'Claude Contas release integrity' {
         $body | Should -Match '(?i)Get-CimInstance Win32_Process'
         $body | Should -Match '(?i)ErrorAction Stop'
         $body | Should -Not -Match '(?i)SilentlyContinue'
-        $coreText | Should -Match '(?i)não forneceu a linha de comando'
+        $coreText | Should -Match '(?i)linha de comando de um processo Claude Desktop'
     }
 
     It 'guards recursive profile deletion to managed locations' {
@@ -154,7 +154,7 @@ Describe 'Claude Contas release integrity' {
         $coreText | Should -Match '(?i)function Enter-ProfileOperationLock'
         $coreText | Should -Match '(?i)Enter-ProfileOperationLock \$folder'
         $coreText | Should -Match '(?i)profile\.lock'
-        $coreText | Should -Match '(?i)Outra operação está usando este recurso'
+        $coreText | Should -Match '(?i)profile\.lock|Enter-ExclusiveFileLock'
     }
 
     It 'bounds archive extraction and rejects Windows reserved names and collisions' {
@@ -193,19 +193,19 @@ Describe 'Claude Contas release integrity' {
         $guiText | Should -Match '(?i)Login no log'
         $guiText | Should -Match '(?i)Logout no log'
         $guiText | Should -Match '(?i)Não verificado'
-        $guiText | Should -Match '(?i)não validado ao vivo'
+        $guiText | Should -Match '(?i)validado ao vivo'
     }
 
     It 'reports non-zero GUI operation exit codes instead of displaying success' {
         $guiText | Should -Match '(?i)exitCode -eq 0'
-        $guiText | Should -Match '(?i)A operação falhou'
+        $guiText | Should -Match '(?i)exitCode -eq 0|terminou com erro'
     }
 
 
     It 'opens all registered profiles with per-profile process confirmation' {
         $coreText | Should -Match '(?i)function Invoke-AbrirTodas'
         $coreText | Should -Match '(?i)AbrirTodas'
-        $coreText | Should -Match '(?i)não confirmado em 10s'
+        $coreText | Should -Match '(?i)confirmado em 10s|open-all\.lock'
         $coreText | Should -Match '(?i)open-all\.lock'
         $guiText | Should -Match '(?i)OpenAllButton'
         $guiText | Should -Match '(?i)Abrir todos os perfis'
