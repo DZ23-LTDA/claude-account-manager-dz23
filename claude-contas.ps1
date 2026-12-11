@@ -65,6 +65,7 @@ param(
     # Optional isolated root for tests and disposable installations. When omitted,
     # the historical per-user locations below remain unchanged for compatibility.
     [string]$DataRoot,
+    [switch]$TestMode,
     [ValidateSet('', 'pt', 'en')][string]$Idioma = '',
     [switch]$Versao
 )
@@ -76,6 +77,17 @@ $REPO     = ''
 $REPO_RAW = ''
 
 $UsingDataRoot = -not [string]::IsNullOrWhiteSpace($DataRoot)
+if ($TestMode -and -not $UsingDataRoot) { throw 'TestMode requires an explicit DataRoot.' }
+if ($TestMode) {
+    $tempRoot = [IO.Path]::GetFullPath($env:TEMP).TrimEnd('\') + '\'
+    $candidateRoot = [IO.Path]::GetFullPath($DataRoot).TrimEnd('\') + '\'
+    if (-not $candidateRoot.StartsWith($tempRoot, [StringComparison]::OrdinalIgnoreCase)) {
+        throw 'TestMode DataRoot must be inside the current user TEMP directory.'
+    }
+    if ($Abrir -or $AbrirTodas -or $Entrar -or $Adicionar -or $Remover -or $Renomear -or $Backup -or $Restaurar -or $Reparar -or $Atualizar -or $Instalar -or $Agendar -or $Desagendar -or $Manutencao -or $Testar) {
+        throw 'TestMode blocks operations that interact with the real Claude app, Windows tasks, shortcuts, or user profiles.'
+    }
+}
 $Base        = if ($UsingDataRoot) { [IO.Path]::GetFullPath($DataRoot) } else { Join-Path $env:LOCALAPPDATA 'ClaudeContas' }
 $ScriptPath  = Join-Path $Base 'claude-contas.ps1'
 $ConfigFile  = Join-Path $Base 'contas.json'
@@ -83,8 +95,8 @@ $LogFile     = Join-Path $Base 'claude-contas.log'
 $IconDir     = Join-Path $Base 'icones'
 $PerfisDir   = if ($UsingDataRoot) { Join-Path $Base 'perfis' } else { Join-Path $env:USERPROFILE 'ClaudeContas' }
 $BackupDir   = Join-Path $Base 'backups'
-$DefaultProfileDir = Join-Path $env:LOCALAPPDATA 'Claude'
-$AliasPath   = Join-Path $env:LOCALAPPDATA 'Microsoft\WindowsApps\claude-desktop.exe'
+$DefaultProfileDir = if ($TestMode) { Join-Path $Base 'principal' } else { Join-Path $env:LOCALAPPDATA 'Claude' }
+$AliasPath   = if ($TestMode) { Join-Path $Base 'bin\claude-desktop.exe' } else { Join-Path $env:LOCALAPPDATA 'Microsoft\WindowsApps\claude-desktop.exe' }
 $TaskName    = 'Claude Contas - Manutencao'
 $SkillDir    = if ($UsingDataRoot) { Join-Path $Base 'skill' } else { Join-Path $env:USERPROFILE '.claude\skills\claude-contas' }
 $MaxNumero   = 9
@@ -1776,6 +1788,53 @@ function Invoke-Renomear([string]$antigo, [string]$novo) {
     } finally { $lifecycleLock.Dispose() }
 }
 
+function Invoke-TestRootDiagnostics {
+    $root = [IO.Path]::GetFullPath($Base).TrimEnd('\')
+    if (-not (Test-Path -LiteralPath $root)) {
+        New-Item -ItemType Directory -Path $root -Force | Out-Null
+    }
+    if (Test-PathChainHasReparsePoint $root) {
+        throw 'Test root contains a reparse-point ancestor; isolated test aborted.'
+    }
+
+    $managedPaths = @{
+        Program = $ScriptPath
+        Config = $ConfigFile
+        Log = $LogFile
+        Icons = $IconDir
+        Profiles = $PerfisDir
+        Backups = $BackupDir
+        DefaultProfile = $DefaultProfileDir
+        Launcher = $AliasPath
+        Skill = $SkillDir
+        Locks = (Join-Path $Base 'locks')
+        Staging = (Join-Path $Base 'restore-journals')
+    }
+    foreach ($entry in $managedPaths.GetEnumerator()) {
+        $full = [IO.Path]::GetFullPath([string]$entry.Value)
+        if (-not $full.StartsWith(($root + '\'), [StringComparison]::OrdinalIgnoreCase)) {
+            throw "Managed path '$($entry.Key)' escapes the isolated DataRoot."
+        }
+    }
+
+    foreach ($directory in @($root, $PerfisDir, $BackupDir, $DefaultProfileDir, $SkillDir,
+            (Join-Path $Base 'locks'), (Join-Path $Base 'restore-journals'))) {
+        New-Item -ItemType Directory -Path $directory -Force | Out-Null
+    }
+
+    $null = Get-Config
+    if (-not (Test-Path -LiteralPath $ConfigFile -PathType Leaf)) {
+        throw 'Isolated configuration was not created inside DataRoot.'
+    }
+    Write-Log 'isolated DataRoot diagnostic completed'
+    if (-not (Test-Path -LiteralPath $LogFile -PathType Leaf)) {
+        throw 'Isolated log was not created inside DataRoot.'
+    }
+
+    Say (T 'Raiz de teste isolada validada; nenhuma integração real foi acessada.' 'Isolated test root validated; no real integration was accessed.') 'Green'
+    return 0
+}
+
 function Invoke-Diagnostico {
     $problems = 0
     Say ''
@@ -2105,6 +2164,10 @@ function Show-Menu {
 try {
     Recover-RestoreJournals
     if ($Versao)      { $ToolVersion; return }
+    if ($TestMode) {
+        if ($Diagnostico) { exit (Invoke-TestRootDiagnostics) }
+        throw 'TestMode supports only -Diagnostico or -Versao.'
+    }
     if ($Abrir)       { Invoke-Abrir $Abrir; return }
     if ($AbrirTodas)  { if (-not (Invoke-AbrirTodas)) { exit 1 }; return }
     if ($Backup)      { [void](Backup-Profile $Backup); return }
