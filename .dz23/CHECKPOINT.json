@@ -22,7 +22,7 @@
     "D6": "PowerShell mantido até N1; migração avaliada por ADR medida"
   },
   "baseline": {
-    "commit": "cfef310",
+    "commit": "e0cc01d",
     "tracked_files": 65,
     "os": "Windows 11 Pro",
     "build": "26300",
@@ -115,6 +115,18 @@
       "exit_code": 0,
       "artifact": "tests/Behavior.Tests.ps1",
       "note": "First free profile number after fixture slots 2..13 is 14 and color 14 is deterministic; no fixed maximum remains in runtime."
+    },
+    {
+      "id": "nuc-04-config-corruption",
+      "command": "Invoke-Pester -Path .\\tests\\NUC-04.Tests.ps1",
+      "environment": "Windows PowerShell; Pester local",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "runtime_seconds": 52.95,
+      "artifact": "tests/NUC-04.Tests.ps1",
+      "note": "Invalid JSON is preserved, copied to a corruption backup, and rejected without silent reset."
     }
   ],
   "verified": [],

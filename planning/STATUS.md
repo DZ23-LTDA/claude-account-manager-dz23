@@ -36,6 +36,7 @@ Os documentos V3 também estão na raiz da pasta de trabalho. V3 substitui V1/V2
 - VIA-01: inventário estruturado somente leitura detectou instalação legada e launcher; não leu credenciais nem iniciou processo.
 - SEG-01: threat model STRIDE estruturado em `planning/THREAT-MODEL.md`; revisão independente, controles de runtime e SEG-05 ainda pendentes.
 - NUC-03: teto arbitrário de 8 perfis removido; fixture com slots 2..13 retorna 14 e cor determinística, 5 testes aprovados.
+- NUC-04: corrupção de `contas.json` preservada em backup e rejeitada sem reset silencioso, 1 teste aprovado.
 - Git: baseline local criado em a325d80.
 - As verificações de parser/Pester foram executadas, mas ainda não promovidas a VERIFIED pelo protocolo de evidência e Test-Gate V3.
 
