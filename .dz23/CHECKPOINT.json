@@ -22,7 +22,7 @@
     "D6": "PowerShell mantido até N1; migração avaliada por ADR medida"
   },
   "baseline": {
-    "commit": "9a18c54a2f7615206bbcbfcc321526a689bdc6f5",
+    "commit": "73b5937",
     "tracked_files": 65,
     "os": "Windows 11 Pro",
     "build": "26300",
@@ -76,6 +76,18 @@
       "running_process_version": "18.57950.2",
       "desktop_processes_observed": 22,
       "note": "Snapshot only. Does not prove when an update happened or whether any task was interrupted."
+    },
+    {
+      "id": "nuc-01-isolated-root",
+      "command": "Invoke-Pester -Path .\\tests\\NUC-01.Tests.ps1",
+      "environment": "Windows PowerShell; Pester local",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "runtime_seconds": 55.43,
+      "artifact": "tests/NUC-01.Tests.ps1",
+      "note": "DataRoot parameter and isolated filesystem boundary verified; no Claude process was started."
     }
   ],
   "verified": [],
@@ -99,7 +111,7 @@
     "manual owner login/account confirmation for VIA-03/VIA-04/E3/E4",
     "N2 certificate, endpoint, clean VM, Windows 10 and ARM64"
   ],
-  "next_experiment": "Complete G0 evidence and PSScriptAnalyzer; then implement NUC-01 with a test-root override before running any manager command that writes under LOCALAPPDATA. Do not run E1 until an isolated test launch cannot affect the owner's active Claude sessions.",
+  "next_experiment": "Complete G0 evidence and PSScriptAnalyzer; then extend NUC-01 coverage to the GUI and proceed to QA-01. Do not run E1 until an isolated test launch cannot affect the owner's active Claude sessions.",
   "secrets_scan": "PASS_NAME_ONLY_SCAN_NO_VALUES_RECORDED",
-  "tree_state": "CLEAN_AFTER_G0_COMMIT_EXPECTED"
+  "tree_state": "CLEAN_AFTER_NUC01_COMMIT_EXPECTED"
 }

@@ -2,7 +2,7 @@
 
 Data: 2026-12-11
 Estado do projeto: NOT_RELEASE_READY
-Gate atual: G0 BASELINE (parcial)
+Gate atual: G0 BASELINE (parcial) + NUC-01 implementado (QA pendente)
 
 ## Fonte de verdade
 
@@ -32,6 +32,7 @@ Os documentos V3 também estão na raiz da pasta de trabalho. V3 substitui V1/V2
 - Parser PowerShell 5.1: 14 arquivos PowerShell analisados, 0 erros.
 - Pester 3.4.0: 35 aprovados, 0 falhas, 0 ignorados; artefato planning/evidence-v3-current.xml; execução concluída com exit code 0.
 - Gerador V3: 104 requisitos, 13 áreas, 0 IDs duplicados.
+- NUC-01: `-DataRoot` opcional implementado; teste isolado 3 aprovados, 0 falhas; nenhum processo Claude foi iniciado.
 - Git: baseline local criado em a325d80.
 - As verificações de parser/Pester foram executadas, mas ainda não promovidas a VERIFIED pelo protocolo de evidência e Test-Gate V3.
 
@@ -51,7 +52,7 @@ A função atual Get-ClaudeVersion retorna 19.9903.1 pela pasta instalada mais a
 ## Próximas fatias
 
 1. Concluir G0: PSScriptAnalyzer, revisão de licença/termos, threat model, inventário e evidência estruturada.
-2. Fechar NUC-01 com raiz configurável e testes que provem que a raiz real permanece inalterada.
+2. Estender a cobertura de NUC-01 à GUI e aos fluxos de instalação sem tocar a raiz real.
 3. Reexecutar QA-01 com versões fixadas de Pester/PSScriptAnalyzer quando o canal confiável estiver disponível.
 4. G0.5 E1/E2 só após ambiente de teste seguro sem risco de roteamento para as instâncias ativas do proprietário.
 5. Preparar roteiros manuais E3/E4/VIA-03/VIA-04 sem acessar credenciais.
