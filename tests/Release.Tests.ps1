@@ -27,10 +27,10 @@ Describe 'Claude Contas release integrity' {
         $guiText | Should -Match '(?i)2\.5\.0'
     }
 
-    It 'does not wrap profile numbers after the maximum is reached' {
+    It 'allocates profile numbers without an arbitrary maximum' {
         $body = [regex]::Match($coreText,'function Get-NextNumero\(\$cfg\) \{(?<body>[\s\S]*?)\n\}').Groups['body'].Value
-        $body | Should -Match '(?i)throw'
-        $body | Should -Not -Match '(?i)return \(\(\$cfg\.contas\.Count\)'
+        $body | Should -Match '(?i)for\s*\(\$n\s*=\s*2;\s*;\s*\$n\+\+\)'
+        $body | Should -Not -Match '(?i)MaxNumero|limite de 8|até 8'
     }
 
     It 'writes configuration through a validated temporary file and keeps a backup' {
