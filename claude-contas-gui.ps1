@@ -1,10 +1,18 @@
 ﻿#requires -Version 5.1
 # Claude Contas - WPF management console (Windows PowerShell 5.1)
+[CmdletBinding()]
+param(
+    [string]$DataRoot,
+    [switch]$TestMode
+)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, Microsoft.VisualBasic
-$Core = Join-Path $env:LOCALAPPDATA 'ClaudeContas\claude-contas.ps1'
-$Config = Join-Path $env:LOCALAPPDATA 'ClaudeContas\contas.json'
-$BackupRoot = Join-Path $env:LOCALAPPDATA 'ClaudeContas\backups'
+$UsingDataRoot = -not [string]::IsNullOrWhiteSpace($DataRoot)
+$Base = if ($UsingDataRoot) { [IO.Path]::GetFullPath($DataRoot) } else { Join-Path $env:LOCALAPPDATA 'ClaudeContas' }
+$Core = Join-Path $Base 'claude-contas.ps1'
+$Config = Join-Path $Base 'contas.json'
+$BackupRoot = Join-Path $Base 'backups'
+$MainProfile = if ($UsingDataRoot) { Join-Path $Base 'principal' } else { Join-Path $env:LOCALAPPDATA 'Claude' }
 if (-not (Test-Path -LiteralPath $BackupRoot)) { New-Item -ItemType Directory -Path $BackupRoot -Force | Out-Null }
 if (-not (Test-Path -LiteralPath $Core)) {
     [System.Windows.MessageBox]::Show('O núcleo Claude Contas não está instalado. Execute install.ps1 primeiro.','Claude Contas') | Out-Null
@@ -38,7 +46,9 @@ function Set-Busy([bool]$busy, [string]$message = '') {
     if ($message) { $FooterText.Text = $message }
 }
 function Invoke-Core([string[]]$ArgsText, [bool]$Visible = $true) {
-    $parts = @('-NoProfile','-File',$Core) + $ArgsText
+    $rootArgs = if ($UsingDataRoot) { @('-DataRoot', $Base) } else { @() }
+    if ($TestMode) { $rootArgs += '-TestMode' }
+    $parts = @('-NoProfile','-File',$Core) + $rootArgs + $ArgsText
     $quoted = (($parts | ForEach-Object {
         if ($_ -match '[\x00-\x1f"]') { throw 'Argumento inválido.' }
         '"' + ($_ -replace '(\\+)$','$1$1') + '"'
@@ -82,8 +92,14 @@ $script:BusyTimer.Add_Tick({
     }
 })
 function Get-Selected { return $AccountsGrid.SelectedItem }
+function Test-UnderManagedRoot([string]$candidate) {
+    if (-not $UsingDataRoot) { return $true }
+    if ([string]::IsNullOrWhiteSpace($candidate)) { return $false }
+    $root = [IO.Path]::GetFullPath($Base).TrimEnd('\') + '\'
+    try { return ([IO.Path]::GetFullPath($candidate).StartsWith($root, [StringComparison]::OrdinalIgnoreCase)) } catch { return $false }
+}
 function Get-ProfileFolder($cfg, $row) {
-    if ([int]$row.numero -eq 1) { return Join-Path $env:LOCALAPPDATA 'Claude' }
+    if ([int]$row.numero -eq 1) { return $MainProfile }
     $c = @($cfg.contas | Where-Object { [string]::Equals([string]$_.nome,[string]$row.nome,[StringComparison]::OrdinalIgnoreCase) }) | Select-Object -First 1
     if ($c) { return [string]$c.pasta }
     return $null
@@ -104,7 +120,7 @@ function Get-SessionLabel([string]$folder) {
 function Test-ProfileProcess([string]$folder) {
     try {
         $isMain = [IO.Path]::GetFullPath($folder).TrimEnd('\').Equals(
-            [IO.Path]::GetFullPath((Join-Path $env:LOCALAPPDATA 'Claude')).TrimEnd('\'),
+            [IO.Path]::GetFullPath($MainProfile).TrimEnd('\'),
             [StringComparison]::OrdinalIgnoreCase
         )
         $escaped = [regex]::Escape($folder.TrimEnd('\'))
@@ -132,14 +148,15 @@ function Refresh-Accounts {
         if (-not (Test-Path -LiteralPath $Config)) { throw 'Configuração não encontrada. Execute a instalação.' }
         $cfg = Get-Content -LiteralPath $Config -Raw -Encoding UTF8 | ConvertFrom-Json
         $rows = @()
-        $mainFolder = Join-Path $env:LOCALAPPDATA 'Claude'
+        $mainFolder = $MainProfile
         $mainProcess = Test-ProfileProcess $mainFolder
         $mainProcessLabel = if ($null -eq $mainProcess) {'Não verificado'} elseif ($mainProcess) {'Aberto'} else {'Fechado'}
         $rows += [pscustomobject]@{numero=1;nome=$cfg.principal.nome;status=(Get-SessionLabel $mainFolder);processo=$mainProcessLabel;tipo='Principal'}
         foreach ($c in @($cfg.contas | Sort-Object {[int]$_.numero})) {
             $folder = [string]$c.pasta
-            $state = if (-not (Test-Path -LiteralPath $folder)) {'Pasta ausente'} else { Get-SessionLabel $folder }
-            $procState = if (-not (Test-Path -LiteralPath $folder -PathType Container)) {$null} else { Test-ProfileProcess $folder }
+            $insideRoot = Test-UnderManagedRoot $folder
+            $state = if (-not $insideRoot) {'Caminho fora da raiz'} elseif (-not (Test-Path -LiteralPath $folder)) {'Pasta ausente'} else { Get-SessionLabel $folder }
+            $procState = if (-not $insideRoot -or -not (Test-Path -LiteralPath $folder -PathType Container)) {$null} else { Test-ProfileProcess $folder }
             $processLabel = if ($null -eq $procState) {'Não verificado'} elseif ($procState) {'Aberto'} else {'Fechado'}
             $rows += [pscustomobject]@{numero=$c.numero;nome=$c.nome;status=$state;processo=$processLabel;tipo='Extra'}
         }

@@ -44,7 +44,8 @@ $config.Output.Verbosity = 'Detailed'
 $config.TestResult.Enabled = $true
 $config.TestResult.OutputFormat = 'NUnitXml'
 $config.TestResult.OutputPath = Join-Path $outputRoot ("pester-{0}.xml" -f $shell)
-$result = Invoke-Pester -Configuration $config -PassThru
+$config.Run.PassThru = $true
+$result = Invoke-Pester -Configuration $config
 if ($null -eq $result) { throw 'Pester did not return a result object; refusing to report a pass.' }
 $passedCount = [int]$result.PassedCount
 $failedCount = [int]$result.FailedCount

@@ -7,6 +7,7 @@ BeforeAll {
     if (@($errors).Count -gt 0) { throw 'Core parse failed' }
     $paramBlock = $ast.Find({ param($n) $n -is [System.Management.Automation.Language.ParamBlockAst] }, $true)
     $scriptText = Get-Content -LiteralPath $corePath -Raw
+    $guiText = Get-Content -LiteralPath (Join-Path $root 'claude-contas-gui.ps1') -Raw
 }
 
 Describe 'NUC-01 isolated data root' {
@@ -28,7 +29,7 @@ Describe 'NUC-01 isolated data root' {
             [pscustomobject]@{ Path = $_; Exists = Test-Path -LiteralPath $_; Hash = if (Test-Path -LiteralPath $_) { (Get-ChildItem -LiteralPath $_ -Recurse -Force -File -ErrorAction SilentlyContinue | Get-FileHash -Algorithm SHA256 | ForEach-Object Hash) -join ',' } else { '' } }
         }
         try {
-            & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $corePath -Diagnostico -Silencioso -DataRoot $isolated *> $null
+            & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $corePath -TestMode -Diagnostico -Silencioso -DataRoot $isolated *> $null
             # Diagnostics may legitimately return 1 when Claude is not available;
             # isolation is proven by the filesystem boundary, not app readiness.
             $LASTEXITCODE | Should -BeIn @(0, 1)
@@ -40,5 +41,15 @@ Describe 'NUC-01 isolated data root' {
         } finally {
             if (Test-Path -LiteralPath $isolated) { Remove-Item -LiteralPath $isolated -Recurse -Force -ErrorAction SilentlyContinue }
         }
+    }
+
+    It 'routes the GUI through the same optional DataRoot' {
+        $guiText | Should -Match '\[string\]\$DataRoot'
+        $guiText | Should -Match '\$Base\s*=\s*if\s*\(\$UsingDataRoot\)'
+        $guiText | Should -Match '-DataRoot'
+        $guiText | Should -Match '\[switch\]\$TestMode'
+        $guiText | Should -Match '\$rootArgs\s*\+=\s*''-TestMode'''
+        $guiText | Should -Match '\$MainProfile\s*=\s*if\s*\(\$UsingDataRoot\)'
+        $guiText | Should -Match 'Test-UnderManagedRoot'
     }
 }
