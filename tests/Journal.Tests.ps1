@@ -1,12 +1,14 @@
-$ErrorActionPreference = 'Stop'
-$root = Split-Path $PSScriptRoot -Parent
-$tokens = $null; $errors = $null
-$ast = [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $root 'claude-contas.ps1'), [ref]$tokens, [ref]$errors)
-if ($errors.Count) { throw 'Core parse failed' }
-foreach ($name in @('Get-NormalizedPath','Test-PathContains','Test-PathChainHasReparsePoint','Get-RestoreJournalPath','Write-RestoreJournal','Recover-RestoreJournals')) {
-    $node = $ast.Find({ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq $name }, $true)
-    if (-not $node) { throw "Missing function $name" }
-    . ([scriptblock]::Create($node.Extent.Text))
+BeforeAll {
+    $ErrorActionPreference = 'Stop'
+    $root = Split-Path $PSScriptRoot -Parent
+    $tokens = $null; $errors = $null
+    $ast = [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $root 'claude-contas.ps1'), [ref]$tokens, [ref]$errors)
+    if ($errors.Count) { throw 'Core parse failed' }
+    foreach ($name in @('Get-NormalizedPath','Test-PathContains','Test-PathChainHasReparsePoint','Get-RestoreJournalPath','Write-RestoreJournal','Recover-RestoreJournals')) {
+        $node = $ast.Find({ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq $name }, $true)
+        if (-not $node) { throw "Missing function $name" }
+        . ([scriptblock]::Create($node.Extent.Text))
+    }
 }
 
 Describe 'Restore journal recovery' {
@@ -25,12 +27,12 @@ Describe 'Restore journal recovery' {
             }
             Write-RestoreJournal $journal
             Recover-RestoreJournals
-            Test-Path -LiteralPath $folder -PathType Container | Should Be $true
-            Test-Path -LiteralPath (Join-Path $folder 'sentinel.txt') -PathType Leaf | Should Be $true
-            Test-Path -LiteralPath $stage | Should Be $false
+            Test-Path -LiteralPath $folder -PathType Container | Should -Be $true
+            Test-Path -LiteralPath (Join-Path $folder 'sentinel.txt') -PathType Leaf | Should -Be $true
+            Test-Path -LiteralPath $stage | Should -Be $false
             $journalPath = Get-RestoreJournalPath $folder
             $saved = Get-Content -LiteralPath $journalPath -Raw -Encoding UTF8 | ConvertFrom-Json
-            $saved.state | Should Be 'CLEANED'
+            $saved.state | Should -Be 'CLEANED'
         } finally {
             if (Test-Path -LiteralPath $base) { Remove-Item -LiteralPath $base -Recurse -Force -ErrorAction SilentlyContinue }
         }

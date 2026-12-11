@@ -80,7 +80,11 @@ jobs:
         run: |
           Import-Module PSScriptAnalyzer -RequiredVersion 1.25.0 -Force -ErrorAction Stop
           New-Item -ItemType Directory -Path TestResults -Force | Out-Null
-          $issues = @(Invoke-ScriptAnalyzer -Path . -Recurse -Severity Error,Warning)
+          $files = Get-ChildItem -Path . -Recurse -File -Include *.ps1,*.psm1,*.psd1 | Where-Object { $_.FullName -notmatch '[\\/](\.git|TestResults|bin|obj)[\\/]' }
+          $issues = @()
+          foreach ($file in $files) {
+            $issues += @(Invoke-ScriptAnalyzer -Path $file.FullName -Severity Error,Warning)
+          }
           $issues | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath "TestResults/psscriptanalyzer-$env:SHELL_NAME.json" -Encoding UTF8
           $errors = @($issues | Where-Object { $_.Severity -eq 'Error' })
           if ($errors.Count -gt 0) {
