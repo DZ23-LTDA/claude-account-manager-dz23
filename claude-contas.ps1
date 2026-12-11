@@ -1142,6 +1142,19 @@ function Set-PrivateStagingAcl([string]$path) {
     }
 }
 
+function Assert-RestoredManifest([string]$stage, [object[]]$manifestFiles) {
+    foreach ($record in @($manifestFiles)) {
+        $relative = ([string]$record.path).Replace('/','\')
+        $restored = Join-Path $stage $relative
+        $file = Get-Item -LiteralPath $restored -Force -ErrorAction Stop
+        if ($file.Length -ne [long]$record.length) { throw "Tamanho divergente após extração: $relative" }
+        $actualHash = (Get-FileHash -LiteralPath $restored -Algorithm SHA256 -ErrorAction Stop).Hash
+        if (-not [string]::Equals($actualHash, [string]$record.sha256, [StringComparison]::OrdinalIgnoreCase)) {
+            throw "SHA-256 divergente após extração: $relative"
+        }
+    }
+}
+
 function Backup-Profile([string]$nome) {
     $lifecycleLock = Enter-ExclusiveFileLock (Join-Path (Join-Path $Base 'locks') 'lifecycle.lock') 'operação de perfil'
     try {
@@ -1470,16 +1483,7 @@ function Restore-Profile([string]$nome, [string]$archivePath) {
             try { $inputStream.CopyTo($outputStream) } finally { $outputStream.Dispose(); $inputStream.Dispose() }
         }
         if ($formatVersion -ge 2) {
-            foreach ($record in $manifestFiles) {
-                $relative = ([string]$record.path).Replace('/','\')
-                $restored = Join-Path $stage $relative
-                $file = Get-Item -LiteralPath $restored -Force -ErrorAction Stop
-                if ($file.Length -ne [long]$record.length) { throw "Tamanho divergente após extração: $relative" }
-                $actualHash = (Get-FileHash -LiteralPath $restored -Algorithm SHA256 -ErrorAction Stop).Hash
-                if (-not [string]::Equals($actualHash, [string]$record.sha256, [StringComparison]::OrdinalIgnoreCase)) {
-                    throw "SHA-256 divergente após extração: $relative"
-                }
-            }
+            Assert-RestoredManifest $stage $manifestFiles
         }
 
         $journal.state = 'STAGED'; $journal.updatedAtUtc = [DateTime]::UtcNow.ToString('o'); Write-RestoreJournal $journal
