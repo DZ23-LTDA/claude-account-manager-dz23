@@ -44,9 +44,13 @@ $config.Output.Verbosity = 'Detailed'
 $config.TestResult.Enabled = $true
 $config.TestResult.OutputFormat = 'NUnitXml'
 $config.TestResult.OutputPath = Join-Path $outputRoot ("pester-{0}.xml" -f $shell)
-$result = Invoke-Pester -Configuration $config
-if ($result.FailedCount -gt 0 -or $result.SkippedCount -gt 0) {
-    throw "Pester failed or skipped tests. Failed=$($result.FailedCount); Skipped=$($result.SkippedCount)"
+$result = Invoke-Pester -Configuration $config -PassThru
+if ($null -eq $result) { throw 'Pester did not return a result object; refusing to report a pass.' }
+$passedCount = [int]$result.PassedCount
+$failedCount = [int]$result.FailedCount
+$skippedCount = [int]$result.SkippedCount
+if ($failedCount -gt 0 -or $skippedCount -gt 0) {
+    throw "Pester failed or skipped tests. Passed=$passedCount; Failed=$failedCount; Skipped=$skippedCount"
 }
 
 $issues = @()
@@ -72,9 +76,9 @@ if ($analyzerErrors.Count -gt 0) {
     PSScriptAnalyzer = (Get-Module PSScriptAnalyzer).Version.ToString()
     ParsedFiles = $sourceFiles.Count
     ParserErrors = $parseErrors.Count
-    PesterPassed = $result.PassedCount
-    PesterFailed = $result.FailedCount
-    PesterSkipped = $result.SkippedCount
+    PesterPassed = $passedCount
+    PesterFailed = $failedCount
+    PesterSkipped = $skippedCount
     AnalyzerErrors = $analyzerErrors.Count
     AnalyzerWarnings = $analyzerWarnings.Count
     Artifacts = @($parserPath, $config.TestResult.OutputPath, $analyzerPath)

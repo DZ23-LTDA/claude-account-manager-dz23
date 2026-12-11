@@ -70,9 +70,10 @@ jobs:
           $configuration.TestResult.Enabled = $true
           $configuration.TestResult.OutputFormat = 'NUnitXml'
           $configuration.TestResult.OutputPath = "TestResults/pester-$env:SHELL_NAME.xml"
-          $result = Invoke-Pester -Configuration $configuration
+          $result = Invoke-Pester -Configuration $configuration -PassThru
+          if ($null -eq $result) { throw 'Pester did not return a result object.' }
           if ($result.FailedCount -gt 0 -or $result.SkippedCount -gt 0) {
-            throw "Pester failed or skipped tests. Failed=$($result.FailedCount); Skipped=$($result.SkippedCount)"
+            throw "Pester failed or skipped tests. Passed=$($result.PassedCount); Failed=$($result.FailedCount); Skipped=$($result.SkippedCount)"
           }
 
       - name: Run PSScriptAnalyzer 1.25.0
