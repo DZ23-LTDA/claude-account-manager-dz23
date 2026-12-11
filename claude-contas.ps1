@@ -1120,6 +1120,28 @@ function Recover-RestoreJournals {
     }
 }
 
+function Set-PrivateStagingAcl([string]$path) {
+    if (-not (Test-Path -LiteralPath $path -PathType Container)) { throw 'Staging directory does not exist.' }
+    $identity = [Security.Principal.WindowsIdentity]::GetCurrent().Name
+    $acl = Get-Acl -LiteralPath $path -ErrorAction Stop
+    $acl.SetAccessRuleProtection($true, $false)
+    foreach ($rule in @($acl.Access)) { [void]$acl.RemoveAccessRule($rule) }
+    $inheritance = [System.Security.AccessControl.InheritanceFlags]([int][System.Security.AccessControl.InheritanceFlags]::ContainerInherit -bor [int][System.Security.AccessControl.InheritanceFlags]::ObjectInherit)
+    $rule = New-Object System.Security.AccessControl.FileSystemAccessRule -ArgumentList @(
+        $identity,
+        [System.Security.AccessControl.FileSystemRights]::FullControl,
+        $inheritance,
+        [System.Security.AccessControl.PropagationFlags]::None,
+        [System.Security.AccessControl.AccessControlType]::Allow
+    )
+    $acl.AddAccessRule($rule)
+    Set-Acl -LiteralPath $path -AclObject $acl -ErrorAction Stop
+    $verified = Get-Acl -LiteralPath $path -ErrorAction Stop
+    if (@($verified.Access | Where-Object { $_.IdentityReference.Value -eq $identity -and $_.FileSystemRights -match 'FullControl' }).Count -eq 0) {
+        throw 'Staging directory ACL could not be verified.'
+    }
+}
+
 function Backup-Profile([string]$nome) {
     $lifecycleLock = Enter-ExclusiveFileLock (Join-Path (Join-Path $Base 'locks') 'lifecycle.lock') 'operação de perfil'
     try {
@@ -1426,6 +1448,7 @@ function Restore-Profile([string]$nome, [string]$archivePath) {
 
         Write-RestoreJournal $journal
         New-Item -ItemType Directory -Path $stage -ErrorAction Stop | Out-Null
+        Set-PrivateStagingAcl $stage
         $stagedBytes = [long]0
         foreach ($entry in $archive.Entries) {
             if ($entry.FullName -eq '__DZ23_BACKUP_MANIFEST.json') { continue }
