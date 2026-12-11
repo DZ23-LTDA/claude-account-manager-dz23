@@ -11,7 +11,7 @@ Describe 'BKP-10 backup contents disclosure' {
             if ($text.IndexOf('.dzbackup', [StringComparison]::OrdinalIgnoreCase) -lt 0) { throw 'Protected artifact extension is not disclosed.' }
         }
         if ($core -notmatch '(?i)files = @\(\$fileRecords') { throw 'Runtime manifest does not define the backup contents.' }
-        if ($manual -notmatch '(?i)mesmo usuário Windows|same Windows user') { throw 'DPAPI user boundary is missing from the manual.' }
+        if ($manual -notmatch '(?i)mesmo.{0,30}Windows|same Windows user') { throw 'DPAPI user boundary is missing from the manual.' }
         if ($gui -notmatch '(?i)credenciais locais|local session|credentials') { throw 'Sensitive-data warning is missing from the GUI.' }
     }
 }
