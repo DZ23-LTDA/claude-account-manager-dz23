@@ -1119,6 +1119,7 @@ function Backup-Profile([string]$nome) {
                 throw "Reparse point detected: $($item.FullName)"
             }
             $relative = $item.FullName.Substring($basePath.Length).Replace('\','/')
+            if (@($relative -split '/').Count -gt 64) { throw 'Backup bloqueado: profundidade de diretórios excede 64 níveis.' }
             if ([string]::Equals($relative, '__DZ23_BACKUP_MANIFEST.json', [StringComparison]::OrdinalIgnoreCase)) {
                 throw 'O perfil contém um arquivo reservado pelo formato de backup: __DZ23_BACKUP_MANIFEST.json'
             }
@@ -1298,10 +1299,15 @@ function Restore-Profile([string]$nome, [string]$archivePath) {
         $archiveFiles = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
         $seenEntries = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
         $expandedBytes = [long]0
+        $compressedBytes = [long]0
+        $entryCount = 0
         foreach ($entry in $archive.Entries) {
             if ($entry.FullName -eq '__DZ23_BACKUP_MANIFEST.json') { continue }
+            $entryCount++
+            if ($entryCount -gt 50000) { throw (T 'ZIP bloqueado: número de entradas excede 50.000.' 'ZIP blocked: entry count exceeds 50,000.') }
             $expandedBytes += [long]$entry.Length
             if ($expandedBytes -gt 10737418240) { throw (T 'ZIP bloqueado: tamanho descompactado excede 10 GB.' 'ZIP blocked: expanded size exceeds 10 GB.') }
+            $compressedBytes += [long]$entry.CompressedLength
             $normalizedName = $entry.FullName.Replace('\','/').TrimEnd('/')
             if ([string]::IsNullOrWhiteSpace($normalizedName)) { throw 'ZIP bloqueado: caminho vazio.' }
             $name = $normalizedName.Replace('/','\')
@@ -1310,6 +1316,7 @@ function Restore-Profile([string]$nome, [string]$archivePath) {
                 throw (T 'ZIP bloqueado: caminho interno inseguro.' 'ZIP blocked: unsafe internal path.')
             }
             $segments = @($name -split '\\')
+            if ($segments.Count -gt 64) { throw (T 'ZIP bloqueado: profundidade de diretórios excede 64 níveis.' 'ZIP blocked: directory depth exceeds 64 levels.') }
             foreach ($segment in $segments) {
                 if (-not $segment -or $segment -match '[\. ]$' -or
                     $segment -match '^(?i:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(\..*)?$') {
@@ -1324,6 +1331,9 @@ function Restore-Profile([string]$nome, [string]$archivePath) {
                 throw (T 'ZIP bloqueado: tentativa de sair da pasta de restauração.' 'ZIP blocked: path traversal outside restore directory.')
             }
             if (-not $entry.FullName.EndsWith('/')) { [void]$archiveFiles.Add($name) }
+        }
+        if ($compressedBytes -gt 0 -and ($expandedBytes / [double]$compressedBytes) -gt 1000) {
+            throw (T 'ZIP bloqueado: razão de expansão excede 1.000:1.' 'ZIP blocked: expansion ratio exceeds 1,000:1.')
         }
         $volume = [IO.DriveInfo]::new([IO.Path]::GetPathRoot($stage))
         $requiredBytes = $expandedBytes + 67108864
@@ -1358,6 +1368,7 @@ function Restore-Profile([string]$nome, [string]$archivePath) {
 
         Write-RestoreJournal $journal
         New-Item -ItemType Directory -Path $stage -ErrorAction Stop | Out-Null
+        $stagedBytes = [long]0
         foreach ($entry in $archive.Entries) {
             if ($entry.FullName -eq '__DZ23_BACKUP_MANIFEST.json') { continue }
             $name = $entry.FullName.Replace('\','/').TrimEnd('/').Replace('/','\')
@@ -1367,6 +1378,12 @@ function Restore-Profile([string]$nome, [string]$archivePath) {
                 continue
             }
             New-Item -ItemType Directory -Path (Split-Path -Parent $target) -Force -ErrorAction Stop | Out-Null
+            $stagedBytes += [long]$entry.Length
+            $remainingBytes = [Math]::Max([long]0, $expandedBytes - $stagedBytes)
+            $volume = [IO.DriveInfo]::new([IO.Path]::GetPathRoot($stage))
+            if ($volume.AvailableFreeSpace -lt ($remainingBytes + 67108864)) {
+                throw (T 'Restauração bloqueada: espaço livre insuficiente durante o staging.' 'Restore blocked: insufficient free space during staging.')
+            }
             $inputStream = $entry.Open()
             $outputStream = [IO.File]::Open($target, [IO.FileMode]::CreateNew, [IO.FileAccess]::Write, [IO.FileShare]::None)
             try { $inputStream.CopyTo($outputStream) } finally { $outputStream.Dispose(); $inputStream.Dispose() }
