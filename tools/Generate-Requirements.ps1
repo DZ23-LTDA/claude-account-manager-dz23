@@ -9,7 +9,7 @@ $ErrorActionPreference = 'Stop'
 
 $scriptRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 if ([string]::IsNullOrWhiteSpace($PlanPath)) {
-    $PlanPath = Join-Path $scriptRoot '..\..\PLANO_MASTER_CLAUDE_ACCOUNT_MANAGER_DZ23_V3.md'
+    $PlanPath = Join-Path $scriptRoot '..\planning\PLANO_MASTER_CLAUDE_ACCOUNT_MANAGER_DZ23_V3.md'
 }
 if ([string]::IsNullOrWhiteSpace($OutputPath)) {
     $OutputPath = Join-Path $scriptRoot '..\planning\REQUIREMENTS.json'
