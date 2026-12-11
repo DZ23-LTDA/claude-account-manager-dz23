@@ -1155,6 +1155,15 @@ function Assert-RestoredManifest([string]$stage, [object[]]$manifestFiles) {
     }
 }
 
+function Assert-RestoreCommitTargetAvailable([string]$folder, [string]$stage) {
+    if (Test-Path -LiteralPath $folder) {
+        throw "Diretório de restauração recriado externamente; preserve ambos os perfis e recupere manualmente: $folder"
+    }
+    if (-not (Test-Path -LiteralPath $stage -PathType Container)) {
+        throw "Staging de restauração desapareceu antes do commit: $stage"
+    }
+}
+
 function Backup-Profile([string]$nome) {
     $lifecycleLock = Enter-ExclusiveFileLock (Join-Path (Join-Path $Base 'locks') 'lifecycle.lock') 'operação de perfil'
     try {
@@ -1496,6 +1505,7 @@ function Restore-Profile([string]$nome, [string]$archivePath) {
         $movedOriginal = $true
         try {
             Assert-ProfileClosed $folder
+            Assert-RestoreCommitTargetAvailable $folder $stage
             Move-Item -LiteralPath $stage -Destination $folder -ErrorAction Stop
         } catch {
             $moveError = $_.Exception.Message
