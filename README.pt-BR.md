@@ -19,6 +19,8 @@
 
 ## 📌 O que é o Claude Contas
 
+**Versão desta distribuição:** 2.5.0. As notas 2.4.1/2.4.2 abaixo são históricas e não substituem o comportamento nem o checklist da distribuição atual.
+
 O app de desktop do Claude só deixa uma conta logada por vez. O **Claude Contas** é uma ferramenta pequena (um script do PowerShell, sem instalar programas) que faz o Windows tratar cada conta como um aplicativo separado:
 
 ```text
@@ -238,9 +240,9 @@ Ideia original (em Mac) de [igorkas no Reddit](https://www.reddit.com/r/ClaudeAI
 [MIT](LICENSE) · [Histórico de versões](CHANGELOG.md) · [Prompts de instalação](PROMPT.md)
 
 
-## DZ23 2.4.1 — melhorias desta distribuição
+## Histórico DZ23 2.4.1 — notas herdadas
 
-Esta distribuição acrescenta um painel visual WPF (`Claude Contas - Painel` no menu Iniciar) e endurece o núcleo existente: gravação transacional da configuração com backup, falha segura diante de JSON inválido, validação de nomes/números duplicados, limite explícito de oito perfis extras, prevenção de colisão de diretórios e proteção adicional na exclusão recursiva. O atualizador mantém uma cópia anterior para rollback se o reparo pós-atualização falhar.
+As notas desta seção descrevem a evolução histórica do painel WPF e do endurecimento do núcleo. O limite arbitrário de oito perfis não é válido para a distribuição atual; consulte o README e o plano V3.
 
 **Importante:** o painel e as alterações 2.4.1 ainda precisam passar pela matriz de validação em Windows real descrita em [`docs/WINDOWS-VALIDATION.md`](docs/WINDOWS-VALIDATION.md). A evidência histórica de quatro instâncias refere-se à versão original 2.2.2, não a esta distribuição modificada. O atualizador remoto foi desabilitado até haver releases DZ23 revisadas; veja [`SECURITY.md`](SECURITY.md).
 
@@ -250,18 +252,18 @@ Esta distribuição acrescenta um painel visual WPF (`Claude Contas - Painel` no
 A atualização remota está **desabilitada intencionalmente** até existir um repositório DZ23 próprio com releases revisadas e cadeia de confiança adequada. O botão de atualização informa esse bloqueio em vez de substituir esta distribuição pelo código do repositório original de terceiros. Para instalar uma nova versão, use um novo ZIP DZ23 verificado.
 
 
-## Recursos adicionados na distribuição DZ23 2.4.1
+## Recursos históricos adicionados na distribuição DZ23 2.4.1
 
 - Painel WPF com status de sessão inferido dos logs locais e detecção de processo por perfil.
 - Ações do painel aguardam a conclusão do processo antes de atualizar a lista (sem temporizador fixo de 500 ms).
-- Backup ZIP de perfil fechado, incluindo manifesto de formato e identidade.
+- Backup protegido de perfil fechado (`.dzbackup`), incluindo manifesto de formato e identidade.
 - Restauração com validação de manifesto, bloqueio de path traversal e links simbólicos; o diretório anterior é preservado como rollback.
 - Validação de caminhos para impedir perfis com diretórios de dados iguais/sobrepostos ou compartilhados com o perfil padrão.
 - Atualização remota permanece desativada até existir canal DZ23 com manifesto assinado e verificação de assinatura.
-- Backups contêm cookies, sessões e dados locais sensíveis. Proteja o acesso à conta Windows e não compartilhe os arquivos ZIP.
+- Backups contêm cookies, sessões e dados locais sensíveis. Proteja o acesso à conta Windows e não compartilhe os arquivos `.dzbackup`.
 
 
-### Endurecimento adicional 2.4.1
+### Endurecimento histórico adicional 2.4.1
 
 - Normalização correta de raízes Windows e comparação de limites de diretórios.
 - Rejeição de junctions/links em qualquer componente do caminho dos perfis e do armazenamento de configuração.

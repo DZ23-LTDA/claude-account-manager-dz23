@@ -19,6 +19,8 @@
 
 ## 📌 What Claude Contas is
 
+**Version of this distribution:** 2.5.0. The 2.4.1/2.4.2 notes below are historical and do not replace the current distribution behavior or checklist.
+
 The Claude desktop app keeps one account signed in at a time. **Claude Contas** is a small tool (a PowerShell script, no programs to install) that makes Windows treat each account as a separate app:
 
 ```text
@@ -238,9 +240,9 @@ Original idea (on Mac) by [igorkas on Reddit](https://www.reddit.com/r/ClaudeAI/
 [MIT](LICENSE) · [Changelog](CHANGELOG.md) · [Install prompts](PROMPT.md)
 
 
-## DZ23 2.4.1 distribution notes
+## Historical DZ23 2.4.1 distribution notes
 
-This distribution adds a WPF visual dashboard (`Claude Contas - Painel` in Start Menu) and hardens the existing core: staged configuration writes with backup, fail-closed handling of invalid JSON, duplicate name/number validation, an explicit eight-extra-profile limit, collision-resistant profile directories, and additional recursive-deletion safeguards. The updater retains a previous copy for rollback if post-update repair fails.
+These notes describe the historical WPF dashboard and core hardening. The arbitrary eight-extra-profile limit is not valid for the current distribution; consult the current README and V3 plan.
 
 **Important:** the dashboard and 2.4.1 changes still require the real-Windows validation matrix in [`docs/WINDOWS-VALIDATION.md`](docs/WINDOWS-VALIDATION.md). The historical four-instance evidence belongs to upstream 2.2.2, not this modified distribution. Remote updating is disabled until reviewed DZ23 releases exist; see [`SECURITY.md`](SECURITY.md).
 
@@ -250,18 +252,18 @@ This distribution adds a WPF visual dashboard (`Claude Contas - Painel` in Start
 Remote self-update is **intentionally disabled** until a DZ23-owned repository with reviewed releases and an adequate trust chain exists. The update action reports this block instead of replacing this distribution with third-party upstream code. Install future versions from a verified DZ23 ZIP.
 
 
-## DZ23 distribution 2.4.1 additions
+## Historical DZ23 distribution 2.4.1 additions
 
 - WPF dashboard with session status inferred from local logs and per-profile process detection.
 - Dashboard actions wait for child-process completion before refreshing the list.
-- ZIP backup for closed profiles, with a format and identity manifest.
+- Protected backup for closed profiles (`.dzbackup`), with a format and identity manifest.
 - Restore validates the manifest, blocks path traversal and symbolic links, and preserves the previous directory as a rollback copy.
 - Profile path validation prevents identical/overlapping data directories and sharing with Claude's default profile.
 - Remote updates remain disabled until a DZ23 release channel with a signed manifest and signature verification exists.
-- Backups contain local session and authentication data. Protect your Windows account and never share backup ZIPs.
+- Backups contain local session and authentication data. Protect your Windows account and never share `.dzbackup` files.
 
 
-### Additional 2.4.1 hardening
+### Historical additional 2.4.1 hardening
 
 - Correct Windows drive-root normalization and directory-boundary comparisons.
 - Rejects junctions/links in any profile or configuration-storage path component.
