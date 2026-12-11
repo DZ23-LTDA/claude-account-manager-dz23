@@ -1,0 +1,47 @@
+﻿{
+    "bomFormat":  "CycloneDX",
+    "specVersion":  "1.5",
+    "serialNumber":  "urn:uuid:3be2abd1-2d8f-4444-a92d-c0bef6873673",
+    "version":  1,
+    "metadata":  {
+                     "timestamp":  "2026-12-11T21:18:16.5793452Z",
+                     "component":  {
+                                       "type":  "application",
+                                       "name":  "Claude Account Manager DZ23",
+                                       "version":  "2.5.0",
+                                       "bomRef":  "pkg:github/DZ23-LTDA/claude-account-manager-dz23@2.5.0",
+                                       "licenses":  [
+                                                        {
+                                                            "license":  {
+                                                                            "id":  "MIT"
+                                                                        }
+                                                        }
+                                                    ]
+                                   }
+                 },
+    "components":  [
+
+                   ],
+    "properties":  [
+                       {
+                           "name":  "dz23.package.kind",
+                           "value":  "source-only"
+                       },
+                       {
+                           "name":  "dz23.package.signed",
+                           "value":  "false"
+                       },
+                       {
+                           "name":  "dz23.source.commit",
+                           "value":  "ad104944e5cc3e1a049a6ca818dee56844274fff"
+                       },
+                       {
+                           "name":  "dz23.source.tree",
+                           "value":  "ba62e7d316aff3cf67ec86567527c9825e028b11"
+                       },
+                       {
+                           "name":  "dz23.dependencies",
+                           "value":  "Windows PowerShell 5.1; Pester 6.3.0 in CI; PSScriptAnalyzer 1.25.0 in CI"
+                       }
+                   ]
+}
