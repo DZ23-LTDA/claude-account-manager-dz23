@@ -23,7 +23,7 @@ function Get-JsonFile([string]$Path, [string]$Label) {
         Fail-Gate "$Label não existe: $Path"
     }
     try {
-        return (Get-Content -LiteralPath $Path -Raw | ConvertFrom-Json)
+        return (Get-Content -LiteralPath $Path -Raw -Encoding UTF8 | ConvertFrom-Json)
     } catch {
         Fail-Gate "$Label não é JSON válido: $Path ($($_.Exception.Message))"
     }
@@ -45,7 +45,7 @@ function Get-EvidenceRecords([string]$Path) {
     }
     $records = @()
     $lineNumber = 0
-    foreach ($line in (Get-Content -LiteralPath $Path)) {
+    foreach ($line in (Get-Content -LiteralPath $Path -Encoding UTF8)) {
         $lineNumber++
         if ([string]::IsNullOrWhiteSpace($line)) { continue }
         try {
