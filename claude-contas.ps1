@@ -38,9 +38,12 @@ param(
     [switch]$AbrirTodas,
     [string]$Entrar,
     [string]$Adicionar,
+    [string]$Importar,
     [string]$Remover,
     [string]$Renomear,
+    [string]$Reordenar,
     [string]$Para,
+    [int]$Posicao,
     [string]$Pasta,
     [string]$Backup,
     [string]$Restaurar,
@@ -84,8 +87,8 @@ if ($TestMode) {
     if (-not $candidateRoot.StartsWith($tempRoot, [StringComparison]::OrdinalIgnoreCase)) {
         throw 'TestMode DataRoot must be inside the current user TEMP directory.'
     }
-    if ($Abrir -or $AbrirTodas -or $Entrar -or $Adicionar -or $Remover -or $Renomear -or $Backup -or $Restaurar -or $Reparar -or $Atualizar -or $Instalar -or $Agendar -or $Desagendar -or $Manutencao -or $Testar) {
-        throw 'TestMode blocks operations that interact with the real Claude app, Windows tasks, shortcuts, or user profiles.'
+    if ($Abrir -or $AbrirTodas -or $Entrar -or $Backup -or $Restaurar -or $Reparar -or $Atualizar -or $Instalar -or $Agendar -or $Desagendar -or $Manutencao -or $Testar) {
+        throw 'TestMode blocks operations that interact with the real Claude app, Windows tasks, backups, or user profiles.'
     }
 }
 $Base        = if ($UsingDataRoot) { [IO.Path]::GetFullPath($DataRoot) } else { Join-Path $env:LOCALAPPDATA 'ClaudeContas' }
@@ -351,9 +354,9 @@ function Get-Config {
     $managedRoot = Get-NormalizedPath $PerfisDir
     $protectedPaths = @(
         $defaultPath,
-        (Get-NormalizedPath $Base),
         (Get-NormalizedPath (Join-Path $env:USERPROFILE '.claude'))
     )
+    if (-not $TestMode) { $protectedPaths += (Get-NormalizedPath $Base) }
     foreach ($c in $cfg.contas) {
         if (-not [IO.Path]::IsPathRooted([string]$c.pasta)) {
             throw "Configuração inválida: caminho de perfil não absoluto ('$($c.nome)')."
@@ -1639,9 +1642,9 @@ function Invoke-Adicionar([string]$nome, [string]$pastaExistente) {
     $managedRoot = Get-NormalizedPath $PerfisDir
     $protectedPaths = @(
         (Get-NormalizedPath $DefaultProfileDir),
-        (Get-NormalizedPath $Base),
         (Get-NormalizedPath (Join-Path $env:USERPROFILE '.claude'))
     )
+    if (-not $TestMode) { $protectedPaths += (Get-NormalizedPath $Base) }
     $rootPath = Get-NormalizedPath ([IO.Path]::GetPathRoot($pasta))
     $overlapsProtectedPath = $false
     foreach ($protectedPath in $protectedPaths) {
@@ -1692,11 +1695,25 @@ function Invoke-Adicionar([string]$nome, [string]$pastaExistente) {
         }
         throw
     }
-    Set-AccountShortcuts $cfg $conta
+    if (-not $TestMode) { Set-AccountShortcuts $cfg $conta }
     Write-Log "adicionada '$nome' (#$num) em $pasta"
     Ok (T "Conta '$nome' criada (nº $num). Atalho 'Claude - $nome' na Área de Trabalho e no menu Iniciar." "Account '$nome' created (#$num). Shortcut 'Claude - $nome' on the Desktop and Start menu.")
     return $conta
     } finally { $lifecycleLock.Dispose() }
+}
+
+function Invoke-Importar([string]$nome, [string]$pastaExistente) {
+    if ([string]::IsNullOrWhiteSpace($pastaExistente)) {
+        throw (T 'Use -Importar <nome> -Pasta <pasta existente>.' 'Use -Importar <name> -Pasta <existing folder>.')
+    }
+    $candidate = Get-NormalizedPath $pastaExistente
+    if (-not (Test-Path -LiteralPath $candidate -PathType Container)) {
+        throw (T 'A pasta para importação precisa existir e ser uma pasta.' 'The import path must exist and be a directory.')
+    }
+    if (Test-PathChainHasReparsePoint $candidate) {
+        throw (T 'Importação bloqueada: a pasta ou um ancestral contém link/junction/reparse point.' 'Import blocked: the folder or an ancestor contains a link/junction/reparse point.')
+    }
+    return (Invoke-Adicionar $nome $candidate)
 }
 
 function Invoke-Remover([string]$nome) {
@@ -1707,7 +1724,8 @@ function Invoke-Remover([string]$nome) {
     if (-not $conta) { throw (T "Conta '$nome' não encontrada." "Account '$nome' not found.") }
     $operationLock = Enter-ProfileOperationLock $conta.pasta
     try {
-        if (-not (AskYes (T "Remover o cadastro de '$nome' e seus atalhos? Os dados locais serão preservados, a menos que você autorize separadamente." "Remove '$nome' registration and shortcuts? Local data will be kept unless you separately authorize deletion.") $false)) { return }
+        $confirmRemoval = if ($TestMode) { $true } else { AskYes (T "Remover o cadastro de '$nome' e seus atalhos? Os dados locais serão preservados, a menos que você autorize separadamente." "Remove '$nome' registration and shortcuts? Local data will be kept unless you separately authorize deletion.") $false }
+        if (-not $confirmRemoval) { return }
         $running = @(Get-InstanceOf $conta.pasta)
         if ($running.Count -gt 0 -and -not (AskYes (T "A conta está aberta. Fechar a instância do Claude para continuar?" "This account is open. Close its Claude instance to continue?") $false)) { return }
         foreach ($p in $running) { Stop-Tree $p.ProcessId }
@@ -1716,8 +1734,12 @@ function Invoke-Remover([string]$nome) {
         }
         $cfg.contas = @($cfg.contas | Where-Object { $_.nome -ne $nome })
         Save-Config $cfg
-        Remove-AccountShortcuts $nome
+        if (-not $TestMode) { Remove-AccountShortcuts $nome }
         Ok (T "Conta '$nome' removida do menu e atalhos apagados." "Account '$nome' removed and shortcuts deleted.")
+        if ($TestMode) {
+            Write-Log "removida '$nome' (TestMode: dados preservados)"
+            return
+        }
         if (AskYes (T "Apagar também a pasta com login e histórico local ($($conta.pasta))?" "Also delete the folder with sign-in and local history ($($conta.pasta))?") $false) {
             if (@(Get-InstanceOf $conta.pasta).Count -gt 0) {
                 throw (T 'A conta foi reaberta. Os dados foram preservados; feche o Claude e remova a pasta manualmente após nova confirmação.' 'The account was reopened. Data was preserved; close Claude and remove the folder manually after confirming again.')
@@ -1781,11 +1803,42 @@ function Invoke-Renomear([string]$antigo, [string]$novo) {
         $oldName = [string]$c.nome
         $c.nome = $novo
         Save-Config $cfg
-        Remove-AccountShortcuts $oldName
-        Set-AccountShortcuts $cfg $c
+        if (-not $TestMode) {
+            Remove-AccountShortcuts $oldName
+            Set-AccountShortcuts $cfg $c
+        }
     }
     Ok (T "Renomeada: '$antigo' -> '$novo' (o login continua o mesmo)." "Renamed: '$antigo' -> '$novo' (the sign-in is kept).")
     Write-Log "renomeada '$antigo' -> '$novo'"
+    } finally { $lifecycleLock.Dispose() }
+}
+
+function Invoke-Reordenar([string]$nome, [int]$posicao) {
+    $lifecycleLock = Enter-ExclusiveFileLock (Join-Path (Join-Path $Base 'locks') 'lifecycle.lock') 'operação de perfil'
+    try {
+        if ($posicao -lt 1) { throw (T 'A posição deve ser maior ou igual a 1.' 'The position must be at least 1.') }
+        $cfg = Get-Config
+        $contas = @($cfg.contas | Sort-Object { [int]$_.numero })
+        $selecionada = @($contas | Where-Object { [string]::Equals([string]$_.nome, $nome, [StringComparison]::OrdinalIgnoreCase) }) | Select-Object -First 1
+        if (-not $selecionada) { throw (T "Conta '$nome' não encontrada." "Account '$nome' not found.") }
+        if ($posicao -gt $contas.Count) { throw (T "A posição deve estar entre 1 e $($contas.Count)." "The position must be between 1 and $($contas.Count).") }
+
+        $restantes = @($contas | Where-Object { $_ -ne $selecionada })
+        $antes = @($restantes | Select-Object -First ($posicao - 1))
+        $depois = @($restantes | Select-Object -Skip ($posicao - 1))
+        $ordenadas = @($antes) + @($selecionada) + @($depois)
+        for ($i = 0; $i -lt $ordenadas.Count; $i++) {
+            $ordenadas[$i].numero = $i + 2
+            $ordenadas[$i].cor = Get-CorNumero ($i + 2)
+        }
+        $cfg.contas = @($ordenadas)
+        Save-Config $cfg
+        if (-not $TestMode) {
+            foreach ($conta in $ordenadas) { Set-AccountShortcuts $cfg $conta }
+        }
+        Write-Log "reordenada '$nome' para posição $posicao"
+        Ok (T "Conta '$nome' movida para a posição $posicao." "Account '$nome' moved to position $posicao.")
+        return $selecionada
     } finally { $lifecycleLock.Dispose() }
 }
 
@@ -2167,16 +2220,20 @@ try {
     if ($Versao)      { $ToolVersion; return }
     if ($TestMode) {
         if ($Diagnostico) { exit (Invoke-TestRootDiagnostics) }
-        throw 'TestMode supports only -Diagnostico or -Versao.'
+        if (-not ($Importar -or $Adicionar -or $Remover -or $Renomear -or $Reordenar)) {
+            throw 'TestMode supports only isolated profile management or -Diagnostico/-Versao.'
+        }
     }
     if ($Abrir)       { Invoke-Abrir $Abrir; return }
     if ($AbrirTodas)  { if (-not (Invoke-AbrirTodas)) { exit 1 }; return }
     if ($Backup)      { [void](Backup-Profile $Backup); return }
     if ($Restaurar)   { if (-not $De) { throw (T 'Use -Restaurar <perfil> -De <arquivo.zip>.' 'Use -Restaurar <profile> -De <backup.zip>.') }; Restore-Profile $Restaurar $De; return }
     if ($Entrar)      { Invoke-Entrar $Entrar; return }
+    if ($Importar)    { [void](Invoke-Importar $Importar $Pasta); return }
     if ($Adicionar)   { [void](Invoke-Adicionar $Adicionar $Pasta); return }
     if ($Remover)     { Invoke-Remover $Remover; return }
     if ($Renomear)    { if (-not $Para) { throw (T 'Use -Renomear <nome atual> -Para <novo nome>.' 'Use -Renomear <current name> -Para <new name>.') }; Invoke-Renomear $Renomear $Para; return }
+    if ($Reordenar)   { if ($Posicao -lt 1) { throw (T 'Use -Reordenar <nome> -Posicao <numero>.' 'Use -Reordenar <name> -Posicao <number>.') }; Invoke-Reordenar $Reordenar $Posicao; return }
     if ($Diagnostico) { $n = Invoke-Diagnostico; exit ([Math]::Min($n, 1)) }
     if ($Testar)      { if (Invoke-Testar) { exit 0 } else { exit 1 } }
     if ($Reparar)     { Invoke-Reparar; return }

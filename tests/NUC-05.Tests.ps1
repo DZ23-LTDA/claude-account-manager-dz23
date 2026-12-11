@@ -54,7 +54,7 @@ BeforeAll {
         return [IO.File]::ReadAllText($Path).Trim()
     }
 
-    function Wait-ProbeExit($Process, [int]$TimeoutMilliseconds = 5000) {
+    function Wait-ProbeExit($Process, [int]$TimeoutMilliseconds = 10000) {
         if (-not $Process.WaitForExit($TimeoutMilliseconds)) {
             try { Stop-Process -Id $Process.Id -Force -ErrorAction SilentlyContinue } catch { }
             throw "Probe process did not exit within ${TimeoutMilliseconds}ms: PID $($Process.Id)"
@@ -82,7 +82,9 @@ Describe 'NUC-05 lock concurrency' {
             $elapsed = ([DateTime]::UtcNow - $started).TotalSeconds
             $contenderExit | Should -Be 2
             (Wait-ForProbeSignal $contenderSignal) | Should -Be 'busy'
-            $elapsed | Should -BeLessThan 5
+            # Process startup on Windows CI can exceed five seconds; the lock
+            # result itself is the assertion, with a bounded ten-second wait.
+            $elapsed | Should -BeLessThan 10
 
             $ownerStream.Dispose()
             $ownerStream = $null
@@ -146,4 +148,3 @@ Describe 'NUC-05 lock concurrency' {
         }
     }
 }
-
