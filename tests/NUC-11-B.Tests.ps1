@@ -12,7 +12,7 @@ BeforeAll {
 
     function Invoke-Core([string[]]$Arguments) {
         $all = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $script:CorePath,
-            '-TestMode', '-Silencioso', '-DataRoot', $script:Workspace.Root) + $Arguments
+            '-TestMode', '-DataRoot', $script:Workspace.Root) + $Arguments
         $output = & $script:PowerShellPath @all 2>&1 | Out-String
         if ($LASTEXITCODE -ne 0) { throw "Core command failed ($LASTEXITCODE): $output" }
         $output
@@ -45,5 +45,31 @@ AfterEach {
         $close = [regex]::Match($core, '(?s)function Invoke-Fechar.*?(?=\nfunction |\n# )').Value
         $close | Should -Match 'Stop-Tree'
         $close | Should -Not -Match '(?i)taskkill|/F|Stop-Process'
+    }
+
+    It 'requires a protected backup before deleting an isolated profile' {
+        Invoke-Core @('-Adicionar', 'Apagar') | Out-Null
+        $config = Read-TestConfig
+        $account = @($config.contas | Where-Object nome -eq 'Apagar')[0]
+        Set-Content -LiteralPath (Join-Path $account.pasta 'marker.txt') -Value 'keep-a-recoverable-copy' -Encoding UTF8
+
+        Invoke-Core @('-ExcluirDados', '-Remover', 'Apagar', '-ConfirmarExclusao') | Out-Null
+
+        Test-Path -LiteralPath $account.pasta | Should -BeFalse
+        @((Read-TestConfig).contas | Where-Object nome -eq 'Apagar').Count | Should -Be 0
+        $backups = @(Get-ChildItem -LiteralPath (Join-Path $script:Workspace.Root 'backups') -Filter '*.dzbackup' -File)
+        $backups.Count | Should -Be 1
+    }
+
+    It 'preserves the profile when protected backup creation fails' {
+        Invoke-Core @('-Adicionar', 'FalhaBackup') | Out-Null
+        $config = Read-TestConfig
+        $account = @($config.contas | Where-Object nome -eq 'FalhaBackup')[0]
+        New-Item -ItemType File -Path (Join-Path $account.pasta '__DZ23_BACKUP_MANIFEST.json') -Force | Out-Null
+
+        { Invoke-Core @('-ExcluirDados', '-Remover', 'FalhaBackup', '-ConfirmarExclusao') } | Should -Throw
+
+        Test-Path -LiteralPath $account.pasta -PathType Container | Should -BeTrue
+        @((Read-TestConfig).contas | Where-Object nome -eq 'FalhaBackup').Count | Should -Be 1
     }
 }
