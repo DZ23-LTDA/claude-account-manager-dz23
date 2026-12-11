@@ -22,7 +22,7 @@
     "D6": "PowerShell mantido até N1; migração avaliada por ADR medida"
   },
   "baseline": {
-    "commit": "3735ab1",
+    "commit": "f0d0796",
     "tracked_files": 65,
     "os": "Windows 11 Pro",
     "build": "26300",
@@ -154,5 +154,5 @@
   ],
   "next_experiment": "Continue bounded N1 slices, starting with NUC-11 close-selective/delete-with-backup and NUC-08 contract/codes. Do not run E1 until an isolated test launch cannot affect the owner's active Claude sessions.",
   "secrets_scan": "PASS_NAME_ONLY_SCAN_NO_VALUES_RECORDED",
-  "tree_state": "CLEAN_AFTER_3735AB1"
+  "tree_state": "CLEAN_AFTER_F0D0796"
 }
