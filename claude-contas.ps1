@@ -50,6 +50,8 @@ param(
     [string]$Restaurar,
     [string]$De,
     [switch]$Diagnostico,
+    [switch]$ExportarDiagnostico,
+    [string]$SaidaDiagnostico,
     [switch]$Testar,
     [switch]$Reparar,
     [switch]$Atualizar,
@@ -2434,6 +2436,64 @@ function Invoke-Diagnostico {
     return $problems
 }
 
+function New-DiagnosticExport {
+    <#
+    Produces a deliberately small, sanitized diagnostic model.  It reuses the
+    existing read-only discovery/configuration APIs but never serializes logs,
+    profile names, paths, command lines, cookies, tokens, or callback URLs.
+    #>
+    $cfg = Get-Config
+    $package = Get-ClaudePackage
+    $launcher = Get-ClaudeLauncher
+    $profileStates = @()
+    foreach ($account in @($cfg.contas | Sort-Object { [int]$_.numero })) {
+        $state = Get-ProfileState ([string]$account.pasta)
+        $profileStates += [pscustomobject]@{
+            number = [int]$account.numero
+            exists = [bool]$state.Exists
+            loggedIn = if ($null -eq $state.LoggedIn) { $null } else { [bool]$state.LoggedIn }
+        }
+    }
+    $model = [ordered]@{
+        schema = 'dz23-diagnostic-export/v1'
+        generatedAtUtc = (Get-Date).ToUniversalTime().ToString('o')
+        toolVersion = $ToolVersion
+        packageDetected = [bool]$package
+        packageVersion = if ($package) { [string]$package.Version } else { $null }
+        launcherKind = if ($launcher) { [string]$launcher.Kind } else { $null }
+        profileCount = 1 + $profileStates.Count
+        extraProfileCount = $profileStates.Count
+        profiles = @($profileStates)
+        sanitization = [ordered]@{
+            source = 'structured-local-health-signals'
+            excluded = @('logs', 'profile names', 'filesystem paths', 'command lines', 'tokens', 'cookies', 'callback URLs', 'session contents')
+        }
+    }
+    return [pscustomobject]$model
+}
+
+function Export-DiagnosticReport([string]$OutputPath) {
+    $json = New-DiagnosticExport | ConvertTo-Json -Depth 8
+    if ([string]::IsNullOrWhiteSpace($OutputPath)) {
+        Say $json
+        return $json
+    }
+    $full = [IO.Path]::GetFullPath($OutputPath)
+    $parent = Split-Path -Parent $full
+    if (-not $parent) { throw 'O destino do diagnóstico exportado é inválido.' }
+    if (-not (Test-Path -LiteralPath $parent -PathType Container)) {
+        New-Item -ItemType Directory -Path $parent -Force | Out-Null
+    }
+    $temporary = $full + '.partial-' + [guid]::NewGuid().ToString('N')
+    try {
+        [IO.File]::WriteAllText($temporary, $json + [Environment]::NewLine, (New-Object Text.UTF8Encoding($false)))
+        Move-Item -LiteralPath $temporary -Destination $full -Force
+    } finally {
+        if (Test-Path -LiteralPath $temporary) { Remove-Item -LiteralPath $temporary -Force -ErrorAction SilentlyContinue }
+    }
+    return $full
+}
+
 # Live test: open a throwaway profile next to whatever is running and confirm the
 # app keeps it apart. It is closed as soon as the app logs which folder it took,
 # which happens before the window is shown (about 0.4 s vs 0.9 s).
@@ -2699,6 +2759,7 @@ try {
     if ($Versao)      { $ToolVersion; return }
     if ($TestMode) {
         if ($Diagnostico) { exit (Invoke-TestRootDiagnostics) }
+        if ($ExportarDiagnostico) { Export-DiagnosticReport $SaidaDiagnostico; return }
         if (-not ($Abrir -or $AbrirTodas -or $Fechar -or $Importar -or $Adicionar -or $Remover -or $Renomear -or $Reordenar -or $ExcluirDados)) {
             throw 'TestMode supports only isolated profile management or -Diagnostico/-Versao.'
         }
@@ -2716,6 +2777,7 @@ try {
     if ($Renomear)    { if (-not $Para) { throw (T 'Use -Renomear <nome atual> -Para <novo nome>.' 'Use -Renomear <current name> -Para <new name>.') }; Invoke-Renomear $Renomear $Para; return }
     if ($Reordenar)   { if ($Posicao -lt 1) { throw (T 'Use -Reordenar <nome> -Posicao <numero>.' 'Use -Reordenar <name> -Posicao <number>.') }; Invoke-Reordenar $Reordenar $Posicao; return }
     if ($Diagnostico) { $n = Invoke-Diagnostico; exit ([Math]::Min($n, 1)) }
+    if ($ExportarDiagnostico) { Export-DiagnosticReport $SaidaDiagnostico; return }
     if ($Testar)      { if (Invoke-Testar) { exit 0 } else { exit 1 } }
     if ($Reparar)     { Invoke-Reparar; return }
     if ($Atualizar)   { [void](Update-Tool); return }
