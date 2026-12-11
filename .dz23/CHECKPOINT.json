@@ -7,9 +7,9 @@
   "phase": "G0",
   "status": "NOT_RELEASE_READY",
   "source_of_truth": {
-    "goal": "../GOAL_MASTER_CLAUDE_ACCOUNT_MANAGER_DZ23_V3.md",
-    "plan": "../PLANO_MASTER_CLAUDE_ACCOUNT_MANAGER_DZ23_V3.md",
-    "independent_review_prompt": "../REVISAO_INDEPENDENTE_CLAUDE_ACCOUNT_MANAGER_DZ23_V3.md",
+    "goal": "planning/GOAL_MASTER_CLAUDE_ACCOUNT_MANAGER_DZ23_V3.md",
+    "plan": "planning/PLANO_MASTER_CLAUDE_ACCOUNT_MANAGER_DZ23_V3.md",
+    "independent_review_prompt": "planning/REVISAO_INDEPENDENTE_CLAUDE_ACCOUNT_MANAGER_DZ23_V3.md",
     "requirements": "planning/REQUIREMENTS.json",
     "status": "planning/STATUS.md",
     "blockers": "planning/BLOCKERS.md"
@@ -31,7 +31,7 @@
   "baseline": {
     "git_initialized": true,
     "initial_commit_pending": false,
-    "commit": "cf1a760724a7bbdd27d7d0cf0d813f35b77f687d",
+    "commit": "375a77917cfc91451226db2b51f4327ca2854815",
     "powershell": "7.7.0",
     "pester": "3.4.0 available; Pester 5 not installed",
     "claude": "not detected",
