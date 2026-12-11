@@ -1350,6 +1350,7 @@ function Restore-Profile([string]$nome, [string]$archivePath) {
         $stageRoot = [IO.Path]::GetFullPath($stage).TrimEnd([char]'\') + '\'
         $archiveFiles = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
         $seenEntries = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+        $seenUnicodeEntries = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
         $expandedBytes = [long]0
         $compressedBytes = [long]0
         $entryCount = 0
@@ -1376,8 +1377,13 @@ function Restore-Profile([string]$nome, [string]$archivePath) {
                 }
             }
             if (-not $seenEntries.Add($name)) { throw (T 'ZIP bloqueado: caminhos duplicados ou com colisão de maiúsculas/minúsculas.' 'ZIP blocked: duplicate or case-colliding paths.') }
+            $unicodeName = $name.Normalize([Text.NormalizationForm]::FormC)
+            if (-not $seenUnicodeEntries.Add($unicodeName)) { throw (T 'ZIP bloqueado: caminhos com colisão Unicode.' 'ZIP blocked: Unicode-colliding paths.') }
             $unixType = ([int]$entry.ExternalAttributes -shr 16) -band 0xF000
-            if ($unixType -eq 0xA000) { throw (T 'ZIP bloqueado: contém link simbólico.' 'ZIP blocked: contains a symbolic link.') }
+            $windowsAttributes = [int]$entry.ExternalAttributes -band 0xFFFF
+            if ($unixType -eq 0xA000 -or ($windowsAttributes -band [int][IO.FileAttributes]::ReparsePoint)) {
+                throw (T 'ZIP bloqueado: contém link simbólico ou reparse point.' 'ZIP blocked: contains a symbolic link or reparse point.')
+            }
             $target = [IO.Path]::GetFullPath((Join-Path $stage $name))
             if (-not $target.StartsWith($stageRoot, [StringComparison]::OrdinalIgnoreCase)) {
                 throw (T 'ZIP bloqueado: tentativa de sair da pasta de restauração.' 'ZIP blocked: path traversal outside restore directory.')
