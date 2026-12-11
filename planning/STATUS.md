@@ -2,7 +2,7 @@
 
 Data: 2026-12-11
 Estado do projeto: NOT_RELEASE_READY
-Gate atual: G0 BASELINE (parcial) + CI público verde + 21 requisitos VERIFIED pelo Test-Gate; gates N1 ainda pendentes
+Gate atual: G0 BASELINE (parcial) + CI público verde + 22 requisitos VERIFIED pelo Test-Gate; gates N1 ainda pendentes
 
 ## Fonte de verdade
 
@@ -55,6 +55,7 @@ Os documentos V3 também estão na raiz da pasta de trabalho. V3 substitui V1/V2
 - VIA-07: fontes oficiais atuais e ADR registram que não há autorização explícita para múltiplas contas; uso fica condicionado a titularidade, não compartilhamento, limites de automação e confirmação do proprietário; teste passou 1/1 e foi promovido pelo Test-Gate em `5917928`.
 - SEG-01: revisão independente somente leitura conferiu 22 ameaças STRIDE, seis categorias e sete cenários obrigatórios; teste documental passou 1/1 e foi promovido pelo Test-Gate com `reviewer=independent` em `3e159ee`. A revisão não afirma eficácia dos controles nem prontidão de release.
 - SUP-05: revisão do manual em português/inglês alinhou troubleshooting, backup/restauração, rollback, journal e limitações ao comportamento atual; teste focado passou 4/4 em Windows PowerShell 5.1 e PowerShell 7 e foi promovido pelo Test-Gate em `113441e` como `self-verified`. A revisão não substitui validação manual de contas reais.
+- BKP-05: roundtrip do caminho real `Protect-BackupBytes`/`Open-ProtectedBackup` passou no mesmo usuário e rejeitou adulteração; teste focado passou 2/2 em Windows PowerShell 5.1 e PowerShell 7 e foi promovido pelo Test-Gate em `7173ff9` como `self-verified`.
 - QA-01: evidência formal reexecutou parser/Pester/PSScriptAnalyzer localmente e confirmou o run CI `48822827224` com os dois jobs `success`; promovido a `VERIFIED`.
 - Git: baseline local criado em a325d80.
 - As verificações de parser/Pester foram executadas, mas ainda não promovidas a VERIFIED pelo protocolo de evidência e Test-Gate V3.
