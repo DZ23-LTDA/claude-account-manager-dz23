@@ -252,7 +252,7 @@ function Get-Sha256File([string]$Path) {
 }
 
 # ---------------------------------------------------------------- path and operation safety
-function Assert-SafeWindowsPathSyntax([string]$Path) {
+function Assert-SafeWindowsPathSyntax([string]$Path, [switch]$RejectShortName) {
     if ($Path.StartsWith('\\', [StringComparison]::OrdinalIgnoreCase)) {
         throw 'Caminhos UNC não são aceitos para perfis.'
     }
@@ -262,7 +262,7 @@ function Assert-SafeWindowsPathSyntax([string]$Path) {
         $segment = [string]$segments[$i]
         if (-not $segment -or ($i -eq 0 -and $segment -match '^[A-Za-z]:$')) { continue }
         if ($segment.Contains(':')) { throw 'Fluxos ADS não são aceitos em caminhos de perfil.' }
-        if ($segment -match '(?i)~[0-9]+(?:\..*)?$') { throw 'Aliases curtos 8.3 não são aceitos em caminhos de perfil.' }
+        if ($RejectShortName -and $segment -match '(?i)~[0-9]+(?:\..*)?$') { throw 'Aliases curtos 8.3 não são aceitos em caminhos de perfil.' }
         $trimmed = $segment.TrimEnd([char]'.',[char]' ')
         if ($trimmed -match '^(?i:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\..*)?$') {
             throw "Nome reservado do Windows não é aceito em caminho de perfil ('$segment')."
@@ -1791,7 +1791,7 @@ function Invoke-Adicionar([string]$nome, [string]$pastaExistente) {
     $nome = $nome.Trim()
     if (-not $nome -or $nome -notmatch '^[\p{L}\p{N} _.-]{1,40}$') { throw (T 'Nome inválido. Use letras, números, espaço, ponto ou hífen (até 40).' 'Invalid name. Use letters, digits, space, dot or hyphen (up to 40).') }
     # Validate caller-supplied syntax before Get-Config can create the store.
-    if ($pastaExistente) { Assert-SafeWindowsPathSyntax ([string]$pastaExistente) }
+    if ($pastaExistente) { Assert-SafeWindowsPathSyntax ([string]$pastaExistente) -RejectShortName }
     $cfg = Get-Config
     if (Test-IsPrincipal $cfg $nome) { throw (T "'$nome' é o nome da conta principal. Escolha outro." "'$nome' is the main account's name. Pick another.") }
     if (Find-Conta $cfg $nome) { Warn (T "A conta '$nome' já existe." "Account '$nome' already exists."); return (Find-Conta $cfg $nome) }
@@ -1871,6 +1871,7 @@ function Invoke-Importar([string]$nome, [string]$pastaExistente) {
     if ([string]::IsNullOrWhiteSpace($pastaExistente)) {
         throw (T 'Use -Importar <nome> -Pasta <pasta existente>.' 'Use -Importar <name> -Pasta <existing folder>.')
     }
+    Assert-SafeWindowsPathSyntax ([string]$pastaExistente) -RejectShortName
     $candidate = Get-NormalizedPath $pastaExistente
     if (-not (Test-Path -LiteralPath $candidate -PathType Container)) {
         throw (T 'A pasta para importação precisa existir e ser uma pasta.' 'The import path must exist and be a directory.')
