@@ -33,7 +33,7 @@ Os documentos V3 também estão na raiz da pasta de trabalho. V3 substitui V1/V2
 - BKP-11: publicação atômica, ACL privada, cancelamento sem artefato parcial, retenção configurável e inventário com SHA-256 implementados e exercitados; 2 testes passaram em Windows PowerShell 5.1 e PowerShell 7. Evidência formal e promoção pelo `Test-Gate.ps1` no commit `e062362`.
 - QA-03: `Test-Gate.ps1` agora reprova evidência com `skipped != 0`, mesmo com `exit_code=0`; regressão dedicada passou 5/5 e a validação sintética passou nos dois hosts. Evidência formal e promoção no commit `e062362`.
 - QUI-06: revisão de código foi delimitada para não confundir `LastWriteTimeUtc` de inventário com prova de ociosidade; teste focado 3/3 passou em PowerShell 7. O requisito já estava `VERIFIED` e não foi contado novamente.
-- SEG-04: diretórios de dados gerenciados e perfis criados/importados recebem ACL exclusiva do usuário atual; teste focado 2/2 passou em PowerShell 5.1 e PowerShell 7, sem elevação ou processo Claude. Evidência formal e promoção pelo `Test-Gate.ps1` no commit `7efcb01`.
+- SEG-04: diretórios de dados gerenciados e perfis criados/importados recebem ACL exclusiva do usuário atual; teste focado 2/2 passou em PowerShell 5.1 e PowerShell 7, sem elevação ou processo Claude. Após a falha do CI por ACL herdada em subdiretório, a criação de cada diretório passou a aplicar e verificar a ACL; evidência formal regenerada no commit `10317fd`.
 
 - Parser PowerShell 5.1: 14 arquivos PowerShell analisados, 0 erros.
 - Pester 3.4.0: 35 aprovados, 0 falhas, 0 ignorados; artefato planning/evidence-v3-current.xml; execução concluída com exit code 0.
