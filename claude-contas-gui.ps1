@@ -6,7 +6,7 @@ param(
     [switch]$TestMode
 )
 $ErrorActionPreference = 'Stop'
-Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, Microsoft.VisualBasic
+Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, Microsoft.VisualBasic, System.Windows.Forms
 $UsingDataRoot = -not [string]::IsNullOrWhiteSpace($DataRoot)
 $Base = if ($UsingDataRoot) { [IO.Path]::GetFullPath($DataRoot) } else { Join-Path $env:LOCALAPPDATA 'ClaudeContas' }
 $Core = Join-Path $Base 'claude-contas.ps1'
@@ -25,7 +25,7 @@ if (-not (Test-Path -LiteralPath $Core)) {
   <Border Grid.Row="1" Background="#FFFFFF" BorderBrush="#E1E4EA" BorderThickness="1" CornerRadius="10" Padding="15" Margin="0,0,0,14"><DockPanel><StackPanel><TextBlock Text="Perfis cadastrados" FontSize="16" FontWeight="SemiBold"/><TextBlock x:Name="SummaryText" Text="Carregando perfis..." Foreground="#667085" Margin="0,3,0,0"/></StackPanel><TextBlock DockPanel.Dock="Right" Text="STATUS INFERIDO DOS LOGS" FontSize="10" FontWeight="Bold" Foreground="#98A2B3" VerticalAlignment="Center"/></DockPanel></Border>
   <Grid Grid.Row="2"><Grid.ColumnDefinitions><ColumnDefinition Width="2.1*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="1*"/></Grid.ColumnDefinitions>
    <Border Grid.Column="0" Background="#FFFFFF" BorderBrush="#E1E4EA" BorderThickness="1" CornerRadius="10" Padding="8"><DataGrid x:Name="AccountsGrid" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True" HeadersVisibility="Column" GridLinesVisibility="None" BorderThickness="0" Background="White" RowHeight="48" SelectionMode="Single"><DataGrid.Columns><DataGridTextColumn Header="#" Binding="{Binding numero}" Width="48"/><DataGridTextColumn Header="PERFIL" Binding="{Binding nome}" Width="*"/><DataGridTextColumn Header="SESSÃO" Binding="{Binding status}" Width="130"/><DataGridTextColumn Header="PROCESSO" Binding="{Binding processo}" Width="105"/><DataGridTextColumn Header="TIPO" Binding="{Binding tipo}" Width="85"/></DataGrid.Columns></DataGrid></Border>
-   <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto"><StackPanel><TextBlock Text="AÇÕES DO PERFIL" FontSize="11" FontWeight="Bold" Foreground="#667085" Margin="2,0,0,10"/><Button x:Name="OpenButton" Content="Abrir perfil" Height="42" Background="#D97757" Foreground="White" BorderThickness="0" FontWeight="SemiBold" Margin="0,0,0,8"/><Button x:Name="OpenAllButton" Content="Abrir todos os perfis" Height="40" Margin="0,0,0,8"/><Button x:Name="LoginButton" Content="Entrar / autenticar" Height="40" Margin="0,0,0,8"/><Button x:Name="AddButton" Content="Adicionar perfil" Height="40" Margin="0,0,0,8"/><Button x:Name="RenameButton" Content="Renomear perfil" Height="40" Margin="0,0,0,8"/><Button x:Name="RemoveButton" Content="Remover cadastro" Height="40" Margin="0,0,0,8"/><Button x:Name="BackupButton" Content="Criar backup protegido" Height="40" Margin="0,0,0,8"/><Button x:Name="RestoreButton" Content="Restaurar backup protegido" Height="40" Margin="0,0,0,18"/><Separator Margin="0,0,0,14"/><TextBlock Text="MANUTENÇÃO" FontSize="11" FontWeight="Bold" Foreground="#667085" Margin="2,0,0,10"/><Button x:Name="DiagnoseButton" Content="Diagnóstico" Height="38" Margin="0,0,0,7"/><Button x:Name="TestButton" Content="Autoteste" Height="38" Margin="0,0,0,7"/><Button x:Name="RepairButton" Content="Reparar atalhos" Height="38" Margin="0,0,0,7"/><Button x:Name="UpdateButton" Content="Atualização remota indisponível" Height="38" IsEnabled="False" ToolTip="Atualização remota fica desativada até existir distribuição DZ23 com assinatura e manifesto confiável."/></StackPanel></ScrollViewer>
+   <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto"><StackPanel><TextBlock Text="AÇÕES DO PERFIL" FontSize="11" FontWeight="Bold" Foreground="#667085" Margin="2,0,0,10"/><Button x:Name="OpenButton" Content="Abrir perfil" Height="42" Background="#D97757" Foreground="White" BorderThickness="0" FontWeight="SemiBold" Margin="0,0,0,8"/><Button x:Name="OpenAllButton" Content="Abrir todos os perfis" Height="40" Margin="0,0,0,8"/><Button x:Name="CloseButton" Content="Fechar perfil" Height="40" Margin="0,0,0,8"/><Button x:Name="LoginButton" Content="Entrar / autenticar" Height="40" Margin="0,0,0,8"/><Button x:Name="AddButton" Content="Adicionar perfil" Height="40" Margin="0,0,0,8"/><Button x:Name="ImportButton" Content="Importar perfil" Height="40" Margin="0,0,0,8"/><Button x:Name="RenameButton" Content="Renomear perfil" Height="40" Margin="0,0,0,8"/><Button x:Name="ReorderButton" Content="Reordenar perfil" Height="40" Margin="0,0,0,8"/><Button x:Name="RemoveButton" Content="Remover cadastro" Height="40" Margin="0,0,0,8"/><Button x:Name="DeleteDataButton" Content="Excluir dados + backup" Height="40" Margin="0,0,0,8"/><Button x:Name="BackupButton" Content="Criar backup protegido" Height="40" Margin="0,0,0,8"/><Button x:Name="RestoreButton" Content="Restaurar backup protegido" Height="40" Margin="0,0,0,18"/><Separator Margin="0,0,0,14"/><TextBlock Text="MANUTENÇÃO" FontSize="11" FontWeight="Bold" Foreground="#667085" Margin="2,0,0,10"/><Button x:Name="DiagnoseButton" Content="Diagnóstico" Height="38" Margin="0,0,0,7"/><Button x:Name="TestButton" Content="Autoteste" Height="38" Margin="0,0,0,7"/><Button x:Name="RepairButton" Content="Reparar atalhos" Height="38" Margin="0,0,0,7"/><Button x:Name="UpdateButton" Content="Atualização remota indisponível" Height="38" IsEnabled="False" ToolTip="Atualização remota fica desativada até existir distribuição DZ23 com assinatura e manifesto confiável."/></StackPanel></ScrollViewer>
   </Grid>
   <DockPanel Grid.Row="3" Margin="0,15,0,0"><TextBlock x:Name="FooterText" Text="Login é inferido dos logs locais, não validado ao vivo. Backups contêm dados sensíveis." Foreground="#667085" FontSize="11"/><TextBlock DockPanel.Dock="Right" Text="DZ23 · 2.5.0" FontWeight="Bold" Foreground="#D97757"/></DockPanel>
  </Grid>
@@ -33,13 +33,13 @@ if (-not (Test-Path -LiteralPath $Core)) {
 '@
 $reader = New-Object System.Xml.XmlNodeReader $xaml
 $Window = [Windows.Markup.XamlReader]::Load($reader)
-$names = 'AccountsGrid','SummaryText','VersionText','RefreshButton','OpenButton','OpenAllButton','LoginButton','AddButton','RenameButton','RemoveButton','BackupButton','RestoreButton','DiagnoseButton','TestButton','RepairButton','UpdateButton','FooterText'
+$names = 'AccountsGrid','SummaryText','VersionText','RefreshButton','OpenButton','OpenAllButton','CloseButton','LoginButton','AddButton','ImportButton','RenameButton','ReorderButton','RemoveButton','DeleteDataButton','BackupButton','RestoreButton','DiagnoseButton','TestButton','RepairButton','UpdateButton','FooterText'
 foreach ($n in $names) { Set-Variable -Name $n -Value $Window.FindName($n) }
 
 $script:BusyProcess = $null
 $script:BusyTimer = New-Object Windows.Threading.DispatcherTimer
 $script:BusyTimer.Interval = [TimeSpan]::FromMilliseconds(500)
-$script:ActionButtons = @($OpenButton,$OpenAllButton,$LoginButton,$AddButton,$RenameButton,$RemoveButton,$BackupButton,$RestoreButton,$DiagnoseButton,$TestButton,$RepairButton,$RefreshButton)
+$script:ActionButtons = @($OpenButton,$OpenAllButton,$CloseButton,$LoginButton,$AddButton,$ImportButton,$RenameButton,$ReorderButton,$RemoveButton,$DeleteDataButton,$BackupButton,$RestoreButton,$DiagnoseButton,$TestButton,$RepairButton,$RefreshButton)
 
 function Set-Busy([bool]$busy, [string]$message = '') {
     foreach ($button in $script:ActionButtons) { $button.IsEnabled = -not $busy }
@@ -49,18 +49,13 @@ function Invoke-Core([string[]]$ArgsText, [bool]$Visible = $true) {
     $rootArgs = if ($UsingDataRoot) { @('-DataRoot', $Base) } else { @() }
     if ($TestMode) { $rootArgs += '-TestMode' }
     $parts = @('-NoProfile','-File',$Core) + $rootArgs + $ArgsText
-    $quoted = (($parts | ForEach-Object {
+    $launchArgs = @($parts | ForEach-Object {
         if ($_ -match '[\x00-\x1f"]') { throw 'Argumento inválido.' }
         '"' + ($_ -replace '(\\+)$','$1$1') + '"'
-    }) -join ' ')
-    $start = New-Object Diagnostics.ProcessStartInfo
-    $start.FileName = 'powershell.exe'
-    $start.Arguments = $quoted
-    $start.WorkingDirectory = Split-Path $Core
-    $start.UseShellExecute = $true
-    if (-not $Visible) { $start.WindowStyle = [Diagnostics.ProcessWindowStyle]::Hidden }
-    $process = [Diagnostics.Process]::Start($start)
-    return $process
+    })
+    $startOptions = @{ FilePath = 'powershell.exe'; ArgumentList = $launchArgs; WorkingDirectory = (Split-Path $Core); PassThru = $true }
+    if (-not $Visible) { $startOptions.WindowStyle = 'Hidden' }
+    return (Start-Process @startOptions)
 }
 function Start-Action([string[]]$ArgsText, [string]$Message) {
     if ($script:BusyProcess -and -not $script:BusyProcess.HasExited) { return }
@@ -168,13 +163,38 @@ function Refresh-Accounts {
 $RefreshButton.Add_Click({ Refresh-Accounts })
 $OpenButton.Add_Click({ $a=Get-Selected; if($a){Start-Action @('-Abrir',[string]$a.nome) ('Abrindo perfil '+$a.nome+'...')} })
 $OpenAllButton.Add_Click({ Start-Action '-AbrirTodas' 'Abrindo todos os perfis cadastrados...' })
+$CloseButton.Add_Click({ $a=Get-Selected; if($a){Start-Action @('-Fechar',[string]$a.nome) ('Fechando perfil '+$a.nome+'...')} })
 $LoginButton.Add_Click({ $a=Get-Selected; if($a -and [int]$a.numero -ne 1){Start-Action @('-Entrar',[string]$a.nome) ('Aguardando autenticação de '+$a.nome+'...')} elseif($a){[System.Windows.MessageBox]::Show('A conta principal usa o login normal do Claude.','Informação')|Out-Null} })
 $AddButton.Add_Click({
     $name=[Microsoft.VisualBasic.Interaction]::InputBox('Nome do novo perfil (até 40 caracteres):','Adicionar perfil','Trabalho')
     if($name){ if($name -notmatch '^[\p{L}\p{N} _.-]{1,40}$'){[System.Windows.MessageBox]::Show('Nome inválido.','Validação')|Out-Null}else{Start-Action @('-Adicionar',$name) 'Criando perfil...'} }
 })
+$ImportButton.Add_Click({
+    $name=[Microsoft.VisualBasic.Interaction]::InputBox('Nome do perfil importado (até 40 caracteres):','Importar perfil','Importado')
+    if(-not $name){ return }
+    if($name -notmatch '^[\p{L}\p{N} _.-]{1,40}$'){[System.Windows.MessageBox]::Show('Nome inválido.','Validação')|Out-Null; return}
+    $dialog=New-Object System.Windows.Forms.FolderBrowserDialog
+    $dialog.Description='Selecione a pasta existente do perfil a importar'
+    if($dialog.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK){Start-Action @('-Importar',$name,'-Pasta',[string]$dialog.SelectedPath) 'Importando perfil...'}
+    $dialog.Dispose()
+})
 $RenameButton.Add_Click({ $a=Get-Selected; if($a){$name=[Microsoft.VisualBasic.Interaction]::InputBox('Novo nome:','Renomear perfil',[string]$a.nome); if($name -and $name -ne $a.nome){if($name -notmatch '^[\p{L}\p{N} _.-]{1,40}$'){[System.Windows.MessageBox]::Show('Nome inválido.','Validação')|Out-Null;return};Start-Action @('-Renomear',[string]$a.nome,'-Para',$name) 'Renomeando perfil...'} } })
+$ReorderButton.Add_Click({
+    $a=Get-Selected
+    if($a -and [int]$a.numero -ne 1){
+        $position=[Microsoft.VisualBasic.Interaction]::InputBox('Nova posição numérica:','Reordenar perfil',[string]$a.numero)
+        $parsed=0
+        if($position -and [int]::TryParse($position,[ref]$parsed) -and $parsed -ge 2){Start-Action @('-Reordenar',[string]$a.nome,'-Posicao',[string]$parsed) 'Reordenando perfil...'} elseif($position){[System.Windows.MessageBox]::Show('A posição deve ser um número maior ou igual a 2.','Validação')|Out-Null}
+    }
+})
 $RemoveButton.Add_Click({ $a=Get-Selected; if($a -and [int]$a.numero -ne 1){$ans=[System.Windows.MessageBox]::Show(('Remover o cadastro e os atalhos de "{0}"? Os dados locais serão preservados por padrão.' -f $a.nome),'Confirmar remoção','YesNo','Warning'); if($ans -eq 'Yes'){Start-Action @('-Remover',[string]$a.nome) 'Removendo cadastro...'}} elseif($a){[System.Windows.MessageBox]::Show('A conta principal não pode ser removida por este painel.','Proteção')|Out-Null} })
+$DeleteDataButton.Add_Click({
+    $a=Get-Selected
+    if($a -and [int]$a.numero -ne 1){
+        $ans=[System.Windows.MessageBox]::Show(('Isto cria e verifica um backup e depois exclui os dados locais de "{0}". A ação não pode ser desfeita automaticamente. Continuar?' -f $a.nome),'Excluir dados','YesNo','Warning')
+        if($ans -eq 'Yes'){Start-Action @('-ExcluirDados','-Remover',[string]$a.nome,'-ConfirmarExclusao') 'Criando backup e excluindo dados...'}
+    } elseif($a){[System.Windows.MessageBox]::Show('Os dados da conta principal não podem ser excluídos por este painel.','Proteção')|Out-Null}
+})
 $BackupButton.Add_Click({
     $a=Get-Selected
     if($a){
