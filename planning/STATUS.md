@@ -60,6 +60,7 @@ Os documentos V3 também estão na raiz da pasta de trabalho. V3 substitui V1/V2
 - CI público self-verified após a correção de compatibilidade: run `48858481992`, commit público `a4febea`, jobs `powershell` e `pwsh` concluídos com sucesso; 68 testes, parser sem erros e PSScriptAnalyzer sem erros nos dois jobs. Avisos do analyzer permanecem registrados; isso não autoriza release sem os demais gates.
 - CI público self-verified após VIA-01: run `48860114524`, commit público `ccfa268`, jobs `powershell` e `pwsh` concluídos com sucesso; 69 testes, parser sem erros e PSScriptAnalyzer sem erros nos dois jobs. Avisos do analyzer permanecem registrados; isso não autoriza release sem os demais gates.
 - CI público self-verified após NUC-12: run `48861472123`, commit público `1f0a854`, jobs `powershell` e `pwsh` concluídos com sucesso; 70 testes, parser sem erros e PSScriptAnalyzer sem erros nos dois jobs. Avisos do analyzer permanecem registrados; isso não autoriza release sem os demais gates.
+- CI público self-verified após QUI-06 e correção de compatibilidade UTF-8 do QUI-08: run `48864483080`, commit público `014330d`, jobs `powershell` e `pwsh` concluídos com sucesso; 74 testes, parser sem erros e PSScriptAnalyzer sem erros nos dois jobs. Avisos do analyzer permanecem registrados; isso não autoriza release sem os demais gates.
 
 ## Observação de atualização do Claude
 
