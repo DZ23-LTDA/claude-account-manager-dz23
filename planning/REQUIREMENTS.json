@@ -1,8 +1,8 @@
 [
     {
         "id":  "VIA-01",
-        "description":  "Detecta tipo de pacote (MSIX/Store/legado), versÃ£o, arquitetura, executÃ¡vel, alias e diretÃ³rio de dados principal efetivo",
-        "acceptanceTest":  "SaÃ­da estruturada do diagnÃ³stico traz os seis campos; conferÃªncia contra `Get-AppxPackage` registrada",
+        "description":  "Detecta tipo de pacote (MSIX/Store/legado), versÃƒÂ£o, arquitetura, executÃƒÂ¡vel, alias e diretÃƒÂ³rio de dados principal efetivo",
+        "acceptanceTest":  "SaÃƒÂ­da estruturada do diagnÃƒÂ³stico traz os seis campos; conferÃƒÂªncia contra `Get-AppxPackage` registrada",
         "level":  "N1",
         "type":  "A",
         "area":  "VIA",
@@ -10,8 +10,8 @@
     },
     {
         "id":  "VIA-02",
-        "description":  "InstÃ¢ncia aberta com `--user-data-dir` grava sÃ³ na pasta indicada",
-        "acceptanceTest":  "E1: listagem com hash dos demais perfis gerenciados idÃªntica antes e depois",
+        "description":  "InstÃƒÂ¢ncia aberta com `--user-data-dir` grava sÃƒÂ³ na pasta indicada",
+        "acceptanceTest":  "E1: listagem com hash dos demais perfis gerenciados idÃƒÂªntica antes e depois",
         "level":  "N1",
         "type":  "A",
         "area":  "VIA",
@@ -19,8 +19,8 @@
     },
     {
         "id":  "VIA-03",
-        "description":  "Dois perfis com contas distintas mantÃªm cada um a sua conta apÃ³s reinÃ­cio do app e do Windows; sentinela nÃ£o sensÃ­vel criada em um nÃ£o aparece no outro",
-        "acceptanceTest":  "Roteiro manual assinado pelo dono, com versÃ£o do Claude e data",
+        "description":  "Dois perfis com contas distintas mantÃƒÂªm cada um a sua conta apÃƒÂ³s reinÃƒÂ­cio do app e do Windows; sentinela nÃƒÂ£o sensÃƒÂ­vel criada em um nÃƒÂ£o aparece no outro",
+        "acceptanceTest":  "Roteiro manual assinado pelo dono, com versÃƒÂ£o do Claude e data",
         "level":  "N1",
         "type":  "M",
         "area":  "VIA",
@@ -28,7 +28,7 @@
     },
     {
         "id":  "VIA-04",
-        "description":  "O mesmo com a quantidade de perfis que o dono usa de fato (mÃ­nimo dois); quatro perfis para N2",
+        "description":  "O mesmo com a quantidade de perfis que o dono usa de fato (mÃƒÂ­nimo dois); quatro perfis para N2",
         "acceptanceTest":  "Roteiro manual",
         "level":  "N1/N2",
         "type":  "M",
@@ -37,8 +37,8 @@
     },
     {
         "id":  "VIA-05",
-        "description":  "MudanÃ§a de versÃ£o do Claude exige novo smoke (VIA-02); versÃ£o reprovada ou desconhecida bloqueia abrir mÃºltiplos e operaÃ§Ãµes destrutivas",
-        "acceptanceTest":  "Fixture com versÃ£o alterada: comandos devolvem o cÃ³digo de bloqueio",
+        "description":  "MudanÃƒÂ§a de versÃƒÂ£o do Claude exige novo smoke (VIA-02); versÃƒÂ£o reprovada ou desconhecida bloqueia abrir mÃƒÂºltiplos e operaÃƒÂ§ÃƒÂµes destrutivas",
+        "acceptanceTest":  "Fixture com versÃƒÂ£o alterada: comandos devolvem o cÃƒÂ³digo de bloqueio",
         "level":  "N1",
         "type":  "A",
         "area":  "VIA",
@@ -46,8 +46,8 @@
     },
     {
         "id":  "VIA-06",
-        "description":  "Matriz de recursos compartilhados por versÃ£o (callback, MCP, Cowork, Claude Code, extensÃµes, notificaÃ§Ãµes): isolado, compartilhado, nÃ£o suportado ou nÃ£o testado",
-        "acceptanceTest":  "Matriz preenchida para os recursos que o dono usa; o restante marcado \"nÃ£o testado\" (N2: todos testados)",
+        "description":  "Matriz de recursos compartilhados por versÃƒÂ£o (callback, MCP, Cowork, Claude Code, extensÃƒÂµes, notificaÃƒÂ§ÃƒÂµes): isolado, compartilhado, nÃƒÂ£o suportado ou nÃƒÂ£o testado",
+        "acceptanceTest":  "Matriz preenchida para os recursos que o dono usa; o restante marcado \"nÃƒÂ£o testado\" (N2: todos testados)",
         "level":  "N1/N2",
         "type":  "M",
         "area":  "VIA",
@@ -55,8 +55,8 @@
     },
     {
         "id":  "VIA-07",
-        "description":  "Termos de uso da Anthropic sobre mÃºltiplas contas verificados",
-        "acceptanceTest":  "Nota com link, data e trecho resumido; conclusÃ£o em ADR",
+        "description":  "Termos de uso da Anthropic sobre mÃƒÂºltiplas contas verificados",
+        "acceptanceTest":  "Nota com link, data e trecho resumido; conclusÃƒÂ£o em ADR",
         "level":  "N1",
         "type":  "A",
         "area":  "VIA",
@@ -64,8 +64,8 @@
     },
     {
         "id":  "LOG-01",
-        "description":  "Login assistido Ã© serializado globalmente",
-        "acceptanceTest":  "Segundo login simultÃ¢neo Ã© recusado com cÃ³digo especÃ­fico",
+        "description":  "Login assistido ÃƒÂ© serializado globalmente",
+        "acceptanceTest":  "Segundo login simultÃƒÂ¢neo ÃƒÂ© recusado com cÃƒÂ³digo especÃƒÂ­fico",
         "level":  "N1",
         "type":  "A",
         "area":  "LOG",
@@ -73,8 +73,8 @@
     },
     {
         "id":  "LOG-02",
-        "description":  "Quando o callback exige, o gerenciador pede o fechamento normal das outras instÃ¢ncias e nunca forÃ§a",
-        "acceptanceTest":  "Regra definida por E4; teste com processo-fantoche que recusa fechar: operaÃ§Ã£o aborta",
+        "description":  "Quando o callback exige, o gerenciador pede o fechamento normal das outras instÃƒÂ¢ncias e nunca forÃƒÂ§a",
+        "acceptanceTest":  "Regra definida por E4; teste com processo-fantoche que recusa fechar: operaÃƒÂ§ÃƒÂ£o aborta",
         "level":  "N1",
         "type":  "A",
         "area":  "LOG",
@@ -82,8 +82,8 @@
     },
     {
         "id":  "LOG-03",
-        "description":  "NÃ£o registra handler de protocolo, nÃ£o lÃª token, cookie ou URL de callback",
-        "acceptanceTest":  "Teste estÃ¡tico sobre registro de handlers; teste de log com fixture contendo padrÃµes sensÃ­veis",
+        "description":  "NÃƒÂ£o registra handler de protocolo, nÃƒÂ£o lÃƒÂª token, cookie ou URL de callback",
+        "acceptanceTest":  "Teste estÃƒÂ¡tico sobre registro de handlers; teste de log com fixture contendo padrÃƒÂµes sensÃƒÂ­veis",
         "level":  "N1",
         "type":  "A",
         "area":  "LOG",
@@ -91,8 +91,8 @@
     },
     {
         "id":  "LOG-04",
-        "description":  "Identidade do perfil Ã© confirmada pelo usuÃ¡rio e revalidada apÃ³s reinÃ­cio; sem confirmaÃ§Ã£o o estado Ã© DESCONHECIDA; log antigo nÃ£o conta",
-        "acceptanceTest":  "Teste unitÃ¡rio do estado e roteiro manual",
+        "description":  "Identidade do perfil ÃƒÂ© confirmada pelo usuÃƒÂ¡rio e revalidada apÃƒÂ³s reinÃƒÂ­cio; sem confirmaÃƒÂ§ÃƒÂ£o o estado ÃƒÂ© DESCONHECIDA; log antigo nÃƒÂ£o conta",
+        "acceptanceTest":  "Teste unitÃƒÂ¡rio do estado e roteiro manual",
         "level":  "N1",
         "type":  "A+M",
         "area":  "LOG",
@@ -100,8 +100,8 @@
     },
     {
         "id":  "LOG-05",
-        "description":  "Google, magic link e SSO testados ou marcados \"nÃ£o testado\"",
-        "acceptanceTest":  "MÃ©todo usado pelo dono testado (N2: os trÃªs)",
+        "description":  "Google, magic link e SSO testados ou marcados \"nÃƒÂ£o testado\"",
+        "acceptanceTest":  "MÃƒÂ©todo usado pelo dono testado (N2: os trÃƒÂªs)",
         "level":  "N1/N2",
         "type":  "M",
         "area":  "LOG",
@@ -109,8 +109,8 @@
     },
     {
         "id":  "QUI-01",
-        "description":  "Processo identificado por PID + hora de criaÃ§Ã£o + executÃ¡vel + argumentos parseados",
-        "acceptanceTest":  "Fixture de reuso de PID nÃ£o Ã© confundida com a instÃ¢ncia original",
+        "description":  "Processo identificado por PID + hora de criaÃƒÂ§ÃƒÂ£o + executÃƒÂ¡vel + argumentos parseados",
+        "acceptanceTest":  "Fixture de reuso de PID nÃƒÂ£o ÃƒÂ© confundida com a instÃƒÂ¢ncia original",
         "level":  "N1",
         "type":  "A",
         "area":  "QUI",
@@ -118,8 +118,8 @@
     },
     {
         "id":  "QUI-02",
-        "description":  "Falha de inspeÃ§Ã£o resulta em estado desconhecido e recusa de operaÃ§Ã£o mutÃ¡vel",
-        "acceptanceTest":  "InspeÃ§Ã£o simulada com erro: backup, restore e exclusÃ£o devolvem cÃ³digo de bloqueio",
+        "description":  "Falha de inspeÃƒÂ§ÃƒÂ£o resulta em estado desconhecido e recusa de operaÃƒÂ§ÃƒÂ£o mutÃƒÂ¡vel",
+        "acceptanceTest":  "InspeÃƒÂ§ÃƒÂ£o simulada com erro: backup, restore e exclusÃƒÂ£o devolvem cÃƒÂ³digo de bloqueio",
         "level":  "N1",
         "type":  "A",
         "area":  "QUI",
@@ -127,8 +127,8 @@
     },
     {
         "id":  "QUI-03",
-        "description":  "Rechecagem imediatamente antes de cada mutaÃ§Ã£o e antes do commit; conflito aborta com journal",
-        "acceptanceTest":  "Processo-fantoche abre o perfil no meio da operaÃ§Ã£o: aborto limpo, original intacto",
+        "description":  "Rechecagem imediatamente antes de cada mutaÃƒÂ§ÃƒÂ£o e antes do commit; conflito aborta com journal",
+        "acceptanceTest":  "Processo-fantoche abre o perfil no meio da operaÃƒÂ§ÃƒÂ£o: aborto limpo, original intacto",
         "level":  "N1",
         "type":  "A",
         "area":  "QUI",
@@ -136,8 +136,8 @@
     },
     {
         "id":  "QUI-04",
-        "description":  "Nenhum encerramento forÃ§ado. `taskkill /F` (hoje em `claude-contas.ps1:530`) removido; fechar Ã© pedido cooperativo com timeout e relato",
-        "acceptanceTest":  "Teste estÃ¡tico falha se houver `/F` ou `-Force` em encerramento; teste com fantoche que ignora o pedido",
+        "description":  "Nenhum encerramento forÃƒÂ§ado. `taskkill /F` (hoje em `claude-contas.ps1:530`) removido; fechar ÃƒÂ© pedido cooperativo com timeout e relato",
+        "acceptanceTest":  "Teste estÃƒÂ¡tico falha se houver `/F` ou `-Force` em encerramento; teste com fantoche que ignora o pedido",
         "level":  "N1",
         "type":  "A",
         "area":  "QUI",
@@ -145,7 +145,7 @@
     },
     {
         "id":  "QUI-05",
-        "description":  "Nunca atua sobre Claude Code, processos de outro usuÃ¡rio ou nÃ£o relacionados",
+        "description":  "Nunca atua sobre Claude Code, processos de outro usuÃƒÂ¡rio ou nÃƒÂ£o relacionados",
         "acceptanceTest":  "Fixtures de listas de processos mistos",
         "level":  "N1",
         "type":  "A",
@@ -154,8 +154,8 @@
     },
     {
         "id":  "QUI-06",
-        "description":  "CPU e mtime nÃ£o sÃ£o usados como prova de ociosidade",
-        "acceptanceTest":  "RevisÃ£o de cÃ³digo registrada",
+        "description":  "CPU e mtime nÃƒÂ£o sÃƒÂ£o usados como prova de ociosidade",
+        "acceptanceTest":  "RevisÃƒÂ£o de cÃƒÂ³digo registrada",
         "level":  "N1",
         "type":  "A",
         "area":  "QUI",
@@ -164,7 +164,7 @@
     {
         "id":  "QUI-07",
         "description":  "Restart Manager como sinal adicional",
-        "acceptanceTest":  "Teste de integraÃ§Ã£o com arquivo em uso",
+        "acceptanceTest":  "Teste de integraÃƒÂ§ÃƒÂ£o com arquivo em uso",
         "level":  "N2",
         "type":  "A",
         "area":  "QUI",
@@ -172,7 +172,7 @@
     },
     {
         "id":  "QUI-08",
-        "description":  "Limite documentado: sem garantia de exclusÃ£o mÃºtua contra aplicativo externo",
+        "description":  "Limite documentado: sem garantia de exclusÃƒÂ£o mÃƒÂºtua contra aplicativo externo",
         "acceptanceTest":  "Texto presente no manual e na tela de backup/restore",
         "level":  "N1",
         "type":  "A",
@@ -181,8 +181,8 @@
     },
     {
         "id":  "NUC-01",
-        "description":  "Raiz Ãºnica configurÃ¡vel: todo caminho deriva dela e pode ser redirecionado para teste",
-        "acceptanceTest":  "SuÃ­te inteira roda com raiz temporÃ¡ria; listagem com hash da raiz real idÃªntica antes e depois",
+        "description":  "Raiz ÃƒÂºnica configurÃƒÂ¡vel: todo caminho deriva dela e pode ser redirecionado para teste",
+        "acceptanceTest":  "SuÃƒÂ­te inteira roda com raiz temporÃƒÂ¡ria; listagem com hash da raiz real idÃƒÂªntica antes e depois",
         "level":  "N1",
         "type":  "A",
         "area":  "NUC",
@@ -190,8 +190,8 @@
     },
     {
         "id":  "NUC-02",
-        "description":  "Identidade GUID estÃ¡vel por perfil, independente de nome e slot; migraÃ§Ã£o idempotente",
-        "acceptanceTest":  "Fixtures de config das RCs anteriores: migrar duas vezes dÃ¡ o mesmo resultado, sem perda",
+        "description":  "Identidade GUID estÃƒÂ¡vel por perfil, independente de nome e slot; migraÃƒÂ§ÃƒÂ£o idempotente",
+        "acceptanceTest":  "Fixtures de config das RCs anteriores: migrar duas vezes dÃƒÂ¡ o mesmo resultado, sem perda",
         "level":  "N1",
         "type":  "A",
         "area":  "NUC",
@@ -199,8 +199,8 @@
     },
     {
         "id":  "NUC-03",
-        "description":  "Sem teto arbitrÃ¡rio de perfis",
-        "acceptanceTest":  "Doze perfis de fixture criados, listados e abertos em simulaÃ§Ã£o; limites reais documentados",
+        "description":  "Sem teto arbitrÃƒÂ¡rio de perfis",
+        "acceptanceTest":  "Doze perfis de fixture criados, listados e abertos em simulaÃƒÂ§ÃƒÂ£o; limites reais documentados",
         "level":  "N1",
         "type":  "A",
         "area":  "NUC",
@@ -208,8 +208,8 @@
     },
     {
         "id":  "NUC-04",
-        "description":  "Config JSON versionada, validaÃ§Ã£o estrita, escrita atÃ´mica, cÃ³pia anterior; corrupÃ§Ã£o leva a recuperaÃ§Ã£o explÃ­cita, nunca a reset silencioso",
-        "acceptanceTest":  "Arquivo truncado, JSON invÃ¡lido e interrupÃ§Ã£o no meio da escrita",
+        "description":  "Config JSON versionada, validaÃƒÂ§ÃƒÂ£o estrita, escrita atÃƒÂ´mica, cÃƒÂ³pia anterior; corrupÃƒÂ§ÃƒÂ£o leva a recuperaÃƒÂ§ÃƒÂ£o explÃƒÂ­cita, nunca a reset silencioso",
+        "acceptanceTest":  "Arquivo truncado, JSON invÃƒÂ¡lido e interrupÃƒÂ§ÃƒÂ£o no meio da escrita",
         "level":  "N1",
         "type":  "A",
         "area":  "NUC",
@@ -217,17 +217,17 @@
     },
     {
         "id":  "NUC-05",
-        "description":  "Locks por usuÃ¡rio e por perfil, ordem global, timeout e cancelamento",
-        "acceptanceTest":  "Dois processos concorrentes: um vence, o outro recebe cÃ³digo de ocupado",
+        "description":  "Locks por usuÃƒÂ¡rio e por perfil, ordem global, timeout e cancelamento",
+        "acceptanceTest":  "Dois processos concorrentes: um vence, o outro recebe cÃƒÂ³digo de ocupado",
         "level":  "N1",
         "type":  "A",
         "area":  "NUC",
-        "status":  "NOT_STARTED"
+        "status":  "VERIFIED"
     },
     {
         "id":  "NUC-06",
-        "description":  "Journal para operaÃ§Ãµes de vÃ¡rios passos, com recuperaÃ§Ã£o idempotente apÃ³s crash",
-        "acceptanceTest":  "InterrupÃ§Ã£o injetada em cada passo e retomada",
+        "description":  "Journal para operaÃƒÂ§ÃƒÂµes de vÃƒÂ¡rios passos, com recuperaÃƒÂ§ÃƒÂ£o idempotente apÃƒÂ³s crash",
+        "acceptanceTest":  "InterrupÃƒÂ§ÃƒÂ£o injetada em cada passo e retomada",
         "level":  "N1",
         "type":  "A",
         "area":  "NUC",
@@ -235,7 +235,7 @@
     },
     {
         "id":  "NUC-07",
-        "description":  "CanonicalizaÃ§Ã£o: rejeita UNC, dispositivo, ADS, nome reservado, reparse em qualquer ancestral e sobreposiÃ§Ã£o com Ã¡rea crÃ­tica; exclusÃ£o sÃ³ com marcador de propriedade e GUID",
+        "description":  "CanonicalizaÃƒÂ§ÃƒÂ£o: rejeita UNC, dispositivo, ADS, nome reservado, reparse em qualquer ancestral e sobreposiÃƒÂ§ÃƒÂ£o com ÃƒÂ¡rea crÃƒÂ­tica; exclusÃƒÂ£o sÃƒÂ³ com marcador de propriedade e GUID",
         "acceptanceTest":  "Testes em NTFS real com junction, symlink e nome 8.3",
         "level":  "N1",
         "type":  "A",
@@ -244,8 +244,8 @@
     },
     {
         "id":  "NUC-08",
-        "description":  "GUI e CLI usam os mesmos casos de uso; cÃ³digos de saÃ­da documentados; argumentos por lista",
-        "acceptanceTest":  "Tabela de cÃ³digos testada; teste estÃ¡tico contra interpolaÃ§Ã£o em linha de comando",
+        "description":  "GUI e CLI usam os mesmos casos de uso; cÃƒÂ³digos de saÃƒÂ­da documentados; argumentos por lista",
+        "acceptanceTest":  "Tabela de cÃƒÂ³digos testada; teste estÃƒÂ¡tico contra interpolaÃƒÂ§ÃƒÂ£o em linha de comando",
         "level":  "N1",
         "type":  "A",
         "area":  "NUC",
@@ -253,8 +253,8 @@
     },
     {
         "id":  "NUC-09",
-        "description":  "DiretÃ³rio principal do Claude descoberto por VIA-01, nÃ£o presumido",
-        "acceptanceTest":  "Fixture com diretÃ³rio principal fora do padrÃ£o",
+        "description":  "DiretÃƒÂ³rio principal do Claude descoberto por VIA-01, nÃƒÂ£o presumido",
+        "acceptanceTest":  "Fixture com diretÃƒÂ³rio principal fora do padrÃƒÂ£o",
         "level":  "N1",
         "type":  "A",
         "area":  "NUC",
@@ -262,8 +262,8 @@
     },
     {
         "id":  "NUC-10",
-        "description":  "Testes de caracterizaÃ§Ã£o do comportamento atual rodando em Windows real",
-        "acceptanceTest":  "SuÃ­te verde no cÃ³digo atual antes de qualquer refatoraÃ§Ã£o grande",
+        "description":  "Testes de caracterizaÃƒÂ§ÃƒÂ£o do comportamento atual rodando em Windows real",
+        "acceptanceTest":  "SuÃƒÂ­te verde no cÃƒÂ³digo atual antes de qualquer refatoraÃƒÂ§ÃƒÂ£o grande",
         "level":  "N1",
         "type":  "A",
         "area":  "NUC",
@@ -271,8 +271,8 @@
     },
     {
         "id":  "NUC-11",
-        "description":  "GestÃ£o de perfis completa: criar, importar, abrir, abrir todos, fechar seletivo, renomear, reordenar, remover cadastro, excluir dados com confirmaÃ§Ã£o e backup",
-        "acceptanceTest":  "Um teste comportamental por operaÃ§Ã£o na raiz de teste",
+        "description":  "GestÃƒÂ£o de perfis completa: criar, importar, abrir, abrir todos, fechar seletivo, renomear, reordenar, remover cadastro, excluir dados com confirmaÃƒÂ§ÃƒÂ£o e backup",
+        "acceptanceTest":  "Um teste comportamental por operaÃƒÂ§ÃƒÂ£o na raiz de teste",
         "level":  "N1",
         "type":  "A",
         "area":  "NUC",
@@ -281,7 +281,7 @@
     {
         "id":  "NUC-12",
         "description":  "`-ExecutionPolicy Bypass` em atalhos e tarefas: justificado em ADR com alternativa (N1); eliminado (N2)",
-        "acceptanceTest":  "ADR (N1); teste estÃ¡tico sem ocorrÃªncias (N2)",
+        "acceptanceTest":  "ADR (N1); teste estÃƒÂ¡tico sem ocorrÃƒÂªncias (N2)",
         "level":  "N1/N2",
         "type":  "A",
         "area":  "NUC",
@@ -289,8 +289,8 @@
     },
     {
         "id":  "NUC-13",
-        "description":  "Stack decidida por ADR com critÃ©rio medido; se aprovada, migraÃ§Ã£o incremental para C#/WPF em .NET LTS com suporte confirmado, paridade pela suÃ­te de NUC-10 e legado preservado atÃ© a paridade",
-        "acceptanceTest":  "ADR aprovada pelo dono; suÃ­te de paridade verde nas duas implementaÃ§Ãµes",
+        "description":  "Stack decidida por ADR com critÃƒÂ©rio medido; se aprovada, migraÃƒÂ§ÃƒÂ£o incremental para C#/WPF em .NET LTS com suporte confirmado, paridade pela suÃƒÂ­te de NUC-10 e legado preservado atÃƒÂ© a paridade",
+        "acceptanceTest":  "ADR aprovada pelo dono; suÃƒÂ­te de paridade verde nas duas implementaÃƒÂ§ÃƒÂµes",
         "level":  "N2",
         "type":  "A",
         "area":  "NUC",
@@ -298,8 +298,8 @@
     },
     {
         "id":  "BKP-01",
-        "description":  "Nenhum artefato em claro em disco durante a criaÃ§Ã£o",
-        "acceptanceTest":  "Perfil de fixture com marcador conhecido; varredura de todo arquivo escrito durante o backup nÃ£o encontra o marcador",
+        "description":  "Nenhum artefato em claro em disco durante a criaÃƒÂ§ÃƒÂ£o",
+        "acceptanceTest":  "Perfil de fixture com marcador conhecido; varredura de todo arquivo escrito durante o backup nÃƒÂ£o encontra o marcador",
         "level":  "N1",
         "type":  "A",
         "area":  "BKP",
@@ -307,7 +307,7 @@
     },
     {
         "id":  "BKP-02",
-        "description":  "Envelope versionado, cabeÃ§alho autenticado, chave aleatÃ³ria por backup, AEAD por blocos de biblioteca mantida (preferÃªncia: libsodium secretstream, validada por ADR), marcador final obrigatÃ³rio",
+        "description":  "Envelope versionado, cabeÃƒÂ§alho autenticado, chave aleatÃƒÂ³ria por backup, AEAD por blocos de biblioteca mantida (preferÃƒÂªncia: libsodium secretstream, validada por ADR), marcador final obrigatÃƒÂ³rio",
         "acceptanceTest":  "Vetores oficiais da biblioteca; roundtrip",
         "level":  "N1",
         "type":  "A",
@@ -316,7 +316,7 @@
     },
     {
         "id":  "BKP-03",
-        "description":  "AdulteraÃ§Ã£o de um byte (cabeÃ§alho, bloco, final), truncamento, reordenaÃ§Ã£o e backup de outro perfil falham antes de tocar no perfil vivo",
+        "description":  "AdulteraÃƒÂ§ÃƒÂ£o de um byte (cabeÃƒÂ§alho, bloco, final), truncamento, reordenaÃƒÂ§ÃƒÂ£o e backup de outro perfil falham antes de tocar no perfil vivo",
         "acceptanceTest":  "Um teste negativo por caso",
         "level":  "N1",
         "type":  "A",
@@ -325,8 +325,8 @@
     },
     {
         "id":  "BKP-04",
-        "description":  "Streaming com memÃ³ria limitada",
-        "acceptanceTest":  "Fixture de 1 GiB com incremento de memÃ³ria â‰¤ 256 MiB (N2: 5 GiB)",
+        "description":  "Streaming com memÃƒÂ³ria limitada",
+        "acceptanceTest":  "Fixture de 1 GiB com incremento de memÃƒÂ³ria Ã¢â€°Â¤ 256 MiB (N2: 5 GiB)",
         "level":  "N1/N2",
         "type":  "A",
         "area":  "BKP",
@@ -335,7 +335,7 @@
     {
         "id":  "BKP-05",
         "description":  "Chave protegida por DPAPI CurrentUser",
-        "acceptanceTest":  "Roundtrip no mesmo usuÃ¡rio (N1); outro usuÃ¡rio falha de forma limpa (N2)",
+        "acceptanceTest":  "Roundtrip no mesmo usuÃƒÂ¡rio (N1); outro usuÃƒÂ¡rio falha de forma limpa (N2)",
         "level":  "N1/N2",
         "type":  "A+M",
         "area":  "BKP",
@@ -343,8 +343,8 @@
     },
     {
         "id":  "BKP-06",
-        "description":  "Limites de entradas, tamanho expandido, razÃ£o de expansÃ£o e profundidade; espaÃ§o checado antes e durante",
-        "acceptanceTest":  "Fixtures acima do limite; volume pequeno cheio: falha limpa, sem resÃ­duo",
+        "description":  "Limites de entradas, tamanho expandido, razÃƒÂ£o de expansÃƒÂ£o e profundidade; espaÃƒÂ§o checado antes e durante",
+        "acceptanceTest":  "Fixtures acima do limite; volume pequeno cheio: falha limpa, sem resÃƒÂ­duo",
         "level":  "N1",
         "type":  "A",
         "area":  "BKP",
@@ -352,8 +352,8 @@
     },
     {
         "id":  "BKP-07",
-        "description":  "Cache e logs dispensÃ¡veis excluÃ­dos por padrÃ£o, com lista documentada",
-        "acceptanceTest":  "Backup de fixture nÃ£o contÃ©m os diretÃ³rios listados",
+        "description":  "Cache e logs dispensÃƒÂ¡veis excluÃƒÂ­dos por padrÃƒÂ£o, com lista documentada",
+        "acceptanceTest":  "Backup de fixture nÃƒÂ£o contÃƒÂ©m os diretÃƒÂ³rios listados",
         "level":  "N1",
         "type":  "A",
         "area":  "BKP",
@@ -361,7 +361,7 @@
     },
     {
         "id":  "BKP-08",
-        "description":  "ImportaÃ§Ã£o explÃ­cita dos formatos antigos (`.dzbackup` RC5 e ZIP v1â€“v3) sem apagar o original",
+        "description":  "ImportaÃƒÂ§ÃƒÂ£o explÃƒÂ­cita dos formatos antigos (`.dzbackup` RC5 e ZIP v1Ã¢â‚¬â€œv3) sem apagar o original",
         "acceptanceTest":  "Fixture de cada formato importada; hash do original inalterado",
         "level":  "N1",
         "type":  "A",
@@ -370,7 +370,7 @@
     },
     {
         "id":  "BKP-09",
-        "description":  "Modo portÃ¡til: senha, Argon2id calibrado e chave de recuperaÃ§Ã£o exportÃ¡vel sob consentimento",
+        "description":  "Modo portÃƒÂ¡til: senha, Argon2id calibrado e chave de recuperaÃƒÂ§ÃƒÂ£o exportÃƒÂ¡vel sob consentimento",
         "acceptanceTest":  "Condicionado a E3; senha errada, perda de DPAPI",
         "level":  "N2",
         "type":  "A",
@@ -388,7 +388,7 @@
     },
     {
         "id":  "BKP-11",
-        "description":  "PublicaÃ§Ã£o atÃ´mica, ACL restritiva, cancelamento limpa parciais, retenÃ§Ã£o configurÃ¡vel e inventÃ¡rio",
+        "description":  "PublicaÃƒÂ§ÃƒÂ£o atÃƒÂ´mica, ACL restritiva, cancelamento limpa parciais, retenÃƒÂ§ÃƒÂ£o configurÃƒÂ¡vel e inventÃƒÂ¡rio",
         "acceptanceTest":  "Cancelamento no meio: nenhum arquivo parcial publicado",
         "level":  "N1",
         "type":  "A",
@@ -397,8 +397,8 @@
     },
     {
         "id":  "RST-01",
-        "description":  "Restaura sÃ³ depois de autenticar o arquivo inteiro",
-        "acceptanceTest":  "Arquivo com Ãºltimo bloco adulterado: nenhum arquivo extraÃ­do para o destino",
+        "description":  "Restaura sÃƒÂ³ depois de autenticar o arquivo inteiro",
+        "acceptanceTest":  "Arquivo com ÃƒÂºltimo bloco adulterado: nenhum arquivo extraÃƒÂ­do para o destino",
         "level":  "N1",
         "type":  "A",
         "area":  "RST",
@@ -406,7 +406,7 @@
     },
     {
         "id":  "RST-02",
-        "description":  "Rejeita traversal, ADS, reparse, dispositivo, nome reservado, colisÃ£o de caixa ou Unicode, duplicata e bomba",
+        "description":  "Rejeita traversal, ADS, reparse, dispositivo, nome reservado, colisÃƒÂ£o de caixa ou Unicode, duplicata e bomba",
         "acceptanceTest":  "Um teste por caso",
         "level":  "N1",
         "type":  "A",
@@ -415,8 +415,8 @@
     },
     {
         "id":  "RST-03",
-        "description":  "Staging privado no mesmo volume, com ACL do usuÃ¡rio",
-        "acceptanceTest":  "InspeÃ§Ã£o de ACL e de volume no teste",
+        "description":  "Staging privado no mesmo volume, com ACL do usuÃƒÂ¡rio",
+        "acceptanceTest":  "InspeÃƒÂ§ÃƒÂ£o de ACL e de volume no teste",
         "level":  "N1",
         "type":  "A",
         "area":  "RST",
@@ -424,8 +424,8 @@
     },
     {
         "id":  "RST-04",
-        "description":  "Journal durÃ¡vel PREPARED, STAGED, SWAPPING, COMMITTED, CLEANED; retomada idempotente",
-        "acceptanceTest":  "Falha injetada em cada transiÃ§Ã£o; original preservado em todas",
+        "description":  "Journal durÃƒÂ¡vel PREPARED, STAGED, SWAPPING, COMMITTED, CLEANED; retomada idempotente",
+        "acceptanceTest":  "Falha injetada em cada transiÃƒÂ§ÃƒÂ£o; original preservado em todas",
         "level":  "N1",
         "type":  "A",
         "area":  "RST",
@@ -434,7 +434,7 @@
     {
         "id":  "RST-05",
         "description":  "Todos os arquivos restaurados conferem por hash (Unicode, ocultos, aninhados, caminho longo)",
-        "acceptanceTest":  "ComparaÃ§Ã£o completa de hashes",
+        "acceptanceTest":  "ComparaÃƒÂ§ÃƒÂ£o completa de hashes",
         "level":  "N1",
         "type":  "A",
         "area":  "RST",
@@ -442,7 +442,7 @@
     },
     {
         "id":  "RST-06",
-        "description":  "NÃ£o sobrescreve pasta recriada externamente; abertura externa durante o restore aborta",
+        "description":  "NÃƒÂ£o sobrescreve pasta recriada externamente; abertura externa durante o restore aborta",
         "acceptanceTest":  "Fantoche recria a pasta e abre o perfil no meio",
         "level":  "N1",
         "type":  "A",
@@ -451,7 +451,7 @@
     },
     {
         "id":  "RST-07",
-        "description":  "Disco cheio durante o restore mantÃ©m o original intacto",
+        "description":  "Disco cheio durante o restore mantÃƒÂ©m o original intacto",
         "acceptanceTest":  "Volume pequeno cheio",
         "level":  "N1",
         "type":  "A",
@@ -460,8 +460,8 @@
     },
     {
         "id":  "UPC-01",
-        "description":  "Detecta a versÃ£o instalada e a mudanÃ§a desde a Ãºltima execuÃ§Ã£o; avisa; nÃ£o instala nada",
-        "acceptanceTest":  "Fixture de versÃ£o anterior gravada",
+        "description":  "Detecta a versÃƒÂ£o instalada e a mudanÃƒÂ§a desde a ÃƒÂºltima execuÃƒÂ§ÃƒÂ£o; avisa; nÃƒÂ£o instala nada",
+        "acceptanceTest":  "Fixture de versÃƒÂ£o anterior gravada",
         "level":  "N1",
         "type":  "A",
         "area":  "UPC",
@@ -469,7 +469,7 @@
     },
     {
         "id":  "UPC-02",
-        "description":  "MudanÃ§a de versÃ£o dispara VIA-05 antes de liberar mÃºltiplos perfis",
+        "description":  "MudanÃƒÂ§a de versÃƒÂ£o dispara VIA-05 antes de liberar mÃƒÂºltiplos perfis",
         "acceptanceTest":  "Encadeamento testado",
         "level":  "N1",
         "type":  "A",
@@ -478,7 +478,7 @@
     },
     {
         "id":  "UPC-03",
-        "description":  "PolÃ­tica oficial de atualizaÃ§Ã£o de cada canal documentada com fonte e data; se o atualizador nÃ£o Ã© controlÃ¡vel, o usuÃ¡rio Ã© avisado com clareza",
+        "description":  "PolÃƒÂ­tica oficial de atualizaÃƒÂ§ÃƒÂ£o de cada canal documentada com fonte e data; se o atualizador nÃƒÂ£o ÃƒÂ© controlÃƒÂ¡vel, o usuÃƒÂ¡rio ÃƒÂ© avisado com clareza",
         "acceptanceTest":  "Documento e texto na tela",
         "level":  "N1",
         "type":  "A",
@@ -487,8 +487,8 @@
     },
     {
         "id":  "UPC-04",
-        "description":  "Nunca forÃ§a encerramento, altera binÃ¡rio, firewall ou seguranÃ§a por causa de atualizaÃ§Ã£o",
-        "acceptanceTest":  "Teste estÃ¡tico e revisÃ£o",
+        "description":  "Nunca forÃƒÂ§a encerramento, altera binÃƒÂ¡rio, firewall ou seguranÃƒÂ§a por causa de atualizaÃƒÂ§ÃƒÂ£o",
+        "acceptanceTest":  "Teste estÃƒÂ¡tico e revisÃƒÂ£o",
         "level":  "N1",
         "type":  "A",
         "area":  "UPC",
@@ -496,7 +496,7 @@
     },
     {
         "id":  "UPC-05",
-        "description":  "Estados na tela: DISPONÃVEL, ADIADO, DESCONHECIDO, CONTROLE_EXTERNO",
+        "description":  "Estados na tela: DISPONÃƒÂVEL, ADIADO, DESCONHECIDO, CONTROLE_EXTERNO",
         "acceptanceTest":  "Teste de cada estado",
         "level":  "N2",
         "type":  "A",
@@ -505,8 +505,8 @@
     },
     {
         "id":  "UPC-06",
-        "description":  "OpÃ§Ã£o opt-in de verificar na inicializaÃ§Ã£o antes de abrir perfis",
-        "acceptanceTest":  "Teste da opÃ§Ã£o ligada e desligada",
+        "description":  "OpÃƒÂ§ÃƒÂ£o opt-in de verificar na inicializaÃƒÂ§ÃƒÂ£o antes de abrir perfis",
+        "acceptanceTest":  "Teste da opÃƒÂ§ÃƒÂ£o ligada e desligada",
         "level":  "N2",
         "type":  "A",
         "area":  "UPC",
@@ -514,8 +514,8 @@
     },
     {
         "id":  "UPC-07",
-        "description":  "Supervisor registra perfis gerenciados interrompidos por atualizaÃ§Ã£o externa e oferece reabertura com consentimento; nÃ£o afirma retomada de tarefa",
-        "acceptanceTest":  "SimulaÃ§Ã£o de interrupÃ§Ã£o",
+        "description":  "Supervisor registra perfis gerenciados interrompidos por atualizaÃƒÂ§ÃƒÂ£o externa e oferece reabertura com consentimento; nÃƒÂ£o afirma retomada de tarefa",
+        "acceptanceTest":  "SimulaÃƒÂ§ÃƒÂ£o de interrupÃƒÂ§ÃƒÂ£o",
         "level":  "N2",
         "type":  "A",
         "area":  "UPC",
@@ -523,7 +523,7 @@
     },
     {
         "id":  "UPC-08",
-        "description":  "AtualizaÃ§Ã£o observada durante conversa, agente, MCP, backup e mÃºltiplas contas",
+        "description":  "AtualizaÃƒÂ§ÃƒÂ£o observada durante conversa, agente, MCP, backup e mÃƒÂºltiplas contas",
         "acceptanceTest":  "Roteiro manual conforme E5",
         "level":  "N2",
         "type":  "M",
@@ -532,8 +532,8 @@
     },
     {
         "id":  "UPD-01",
-        "description":  "Nenhum caminho de script remoto bruto no cÃ³digo, nos atalhos ou na documentaÃ§Ã£o",
-        "acceptanceTest":  "Teste estÃ¡tico",
+        "description":  "Nenhum caminho de script remoto bruto no cÃƒÂ³digo, nos atalhos ou na documentaÃƒÂ§ÃƒÂ£o",
+        "acceptanceTest":  "Teste estÃƒÂ¡tico",
         "level":  "N1",
         "type":  "A",
         "area":  "UPD",
@@ -541,7 +541,7 @@
     },
     {
         "id":  "UPD-02",
-        "description":  "Sem canal real, a tela e a CLI dizem \"atualizaÃ§Ã£o indisponÃ­vel\"; atualizar Ã© baixar o novo pacote e conferir o hash publicado",
+        "description":  "Sem canal real, a tela e a CLI dizem \"atualizaÃƒÂ§ÃƒÂ£o indisponÃƒÂ­vel\"; atualizar ÃƒÂ© baixar o novo pacote e conferir o hash publicado",
         "acceptanceTest":  "Teste do estado; procedimento no manual",
         "level":  "N1",
         "type":  "A",
@@ -550,7 +550,7 @@
     },
     {
         "id":  "UPD-03",
-        "description":  "Um Ãºnico mecanismo de distribuiÃ§Ã£o escolhido por ADR (Velopack, MSIX ou outro)",
+        "description":  "Um ÃƒÂºnico mecanismo de distribuiÃƒÂ§ÃƒÂ£o escolhido por ADR (Velopack, MSIX ou outro)",
         "acceptanceTest":  "ADR aprovada",
         "level":  "N2",
         "type":  "A",
@@ -559,7 +559,7 @@
     },
     {
         "id":  "UPD-04",
-        "description":  "Metadados assinados: raiz provisionada na instalaÃ§Ã£o, expiraÃ§Ã£o, versÃ£o monotÃ´nica, proteÃ§Ã£o contra freeze e mix-and-match, rotaÃ§Ã£o e revogaÃ§Ã£o",
+        "description":  "Metadados assinados: raiz provisionada na instalaÃƒÂ§ÃƒÂ£o, expiraÃƒÂ§ÃƒÂ£o, versÃƒÂ£o monotÃƒÂ´nica, proteÃƒÂ§ÃƒÂ£o contra freeze e mix-and-match, rotaÃƒÂ§ÃƒÂ£o e revogaÃƒÂ§ÃƒÂ£o",
         "acceptanceTest":  "Um teste negativo por propriedade, com chaves de teste rotuladas",
         "level":  "N2",
         "type":  "A",
@@ -568,7 +568,7 @@
     },
     {
         "id":  "UPD-05",
-        "description":  "Hash, tamanho e Authenticode (cadeia, EKU, timestamp) verificados antes de executar; falha de rede nÃ£o desliga verificaÃ§Ã£o",
+        "description":  "Hash, tamanho e Authenticode (cadeia, EKU, timestamp) verificados antes de executar; falha de rede nÃƒÂ£o desliga verificaÃƒÂ§ÃƒÂ£o",
         "acceptanceTest":  "Testes negativos",
         "level":  "N2",
         "type":  "A",
@@ -577,8 +577,8 @@
     },
     {
         "id":  "UPD-06",
-        "description":  "AtualizaÃ§Ã£o transacional com verificaÃ§Ã£o de saÃºde e rollback",
-        "acceptanceTest":  "Falha injetada apÃ³s a troca",
+        "description":  "AtualizaÃƒÂ§ÃƒÂ£o transacional com verificaÃƒÂ§ÃƒÂ£o de saÃƒÂºde e rollback",
+        "acceptanceTest":  "Falha injetada apÃƒÂ³s a troca",
         "level":  "N2",
         "type":  "A",
         "area":  "UPD",
@@ -586,7 +586,7 @@
     },
     {
         "id":  "UPD-07",
-        "description":  "Build de produÃ§Ã£o falha se contiver chave de teste",
+        "description":  "Build de produÃƒÂ§ÃƒÂ£o falha se contiver chave de teste",
         "acceptanceTest":  "Teste de build",
         "level":  "N2",
         "type":  "A",
@@ -596,7 +596,7 @@
     {
         "id":  "UPD-08",
         "description":  "Endpoint e certificado reais validados",
-        "acceptanceTest":  "AtualizaÃ§Ã£o real de ponta a ponta",
+        "acceptanceTest":  "AtualizaÃƒÂ§ÃƒÂ£o real de ponta a ponta",
         "level":  "N2",
         "type":  "X",
         "area":  "UPD",
@@ -604,7 +604,7 @@
     },
     {
         "id":  "INS-01",
-        "description":  "InstalaÃ§Ã£o por um comando documentado; upgrade sobre a versÃ£o anterior preserva config, perfis e backups",
+        "description":  "InstalaÃƒÂ§ÃƒÂ£o por um comando documentado; upgrade sobre a versÃƒÂ£o anterior preserva config, perfis e backups",
         "acceptanceTest":  "Hash de dados antes e depois, na raiz de teste",
         "level":  "N1",
         "type":  "A",
@@ -613,8 +613,8 @@
     },
     {
         "id":  "INS-02",
-        "description":  "DesinstalaÃ§Ã£o remove programa, atalhos e tarefas; preserva perfis e backups por padrÃ£o",
-        "acceptanceTest":  "InventÃ¡rio antes e depois",
+        "description":  "DesinstalaÃƒÂ§ÃƒÂ£o remove programa, atalhos e tarefas; preserva perfis e backups por padrÃƒÂ£o",
+        "acceptanceTest":  "InventÃƒÂ¡rio antes e depois",
         "level":  "N1",
         "type":  "A",
         "area":  "INS",
@@ -622,7 +622,7 @@
     },
     {
         "id":  "INS-03",
-        "description":  "Falha no meio da instalaÃ§Ã£o restaura o estado anterior",
+        "description":  "Falha no meio da instalaÃƒÂ§ÃƒÂ£o restaura o estado anterior",
         "acceptanceTest":  "Falha injetada em cada etapa",
         "level":  "N1",
         "type":  "A",
@@ -631,8 +631,8 @@
     },
     {
         "id":  "INS-04",
-        "description":  "LicenÃ§a MIT, atribuiÃ§Ãµes do upstream e aviso de produto nÃ£o oficial incluÃ­dos",
-        "acceptanceTest":  "PresenÃ§a no pacote e na tela \"Sobre\"",
+        "description":  "LicenÃƒÂ§a MIT, atribuiÃƒÂ§ÃƒÂµes do upstream e aviso de produto nÃƒÂ£o oficial incluÃƒÂ­dos",
+        "acceptanceTest":  "PresenÃƒÂ§a no pacote e na tela \"Sobre\"",
         "level":  "N1",
         "type":  "A",
         "area":  "INS",
@@ -640,7 +640,7 @@
     },
     {
         "id":  "INS-05",
-        "description":  "EXE por usuÃ¡rio, com todos os recursos numa Ãºnica Ã¡rvore, desinstalador, reparo, modo silencioso e cÃ³digos de saÃ­da; ferramenta escolhida por ADR com licenÃ§a verificada",
+        "description":  "EXE por usuÃƒÂ¡rio, com todos os recursos numa ÃƒÂºnica ÃƒÂ¡rvore, desinstalador, reparo, modo silencioso e cÃƒÂ³digos de saÃƒÂ­da; ferramenta escolhida por ADR com licenÃƒÂ§a verificada",
         "acceptanceTest":  "Arquivos instalados = manifesto; teste de cada modo",
         "level":  "N2",
         "type":  "A",
@@ -649,7 +649,7 @@
     },
     {
         "id":  "INS-06",
-        "description":  "VM limpa, conta padrÃ£o, upgrade da RC5 e migraÃ§Ã£o a partir do upstream",
+        "description":  "VM limpa, conta padrÃƒÂ£o, upgrade da RC5 e migraÃƒÂ§ÃƒÂ£o a partir do upstream",
         "acceptanceTest":  "Roteiro em VM",
         "level":  "N2",
         "type":  "X",
@@ -658,8 +658,8 @@
     },
     {
         "id":  "INS-07",
-        "description":  "EXE e componentes assinados com timestamp; documentaÃ§Ã£o nÃ£o promete ausÃªncia de SmartScreen",
-        "acceptanceTest":  "VerificaÃ§Ã£o de assinatura em mÃ¡quina limpa",
+        "description":  "EXE e componentes assinados com timestamp; documentaÃƒÂ§ÃƒÂ£o nÃƒÂ£o promete ausÃƒÂªncia de SmartScreen",
+        "acceptanceTest":  "VerificaÃƒÂ§ÃƒÂ£o de assinatura em mÃƒÂ¡quina limpa",
         "level":  "N2",
         "type":  "X",
         "area":  "INS",
@@ -668,7 +668,7 @@
     {
         "id":  "UI-01",
         "description":  "Estados reais (aberto, fechado, iniciando, erro, desconhecido) derivados de QUI; nenhum \"autenticado\" por log antigo",
-        "acceptanceTest":  "Teste unitÃ¡rio do mapeamento",
+        "acceptanceTest":  "Teste unitÃƒÂ¡rio do mapeamento",
         "level":  "N1",
         "type":  "A",
         "area":  "UI",
@@ -676,8 +676,8 @@
     },
     {
         "id":  "UI-02",
-        "description":  "Nenhum botÃ£o inerte ou sucesso fictÃ­cio",
-        "acceptanceTest":  "Para cada aÃ§Ã£o da GUI, um teste que verifica o efeito ou o erro",
+        "description":  "Nenhum botÃƒÂ£o inerte ou sucesso fictÃƒÂ­cio",
+        "acceptanceTest":  "Para cada aÃƒÂ§ÃƒÂ£o da GUI, um teste que verifica o efeito ou o erro",
         "level":  "N1",
         "type":  "A",
         "area":  "UI",
@@ -685,7 +685,7 @@
     },
     {
         "id":  "UI-03",
-        "description":  "OperaÃ§Ãµes longas assÃ­ncronas, com progresso real e cancelamento seguro",
+        "description":  "OperaÃƒÂ§ÃƒÂµes longas assÃƒÂ­ncronas, com progresso real e cancelamento seguro",
         "acceptanceTest":  "Backup de fixture grande cancelado pela GUI",
         "level":  "N1",
         "type":  "A",
@@ -694,8 +694,8 @@
     },
     {
         "id":  "UI-04",
-        "description":  "ConfirmaÃ§Ã£o especÃ­fica para aÃ§Ãµes destrutivas",
-        "acceptanceTest":  "Teste de cada aÃ§Ã£o destrutiva",
+        "description":  "ConfirmaÃƒÂ§ÃƒÂ£o especÃƒÂ­fica para aÃƒÂ§ÃƒÂµes destrutivas",
+        "acceptanceTest":  "Teste de cada aÃƒÂ§ÃƒÂ£o destrutiva",
         "level":  "N1",
         "type":  "A",
         "area":  "UI",
@@ -703,7 +703,7 @@
     },
     {
         "id":  "UI-05",
-        "description":  "Uso completo por teclado e foco visÃ­vel",
+        "description":  "Uso completo por teclado e foco visÃƒÂ­vel",
         "acceptanceTest":  "Checklist manual (N1); UI Automation (N2)",
         "level":  "N1/N2",
         "type":  "M+A",
@@ -713,7 +713,7 @@
     {
         "id":  "UI-06",
         "description":  "PT-BR e EN",
-        "acceptanceTest":  "Nenhuma string sem traduÃ§Ã£o",
+        "acceptanceTest":  "Nenhuma string sem traduÃƒÂ§ÃƒÂ£o",
         "level":  "N1",
         "type":  "A",
         "area":  "UI",
@@ -721,8 +721,8 @@
     },
     {
         "id":  "UI-07",
-        "description":  "DPI 100% e 150% (N1); 125%, 200%, janela pequena e vÃ¡rios monitores (N2)",
-        "acceptanceTest":  "Capturas de tela reais anexadas Ã  evidÃªncia",
+        "description":  "DPI 100% e 150% (N1); 125%, 200%, janela pequena e vÃƒÂ¡rios monitores (N2)",
+        "acceptanceTest":  "Capturas de tela reais anexadas ÃƒÂ  evidÃƒÂªncia",
         "level":  "N1/N2",
         "type":  "M",
         "area":  "UI",
@@ -739,8 +739,8 @@
     },
     {
         "id":  "UI-09",
-        "description":  "NavegaÃ§Ã£o Perfis, Backups, DiagnÃ³stico, ConfiguraÃ§Ãµes, AtualizaÃ§Ãµes, Ajuda; onboarding; pesquisa",
-        "acceptanceTest":  "Teste de navegaÃ§Ã£o",
+        "description":  "NavegaÃƒÂ§ÃƒÂ£o Perfis, Backups, DiagnÃƒÂ³stico, ConfiguraÃƒÂ§ÃƒÂµes, AtualizaÃƒÂ§ÃƒÂµes, Ajuda; onboarding; pesquisa",
+        "acceptanceTest":  "Teste de navegaÃƒÂ§ÃƒÂ£o",
         "level":  "N2",
         "type":  "A",
         "area":  "UI",
@@ -748,8 +748,8 @@
     },
     {
         "id":  "UI-10",
-        "description":  "CPU e RAM por perfil sÃ³ com identidade comprovada (QUI-01); nunca valor inventado",
-        "acceptanceTest":  "Sem identidade, o campo mostra \"indisponÃ­vel\"",
+        "description":  "CPU e RAM por perfil sÃƒÂ³ com identidade comprovada (QUI-01); nunca valor inventado",
+        "acceptanceTest":  "Sem identidade, o campo mostra \"indisponÃƒÂ­vel\"",
         "level":  "N2",
         "type":  "A",
         "area":  "UI",
@@ -757,8 +757,8 @@
     },
     {
         "id":  "UI-11",
-        "description":  "DiagnÃ³stico exportÃ¡vel sanitizado, com prÃ©-visualizaÃ§Ã£o e consentimento",
-        "acceptanceTest":  "Fixture com dado sensÃ­vel nÃ£o aparece no export",
+        "description":  "DiagnÃƒÂ³stico exportÃƒÂ¡vel sanitizado, com prÃƒÂ©-visualizaÃƒÂ§ÃƒÂ£o e consentimento",
+        "acceptanceTest":  "Fixture com dado sensÃƒÂ­vel nÃƒÂ£o aparece no export",
         "level":  "N1",
         "type":  "A",
         "area":  "UI",
@@ -766,7 +766,7 @@
     },
     {
         "id":  "SEG-01",
-        "description":  "Threat model STRIDE (mesmo usuÃ¡rio, outro usuÃ¡rio, arquivo malicioso, rede hostil, atualizaÃ§Ã£o comprometida, corrida, crash); cada ameaÃ§a ligada a requisito ou risco aceito",
+        "description":  "Threat model STRIDE (mesmo usuÃƒÂ¡rio, outro usuÃƒÂ¡rio, arquivo malicioso, rede hostil, atualizaÃƒÂ§ÃƒÂ£o comprometida, corrida, crash); cada ameaÃƒÂ§a ligada a requisito ou risco aceito",
         "acceptanceTest":  "Documento revisado",
         "level":  "N1",
         "type":  "A",
@@ -775,8 +775,8 @@
     },
     {
         "id":  "SEG-02",
-        "description":  "Logs sem tokens, cookies ou URLs de callback; retenÃ§Ã£o e rotaÃ§Ã£o",
-        "acceptanceTest":  "Fixtures com padrÃµes sensÃ­veis",
+        "description":  "Logs sem tokens, cookies ou URLs de callback; retenÃƒÂ§ÃƒÂ£o e rotaÃƒÂ§ÃƒÂ£o",
+        "acceptanceTest":  "Fixtures com padrÃƒÂµes sensÃƒÂ­veis",
         "level":  "N1",
         "type":  "A",
         "area":  "SEG",
@@ -784,7 +784,7 @@
     },
     {
         "id":  "SEG-03",
-        "description":  "Nomes de perfil e caminhos resistem a injeÃ§Ã£o de comando",
+        "description":  "Nomes de perfil e caminhos resistem a injeÃƒÂ§ÃƒÂ£o de comando",
         "acceptanceTest":  "Aspas, `\u0026`, `;`, quebra de linha, caracteres de controle",
         "level":  "N1",
         "type":  "A",
@@ -793,8 +793,8 @@
     },
     {
         "id":  "SEG-04",
-        "description":  "Sem elevaÃ§Ã£o; ACL por usuÃ¡rio nos diretÃ³rios de dados",
-        "acceptanceTest":  "InspeÃ§Ã£o de ACL no teste",
+        "description":  "Sem elevaÃƒÂ§ÃƒÂ£o; ACL por usuÃƒÂ¡rio nos diretÃƒÂ³rios de dados",
+        "acceptanceTest":  "InspeÃƒÂ§ÃƒÂ£o de ACL no teste",
         "level":  "N1",
         "type":  "A",
         "area":  "SEG",
@@ -802,7 +802,7 @@
     },
     {
         "id":  "SEG-05",
-        "description":  "Zero achado crÃ­tico ou alto aberto; mÃ©dio sÃ³ com mitigaÃ§Ã£o e aceite do dono",
+        "description":  "Zero achado crÃƒÂ­tico ou alto aberto; mÃƒÂ©dio sÃƒÂ³ com mitigaÃƒÂ§ÃƒÂ£o e aceite do dono",
         "acceptanceTest":  "Registro de achados",
         "level":  "N1",
         "type":  "A",
@@ -811,7 +811,7 @@
     },
     {
         "id":  "SEG-06",
-        "description":  "Varredura de segredos no repositÃ³rio e no pacote",
+        "description":  "Varredura de segredos no repositÃƒÂ³rio e no pacote",
         "acceptanceTest":  "Resultado da ferramenta",
         "level":  "N1",
         "type":  "A",
@@ -829,7 +829,7 @@
     },
     {
         "id":  "QA-02",
-        "description":  "Cada requisito N1 tem ao menos um teste de comportamento; teste de texto do cÃ³digo-fonte nÃ£o conta",
+        "description":  "Cada requisito N1 tem ao menos um teste de comportamento; teste de texto do cÃƒÂ³digo-fonte nÃƒÂ£o conta",
         "acceptanceTest":  "Script cruza IDs com testes",
         "level":  "N1",
         "type":  "A",
@@ -838,7 +838,7 @@
     },
     {
         "id":  "QA-03",
-        "description":  "Skip de teste obrigatÃ³rio reprova o gate",
+        "description":  "Skip de teste obrigatÃƒÂ³rio reprova o gate",
         "acceptanceTest":  "Script de gate",
         "level":  "N1",
         "type":  "A",
@@ -847,8 +847,8 @@
     },
     {
         "id":  "QA-04",
-        "description":  "Toda evidÃªncia registra build do Windows, PowerShell, versÃ£o do Claude e commit",
-        "acceptanceTest":  "ValidaÃ§Ã£o do esquema",
+        "description":  "Toda evidÃƒÂªncia registra build do Windows, PowerShell, versÃƒÂ£o do Claude e commit",
+        "acceptanceTest":  "ValidaÃƒÂ§ÃƒÂ£o do esquema",
         "level":  "N1",
         "type":  "A",
         "area":  "QA",
@@ -856,8 +856,8 @@
     },
     {
         "id":  "QA-05",
-        "description":  "VM limpa, conta padrÃ£o, Windows 10 com suporte aplicÃ¡vel, ARM64, Unicode, caminho longo, KFM, proxy, EDR, WDAC, CLM",
-        "acceptanceTest":  "Matriz com build exata e limitaÃ§Ãµes",
+        "description":  "VM limpa, conta padrÃƒÂ£o, Windows 10 com suporte aplicÃƒÂ¡vel, ARM64, Unicode, caminho longo, KFM, proxy, EDR, WDAC, CLM",
+        "acceptanceTest":  "Matriz com build exata e limitaÃƒÂ§ÃƒÂµes",
         "level":  "N2",
         "type":  "X",
         "area":  "QA",
@@ -865,7 +865,7 @@
     },
     {
         "id":  "QA-06",
-        "description":  "Desempenho: painel p95 â‰¤ 3 s com dez perfis, resposta â‰¤ 200 ms, 30 amostras frias e quentes, hardware registrado",
+        "description":  "Desempenho: painel p95 Ã¢â€°Â¤ 3 s com dez perfis, resposta Ã¢â€°Â¤ 200 ms, 30 amostras frias e quentes, hardware registrado",
         "acceptanceTest":  "Medido como baseline sem gate (N1); gate (N2)",
         "level":  "N1/N2",
         "type":  "A",
@@ -875,7 +875,7 @@
     {
         "id":  "QA-07",
         "description":  "Soak de 24 h e testes de UI Automation",
-        "acceptanceTest":  "RelatÃ³rio",
+        "acceptanceTest":  "RelatÃƒÂ³rio",
         "level":  "N2",
         "type":  "A",
         "area":  "QA",
@@ -883,8 +883,8 @@
     },
     {
         "id":  "QA-08",
-        "description":  "RevisÃ£o independente, somente leitura, por outro modelo ou pessoa, que tenta quebrar invariantes",
-        "acceptanceTest":  "RelatÃ³rio com achados e reteste",
+        "description":  "RevisÃƒÂ£o independente, somente leitura, por outro modelo ou pessoa, que tenta quebrar invariantes",
+        "acceptanceTest":  "RelatÃƒÂ³rio com achados e reteste",
         "level":  "N1",
         "type":  "A",
         "area":  "QA",
@@ -892,8 +892,8 @@
     },
     {
         "id":  "SUP-01",
-        "description":  "RepositÃ³rio git com histÃ³rico, licenÃ§a, SemVer e changelog verdadeiro; documentos antigos reconciliados ou arquivados",
-        "acceptanceTest":  "RevisÃ£o do G0",
+        "description":  "RepositÃƒÂ³rio git com histÃƒÂ³rico, licenÃƒÂ§a, SemVer e changelog verdadeiro; documentos antigos reconciliados ou arquivados",
+        "acceptanceTest":  "RevisÃƒÂ£o do G0",
         "level":  "N1",
         "type":  "A",
         "area":  "SUP",
@@ -901,8 +901,8 @@
     },
     {
         "id":  "SUP-02",
-        "description":  "Actions fixadas por SHA; versÃµes de mÃ³dulos e SDK fixadas",
-        "acceptanceTest":  "Teste estÃ¡tico do workflow",
+        "description":  "Actions fixadas por SHA; versÃƒÂµes de mÃƒÂ³dulos e SDK fixadas",
+        "acceptanceTest":  "Teste estÃƒÂ¡tico do workflow",
         "level":  "N1",
         "type":  "A",
         "area":  "SUP",
@@ -910,7 +910,7 @@
     },
     {
         "id":  "SUP-03",
-        "description":  "Hashes do pacote (N1); SBOM CycloneDX e proveniÃªncia (N2)",
+        "description":  "Hashes do pacote (N1); SBOM CycloneDX e proveniÃƒÂªncia (N2)",
         "acceptanceTest":  "Arquivos gerados pelo build",
         "level":  "N1/N2",
         "type":  "A",
@@ -919,7 +919,7 @@
     },
     {
         "id":  "SUP-04",
-        "description":  "PolÃ­tica de suporte e de vulnerabilidades (triagem crÃ­tica em 24 h, mitigaÃ§Ã£o alvo em 72 h); compatibilidade reavaliada a cada release do Claude",
+        "description":  "PolÃƒÂ­tica de suporte e de vulnerabilidades (triagem crÃƒÂ­tica em 24 h, mitigaÃƒÂ§ÃƒÂ£o alvo em 72 h); compatibilidade reavaliada a cada release do Claude",
         "acceptanceTest":  "Documento publicado",
         "level":  "N2",
         "type":  "A",
@@ -928,8 +928,8 @@
     },
     {
         "id":  "SUP-05",
-        "description":  "Manual do usuÃ¡rio, soluÃ§Ã£o de problemas, backup e restauraÃ§Ã£o, rollback e limitaÃ§Ãµes conhecidas",
-        "acceptanceTest":  "RevisÃ£o contra o comportamento testado",
+        "description":  "Manual do usuÃƒÂ¡rio, soluÃƒÂ§ÃƒÂ£o de problemas, backup e restauraÃƒÂ§ÃƒÂ£o, rollback e limitaÃƒÂ§ÃƒÂµes conhecidas",
+        "acceptanceTest":  "RevisÃƒÂ£o contra o comportamento testado",
         "level":  "N1",
         "type":  "A",
         "area":  "SUP",
