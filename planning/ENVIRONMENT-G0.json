@@ -1,0 +1,19 @@
+{
+  "schema": "dz23-environment/v1",
+  "date": "2026-12-11",
+  "windows": { "caption": "Microsoft Windows 11 Pro", "build": "26300" },
+  "powershell": { "current": "7.7.0", "pwsh": "7.7.0", "windowsPowerShell5": "5.1.26100.10248" },
+  "git": "2.56.0.windows.4",
+  "dotnet_sdk": null,
+  "pester_available": ["3.4.0"],
+  "psscriptanalyzer_available": false,
+  "claude_desktop": { "detected": false, "version": null, "package": null },
+  "repository_before_g0": { "git_directory": false, "source_root": "DZ23-V2" },
+  "network_or_external_actions": "not used",
+  "secrets_scan": { "method": "rg name-only scan", "values_recorded": false, "result": "no secret values found" },
+  "limitations": [
+    "No Claude runtime or authorized accounts available for E1-E5.",
+    "No Pester 5 or PSScriptAnalyzer available locally.",
+    "No .NET SDK available; PowerShell retained for N1 by ADR-0001."
+  ]
+}

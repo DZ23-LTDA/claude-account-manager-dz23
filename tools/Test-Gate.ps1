@@ -60,7 +60,7 @@ function Get-EvidenceRecords([string]$Path) {
 }
 
 function Get-RecordRequirementId($Record) {
-    foreach ($name in @('requirement_id', 'requirementId', 'id')) {
+    foreach ($name in @('req_id', 'requirement_id', 'requirementId', 'id')) {
         if ($Record.PSObject.Properties.Name -contains $name) {
             $value = [string]$Record.$name
             if (-not [string]::IsNullOrWhiteSpace($value)) { return $value }
