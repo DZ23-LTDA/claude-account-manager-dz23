@@ -2337,6 +2337,7 @@ function Invoke-TestRootDiagnostics {
     foreach ($directory in @($root, $PerfisDir, $BackupDir, $DefaultProfileDir, $SkillDir,
             (Join-Path $Base 'locks'), (Join-Path $Base 'restore-journals'))) {
         New-Item -ItemType Directory -Path $directory -Force | Out-Null
+        Ensure-PrivateDataDirectoryAcl $directory
     }
 
     $null = Get-Config
