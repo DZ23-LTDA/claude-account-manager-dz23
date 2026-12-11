@@ -596,10 +596,22 @@ function Get-DesktopProcesses {
             throw (T 'O Windows não forneceu a linha de comando de um processo Claude Desktop. Operação bloqueada para proteger os perfis.' 'Windows did not provide the command line for a Claude Desktop process. Operation blocked to protect profiles.')
         }
     }
-    return @($desktop | ForEach-Object { ConvertTo-DesktopProcessRecord $_ })
+    $currentSid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+    $records = @($desktop | ForEach-Object { ConvertTo-DesktopProcessRecord $_ })
+    return @($records | Where-Object { $_.OwnerSid -eq $currentSid })
 }
 
 function ConvertTo-DesktopProcessRecord($process) {
+    $ownerSid = [string]$process.OwnerSid
+    if ([string]::IsNullOrWhiteSpace($ownerSid)) {
+        try {
+            $ownerResult = Invoke-CimMethod -InputObject $process -MethodName GetOwnerSid -ErrorAction Stop
+            if ($ownerResult.ReturnValue -ne 0 -or [string]::IsNullOrWhiteSpace([string]$ownerResult.Sid)) { throw 'owner lookup failed' }
+            $ownerSid = [string]$ownerResult.Sid
+        } catch {
+            throw (T 'O Windows não forneceu o proprietário do processo Claude Desktop. Operação bloqueada.' 'Windows did not provide the Claude Desktop process owner. Operation blocked.')
+        }
+    }
     $creationRaw = $process.CreationDate
     if ($null -eq $creationRaw -or [string]::IsNullOrWhiteSpace([string]$creationRaw)) {
         throw (T 'O Windows não forneceu a hora de criação do processo Claude Desktop. Operação bloqueada.' 'Windows did not provide the Claude Desktop process creation time. Operation blocked.')
@@ -618,6 +630,7 @@ function ConvertTo-DesktopProcessRecord($process) {
     }
     return [pscustomobject]@{
         ProcessId = [int]$process.ProcessId
+        OwnerSid = $ownerSid
         CreationTimeUtc = $creationUtc
         ExecutablePath = [string]$process.ExecutablePath
         CommandLine = $commandLine
