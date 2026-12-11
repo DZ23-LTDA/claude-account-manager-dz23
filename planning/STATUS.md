@@ -2,7 +2,7 @@
 
 Data: 2026-12-11
 Estado do projeto: NOT_RELEASE_READY
-Gate atual: G0 BASELINE (parcial) + CI público verde + 8 requisitos VERIFIED pelo Test-Gate; gates N1 ainda pendentes
+Gate atual: G0 BASELINE (parcial) + CI público verde + 9 requisitos VERIFIED pelo Test-Gate; gates N1 ainda pendentes
 
 ## Fonte de verdade
 
@@ -43,12 +43,14 @@ Os documentos V3 também estão na raiz da pasta de trabalho. V3 substitui V1/V2
 - NUC-06: journal de restauração exercitado nos estados PREPARED, STAGED, SWAPPING e COMMITTED; cada recuperação foi repetida para verificar idempotência; 5 testes focados aprovados e promoção formal pelo Test-Gate em `2dcb05d`.
 - NUC-11-A: fatia isolada de gestão cadastral implementada em `2bb6edf`: criar, importar, renomear, reordenar e remover cadastro preservando dados; 5 testes comportamentais aprovados em raiz temporária.
 - NUC-11-B: `-Fechar <perfil>` e exclusão protegida implementados em `f0d0796`; backup `.dzbackup` é publicado e verificado antes da remoção, confirmação é explícita e falha do backup preserva perfil/cadastro. Quatro testes focados cobrem fechamento, backup obrigatório e falha de backup. NUC-11 completo permanece aberto até testes comportamentais de abrir/abrir todos e fluxo GUI.
+- NUC-08: GUI e CLI continuam usando o mesmo núcleo; a GUI agora expõe fechar, importar, reordenar e exclusão protegida, encaminha argumentos por `ArgumentList` e observa códigos não zero. Contrato binário `0/1` documentado em `docs/EXIT-CODES.md`; suíte dedicada passou 4/4 nos dois hosts e o requisito foi promovido pelo Test-Gate em `3589d15`.
 - QA-01: evidência formal reexecutou parser/Pester/PSScriptAnalyzer localmente e confirmou o run CI `48822827224` com os dois jobs `success`; promovido a `VERIFIED`.
 - Git: baseline local criado em a325d80.
 - As verificações de parser/Pester foram executadas, mas ainda não promovidas a VERIFIED pelo protocolo de evidência e Test-Gate V3.
 - QA-01 self-verified em 11/12/2026: Windows PowerShell 5.1 e PowerShell 7, ambos com Pester 6.3.0 e PSScriptAnalyzer 1.25.0, parser 20 arquivos sem erros, Pester 41/41 sem falhas/skip e PSScriptAnalyzer 0 erros (warnings registrados nos artefatos locais ignorados).
 - QA-01 atualizado self-verified após NUC-02/NUC-05/governança: parser 23 arquivos sem erros, Pester 48/48 sem falhas/skip e PSScriptAnalyzer 0 erros nos dois hosts; warnings permanecem registrados e não foram ocultados.
 - CI público self-verified: run `48835903158`, commit público `5d63eb5`, jobs `powershell` e `pwsh` concluídos com sucesso; 57 testes, parser sem erros e PSScriptAnalyzer sem erros nos dois jobs. Avisos do analyzer e de Node.js permanecem registrados; isso não autoriza release sem os demais gates.
+- CI público self-verified: run `48847918567`, commit público `af3331e`, jobs `powershell` e `pwsh` concluídos com sucesso; 63 testes, parser sem erros e PSScriptAnalyzer sem erros nos dois jobs. Avisos do analyzer e de Node.js permanecem registrados; isso não autoriza release sem os demais gates.
 
 ## Observação de atualização do Claude
 
@@ -66,7 +68,7 @@ A função atual Get-ClaudeVersion retorna 19.9903.1 pela pasta instalada mais a
 ## Próximas fatias
 
 1. Continuar as promoções N1 restantes: VIA, LOG, QUI, NUC, BKP/RST, INS/UI, SEG, QA e SUP.
-2. Completar NUC-11 com fechar seletivo e exclusão protegida por backup, sempre em raiz temporária antes de qualquer uso real.
-3. Implementar/validar NUC-08 (contrato GUI/CLI, códigos de saída e transporte de argumentos) e NUC-07/NUC-09.
+2. Completar NUC-11 com aceite formal de todas as operações e fluxo GUI, sempre em raiz temporária antes de qualquer uso real.
+3. Implementar/validar NUC-07/NUC-09 e as demais fatias N1 de processo, backup/restauração, UX e segurança.
 4. G0.5 E1/E2 só após ambiente de teste seguro sem risco de roteamento para as instâncias ativas do proprietário.
 5. Preparar roteiros manuais E3/E4/VIA-03/VIA-04 sem acessar credenciais.
