@@ -22,7 +22,7 @@
     "D6": "PowerShell mantido até N1; migração avaliada por ADR medida"
   },
   "baseline": {
-    "commit": "be8e5c6",
+    "commit": "7a032c6",
     "tracked_files": 65,
     "os": "Windows 11 Pro",
     "build": "26300",
@@ -81,13 +81,13 @@
       "id": "nuc-01-isolated-root",
       "command": "Invoke-Pester -Path .\\tests\\NUC-01.Tests.ps1",
       "environment": "Windows PowerShell; Pester local",
-      "passed": 3,
+      "passed": 4,
       "failed": 0,
       "skipped": 0,
       "exit_code": 0,
-      "runtime_seconds": 55.43,
+      "runtime_seconds": 26.3,
       "artifact": "tests/NUC-01.Tests.ps1",
-      "note": "DataRoot parameter and isolated filesystem boundary verified; no Claude process was started."
+      "note": "DataRoot/TestMode boundary and GUI propagation verified; no Claude process was started."
     },
     {
       "id": "via-01-structured-installation-inventory",
@@ -96,6 +96,14 @@
       "exit_code": 0,
       "artifact": "planning/installation-info.json",
       "note": "Read-only inventory detected legacy installation and launcher; credential_values_read=false and process_started=false."
+    },
+    {
+      "id": "seg-01-threat-model-structure",
+      "command": "git show --stat --oneline 0cca80d",
+      "environment": "Repository review",
+      "exit_code": 0,
+      "artifact": "planning/THREAT-MODEL.md",
+      "note": "Atomic STRIDE IDs, trust boundaries, residual risks and owner decisions are documented; runtime controls and independent sign-off remain pending."
     }
   ],
   "verified": [],
