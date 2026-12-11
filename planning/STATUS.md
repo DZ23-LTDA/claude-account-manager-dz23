@@ -2,7 +2,7 @@
 
 Data: 2026-12-11
 Estado do projeto: NOT_RELEASE_READY
-Gate atual: G0 BASELINE (parcial) + NUC-01 implementado (QA pendente)
+Gate atual: G0 BASELINE (parcial) + CI público verde + QA-01 self-verified; gates N1 ainda pendentes
 
 ## Fonte de verdade
 
@@ -39,6 +39,8 @@ Os documentos V3 também estão na raiz da pasta de trabalho. V3 substitui V1/V2
 - NUC-04: corrupção de `contas.json` preservada em backup e rejeitada sem reset silencioso, 1 teste aprovado.
 - Git: baseline local criado em a325d80.
 - As verificações de parser/Pester foram executadas, mas ainda não promovidas a VERIFIED pelo protocolo de evidência e Test-Gate V3.
+- QA-01 self-verified em 11/12/2026: Windows PowerShell 5.1 e PowerShell 7, ambos com Pester 6.3.0 e PSScriptAnalyzer 1.25.0, parser 20 arquivos sem erros, Pester 41/41 sem falhas/skip e PSScriptAnalyzer 0 erros (warnings registrados nos artefatos locais ignorados).
+- CI público self-verified: run `48810191912`, commit público `29eb819`, jobs `powershell` e `pwsh` concluídos com sucesso; artefatos de qualidade publicados. Isso não autoriza release sem os demais gates.
 
 ## Observação de atualização do Claude
 

@@ -9,7 +9,7 @@ Fonte original recebida como anexo do proprietário; sua localização privada n
 
 ## Instruções incorporadas
 
-1. Repositório oficial: `https://github.com/DZ23-LTDA/claude-account-manager-dz23`, branch `main`, remoto local `origin` configurado. Nenhum push será feito antes da auditoria de sanitização.
+1. Repositório oficial: `https://github.com/DZ23-LTDA/claude-account-manager-dz23`, branch `main`, remoto local `origin` configurado. A auditoria de sanitização foi executada antes do primeiro push; pushes posteriores são feitos somente após validação local.
 2. O ciclo de trabalho obrigatório é: auditar, entender, planejar, implementar, testar, inspecionar, corrigir, retestar, commit, CI, revisar, publicar e verificar.
 3. Antes do primeiro push: auditar árvore, histórico, arquivos ignorados, licenças, segredos, permissões, dependências e sanitização; nunca usar force push.
 4. O repositório público deve excluir credenciais, sessões, caminhos pessoais, logs sensíveis, backups, caches, binários intermediários, checkpoints privados e ZIPs antigos.
@@ -26,7 +26,7 @@ O texto acima é instrução de governança e critérios de execução, não evi
 
 ## Estado inicial da incorporação
 
-- `origin` foi configurado e consultado; não havia branches remotas na verificação.
+- `origin` foi configurado e consultado; a árvore pública sanitizada está sincronizada em `main` no commit `29eb819`.
 - O projeto permanece `NOT_RELEASE_READY`.
-- O primeiro push está bloqueado por auditoria de histórico/árvore pública e por ausência de CI remoto executado.
+- O CI remoto executado no run `48810191912` está verde nos dois shells; os gates de implementação, homologação manual, cobertura medida e release permanecem abertos.
 - Nenhum processo Claude foi encerrado, nenhuma credencial foi lida e nenhum segredo foi publicado.
