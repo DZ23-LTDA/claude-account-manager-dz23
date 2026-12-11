@@ -25,7 +25,7 @@ if (-not (Test-Path -LiteralPath $Core)) {
   <Border Grid.Row="1" Background="#FFFFFF" BorderBrush="#E1E4EA" BorderThickness="1" CornerRadius="10" Padding="15" Margin="0,0,0,14"><DockPanel><StackPanel><TextBlock Text="Perfis cadastrados" FontSize="16" FontWeight="SemiBold"/><TextBlock x:Name="SummaryText" Text="Carregando perfis..." Foreground="#667085" Margin="0,3,0,0"/></StackPanel><TextBlock DockPanel.Dock="Right" Text="STATUS INFERIDO DOS LOGS" FontSize="10" FontWeight="Bold" Foreground="#98A2B3" VerticalAlignment="Center"/></DockPanel></Border>
   <Grid Grid.Row="2"><Grid.ColumnDefinitions><ColumnDefinition Width="2.1*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="1*"/></Grid.ColumnDefinitions>
    <Border Grid.Column="0" Background="#FFFFFF" BorderBrush="#E1E4EA" BorderThickness="1" CornerRadius="10" Padding="8"><DataGrid x:Name="AccountsGrid" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True" HeadersVisibility="Column" GridLinesVisibility="None" BorderThickness="0" Background="White" RowHeight="48" SelectionMode="Single"><DataGrid.Columns><DataGridTextColumn Header="#" Binding="{Binding numero}" Width="48"/><DataGridTextColumn Header="PERFIL" Binding="{Binding nome}" Width="*"/><DataGridTextColumn Header="SESSÃO" Binding="{Binding status}" Width="130"/><DataGridTextColumn Header="PROCESSO" Binding="{Binding processo}" Width="105"/><DataGridTextColumn Header="TIPO" Binding="{Binding tipo}" Width="85"/></DataGrid.Columns></DataGrid></Border>
-   <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto"><StackPanel><TextBlock Text="AÇÕES DO PERFIL" FontSize="11" FontWeight="Bold" Foreground="#667085" Margin="2,0,0,10"/><Button x:Name="OpenButton" Content="Abrir perfil" Height="42" Background="#D97757" Foreground="White" BorderThickness="0" FontWeight="SemiBold" Margin="0,0,0,8"/><Button x:Name="OpenAllButton" Content="Abrir todos os perfis" Height="40" Margin="0,0,0,8"/><Button x:Name="CloseButton" Content="Fechar perfil" Height="40" Margin="0,0,0,8"/><Button x:Name="LoginButton" Content="Entrar / autenticar" Height="40" Margin="0,0,0,8"/><Button x:Name="AddButton" Content="Adicionar perfil" Height="40" Margin="0,0,0,8"/><Button x:Name="ImportButton" Content="Importar perfil" Height="40" Margin="0,0,0,8"/><Button x:Name="RenameButton" Content="Renomear perfil" Height="40" Margin="0,0,0,8"/><Button x:Name="ReorderButton" Content="Reordenar perfil" Height="40" Margin="0,0,0,8"/><Button x:Name="RemoveButton" Content="Remover cadastro" Height="40" Margin="0,0,0,8"/><Button x:Name="DeleteDataButton" Content="Excluir dados + backup" Height="40" Margin="0,0,0,8"/><Button x:Name="BackupButton" Content="Criar backup protegido" Height="40" Margin="0,0,0,8"/><Button x:Name="RestoreButton" Content="Restaurar backup protegido" Height="40" Margin="0,0,0,18"/><Separator Margin="0,0,0,14"/><TextBlock Text="MANUTENÇÃO" FontSize="11" FontWeight="Bold" Foreground="#667085" Margin="2,0,0,10"/><Button x:Name="DiagnoseButton" Content="Diagnóstico" Height="38" Margin="0,0,0,7"/><Button x:Name="TestButton" Content="Autoteste" Height="38" Margin="0,0,0,7"/><Button x:Name="RepairButton" Content="Reparar atalhos" Height="38" Margin="0,0,0,7"/><Button x:Name="UpdateButton" Content="Atualização remota indisponível" Height="38" IsEnabled="False" ToolTip="Atualização remota fica desativada até existir distribuição DZ23 com assinatura e manifesto confiável."/></StackPanel></ScrollViewer>
+   <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto"><StackPanel><TextBlock Text="AÇÕES DO PERFIL" FontSize="11" FontWeight="Bold" Foreground="#667085" Margin="2,0,0,10"/><Button x:Name="OpenButton" Content="Abrir perfil" Height="42" Background="#D97757" Foreground="White" BorderThickness="0" FontWeight="SemiBold" Margin="0,0,0,8"/><Button x:Name="OpenAllButton" Content="Abrir todos os perfis" Height="40" Margin="0,0,0,8"/><Button x:Name="CloseButton" Content="Fechar perfil" Height="40" Margin="0,0,0,8"/><Button x:Name="LoginButton" Content="Entrar / autenticar" Height="40" Margin="0,0,0,8"/><Button x:Name="AddButton" Content="Adicionar perfil" Height="40" Margin="0,0,0,8"/><Button x:Name="ImportButton" Content="Importar perfil" Height="40" Margin="0,0,0,8"/><Button x:Name="RenameButton" Content="Renomear perfil" Height="40" Margin="0,0,0,8"/><Button x:Name="ReorderButton" Content="Reordenar perfil" Height="40" Margin="0,0,0,8"/><Button x:Name="RemoveButton" Content="Remover cadastro" Height="40" Margin="0,0,0,8"/><Button x:Name="DeleteDataButton" Content="Excluir dados + backup" Height="40" Margin="0,0,0,8"/><Button x:Name="BackupButton" Content="Criar backup protegido" Height="40" Margin="0,0,0,8"/><Button x:Name="RestoreButton" Content="Restaurar backup protegido" Height="40" Margin="0,0,0,18"/><Separator Margin="0,0,0,14"/><TextBlock Text="MANUTENÇÃO" FontSize="11" FontWeight="Bold" Foreground="#667085" Margin="2,0,0,10"/><Button x:Name="DiagnoseButton" Content="Diagnóstico" Height="38" Margin="0,0,0,7"/><Button x:Name="ExportDiagnosticButton" Content="Exportar diagnóstico sanitizado" Height="38" Margin="0,0,0,7"/><Button x:Name="TestButton" Content="Autoteste" Height="38" Margin="0,0,0,7"/><Button x:Name="RepairButton" Content="Reparar atalhos" Height="38" Margin="0,0,0,7"/><Button x:Name="UpdateButton" Content="Atualização remota indisponível" Height="38" IsEnabled="False" ToolTip="Atualização remota fica desativada até existir distribuição DZ23 com assinatura e manifesto confiável."/></StackPanel></ScrollViewer>
   </Grid>
   <DockPanel Grid.Row="3" Margin="0,15,0,0"><TextBlock x:Name="FooterText" Text="Login é inferido dos logs locais, não validado ao vivo. Backups contêm dados sensíveis." Foreground="#667085" FontSize="11"/><TextBlock DockPanel.Dock="Right" Text="DZ23 · 2.5.0" FontWeight="Bold" Foreground="#D97757"/></DockPanel>
  </Grid>
@@ -33,13 +33,13 @@ if (-not (Test-Path -LiteralPath $Core)) {
 '@
 $reader = New-Object System.Xml.XmlNodeReader $xaml
 $Window = [Windows.Markup.XamlReader]::Load($reader)
-$names = 'AccountsGrid','SummaryText','VersionText','RefreshButton','OpenButton','OpenAllButton','CloseButton','LoginButton','AddButton','ImportButton','RenameButton','ReorderButton','RemoveButton','DeleteDataButton','BackupButton','RestoreButton','DiagnoseButton','TestButton','RepairButton','UpdateButton','FooterText'
+$names = 'AccountsGrid','SummaryText','VersionText','RefreshButton','OpenButton','OpenAllButton','CloseButton','LoginButton','AddButton','ImportButton','RenameButton','ReorderButton','RemoveButton','DeleteDataButton','BackupButton','RestoreButton','DiagnoseButton','ExportDiagnosticButton','TestButton','RepairButton','UpdateButton','FooterText'
 foreach ($n in $names) { Set-Variable -Name $n -Value $Window.FindName($n) }
 
 $script:BusyProcess = $null
 $script:BusyTimer = New-Object Windows.Threading.DispatcherTimer
 $script:BusyTimer.Interval = [TimeSpan]::FromMilliseconds(500)
-$script:ActionButtons = @($OpenButton,$OpenAllButton,$CloseButton,$LoginButton,$AddButton,$ImportButton,$RenameButton,$ReorderButton,$RemoveButton,$DeleteDataButton,$BackupButton,$RestoreButton,$DiagnoseButton,$TestButton,$RepairButton,$RefreshButton)
+$script:ActionButtons = @($OpenButton,$OpenAllButton,$CloseButton,$LoginButton,$AddButton,$ImportButton,$RenameButton,$ReorderButton,$RemoveButton,$DeleteDataButton,$BackupButton,$RestoreButton,$DiagnoseButton,$ExportDiagnosticButton,$TestButton,$RepairButton,$RefreshButton)
 
 function Set-Busy([bool]$busy, [string]$message = '') {
     foreach ($button in $script:ActionButtons) { $button.IsEnabled = -not $busy }
@@ -66,6 +66,66 @@ function Start-Action([string[]]$ArgsText, [string]$Message) {
     } catch {
         Set-Busy $false ('Falha ao iniciar operação: ' + $_.Exception.Message)
         [System.Windows.MessageBox]::Show($_.Exception.Message,'Claude Contas','OK','Error') | Out-Null
+    }
+}
+function Invoke-CoreAndWait([string[]]$ArgsText) {
+    $rootArgs = if ($UsingDataRoot) { @('-DataRoot', $Base) } else { @() }
+    if ($TestMode) { $rootArgs += '-TestMode' }
+    $parts = @('-NoProfile','-File',$Core) + $rootArgs + $ArgsText
+    $launchArgs = @($parts | ForEach-Object {
+        if ($_ -match '[\x00-\x1f"]') { throw 'Argumento inválido.' }
+        '"' + ($_ -replace '(\\+)$','$1$1') + '"'
+    })
+    $process = Start-Process -FilePath 'powershell.exe' -ArgumentList $launchArgs -WorkingDirectory (Split-Path $Core) -WindowStyle Hidden -PassThru
+    try { $process.WaitForExit(); return $process.ExitCode } finally { $process.Dispose() }
+}
+function Show-DiagnosticExportDialog {
+    $temporary = Join-Path ([IO.Path]::GetTempPath()) ('claude-contas-diagnostic-' + [guid]::NewGuid().ToString('N') + '.json')
+    try {
+        $exitCode = Invoke-CoreAndWait @('-ExportarDiagnostico','-SaidaDiagnostico',$temporary)
+        if ($exitCode -ne 0 -or -not (Test-Path -LiteralPath $temporary -PathType Leaf)) {
+            [System.Windows.MessageBox]::Show('Não foi possível preparar o diagnóstico sanitizado.','Exportar diagnóstico','OK','Warning') | Out-Null
+            return
+        }
+        $preview = Get-Content -LiteralPath $temporary -Raw -Encoding UTF8
+        $dialog = New-Object Windows.Window
+        $dialog.Title = 'Pré-visualização do diagnóstico sanitizado'
+        $dialog.Width = 760; $dialog.Height = 620; $dialog.WindowStartupLocation = 'CenterOwner'; $dialog.Owner = $Window
+        $grid = New-Object Windows.Controls.Grid
+        $grid.Margin = New-Object Windows.Thickness(18)
+        [void]$grid.RowDefinitions.Add((New-Object Windows.Controls.RowDefinition))
+        $contentRow = New-Object Windows.Controls.RowDefinition; $contentRow.Height = New-Object Windows.GridLength(1, 'Star'); [void]$grid.RowDefinitions.Add($contentRow)
+        $consentRow = New-Object Windows.Controls.RowDefinition; $consentRow.Height = 'Auto'; [void]$grid.RowDefinitions.Add($consentRow)
+        $buttonsRow = New-Object Windows.Controls.RowDefinition; $buttonsRow.Height = 'Auto'; [void]$grid.RowDefinitions.Add($buttonsRow)
+        $intro = New-Object Windows.Controls.TextBlock
+        $intro.Text = 'Revise o conteúdo abaixo. Nenhum log, nome de perfil, caminho, token, cookie, URL de callback ou conteúdo de sessão é incluído.'
+        $intro.TextWrapping = 'Wrap'; $intro.Margin = New-Object Windows.Thickness(0,0,0,10)
+        [void]$grid.Children.Add($intro)
+        $box = New-Object Windows.Controls.TextBox
+        $box.Text = $preview; $box.IsReadOnly = $true; $box.AcceptsReturn = $true; $box.VerticalScrollBarVisibility = 'Auto'; $box.HorizontalScrollBarVisibility = 'Auto'; $box.FontFamily = 'Consolas'; $box.TextWrapping = 'NoWrap'
+        [Windows.Controls.Grid]::SetRow($box, 1); [void]$grid.Children.Add($box)
+        $consent = New-Object Windows.Controls.CheckBox
+        $consent.Content = 'Confirmo que desejo exportar este diagnóstico sanitizado.'; $consent.Margin = New-Object Windows.Thickness(0,12,0,12)
+        [Windows.Controls.Grid]::SetRow($consent, 2); [void]$grid.Children.Add($consent)
+        $buttons = New-Object Windows.Controls.StackPanel; $buttons.Orientation = 'Horizontal'; $buttons.HorizontalAlignment = 'Right'
+        $save = New-Object Windows.Controls.Button; $save.Content = 'Salvar arquivo...'; $save.Padding = New-Object Windows.Thickness(14,7,14,7); $save.IsEnabled = $false
+        $cancel = New-Object Windows.Controls.Button; $cancel.Content = 'Cancelar'; $cancel.Margin = New-Object Windows.Thickness(8,0,0,0); $cancel.Padding = New-Object Windows.Thickness(14,7,14,7)
+        [void]$buttons.Children.Add($save); [void]$buttons.Children.Add($cancel); [Windows.Controls.Grid]::SetRow($buttons, 3); [void]$grid.Children.Add($buttons)
+        $consent.Add_Checked({ $save.IsEnabled = $true }); $consent.Add_Unchecked({ $save.IsEnabled = $false })
+        $cancel.Add_Click({ $dialog.DialogResult = $false; $dialog.Close() })
+        $save.Add_Click({
+            $saveDialog = New-Object Microsoft.Win32.SaveFileDialog
+            $saveDialog.Title = 'Salvar diagnóstico sanitizado'; $saveDialog.Filter = 'Diagnóstico JSON (*.json)|*.json'; $saveDialog.FileName = 'claude-contas-diagnostico.json'
+            if ($saveDialog.ShowDialog() -eq $true) {
+                Copy-Item -LiteralPath $temporary -Destination $saveDialog.FileName -Force
+                $dialog.DialogResult = $true; $dialog.Close()
+                $FooterText.Text = 'Diagnóstico sanitizado exportado com consentimento.'
+            }
+        })
+        $dialog.Content = $grid
+        [void]$dialog.ShowDialog()
+    } finally {
+        if (Test-Path -LiteralPath $temporary) { Remove-Item -LiteralPath $temporary -Force -ErrorAction SilentlyContinue }
     }
 }
 $script:BusyTimer.Add_Tick({
@@ -216,6 +276,7 @@ $RestoreButton.Add_Click({
     }
 })
 $DiagnoseButton.Add_Click({Start-Action '-Diagnostico' 'Executando diagnóstico...'})
+$ExportDiagnosticButton.Add_Click({Show-DiagnosticExportDialog})
 $TestButton.Add_Click({Start-Action '-Testar' 'Executando autoteste...'})
 $RepairButton.Add_Click({Start-Action '-Reparar' 'Reparando atalhos...'})
 Refresh-Accounts
