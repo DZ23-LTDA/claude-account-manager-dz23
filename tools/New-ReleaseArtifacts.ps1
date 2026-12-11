@@ -1,13 +1,14 @@
 [CmdletBinding()]
 param(
     [string]$Version = '2.5.0',
-    [string]$OutputDirectory = (Join-Path $PSScriptRoot '..\release')
+    [string]$OutputDirectory
 )
 
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
-$output = [IO.Path]::GetFullPath((Join-Path $repo $OutputDirectory))
 $git = (Get-Command git -ErrorAction Stop).Source
+if ([string]::IsNullOrWhiteSpace($OutputDirectory)) { $OutputDirectory = Join-Path $PSScriptRoot '..\release' }
+$output = [IO.Path]::GetFullPath((Join-Path $repo $OutputDirectory))
 
 $status = & $git -C $repo status --porcelain --untracked-files=all
 if ($LASTEXITCODE -ne 0) { throw 'Não foi possível consultar o estado Git.' }
