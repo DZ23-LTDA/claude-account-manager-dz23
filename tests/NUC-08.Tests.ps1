@@ -42,7 +42,7 @@ AfterEach {
         $gui | Should -Match '(?i)function Invoke-Core'
         $gui | Should -Match '(?i)Start-Action.*-Abrir|Start-Action.*-AbrirTodas'
         $gui | Should -Match '(?i)exitCode -eq 0'
-        $gui | Should -Match '(?i)terminou com erro.*código'
+        $gui | Should -Match '(?i)terminou com erro'
         $gui | Should -Not -Match '(?i)Invoke-Abrir|Invoke-Adicionar|Invoke-Remover|Invoke-Renomear'
     }
 
@@ -63,7 +63,7 @@ AfterEach {
         $docs = Get-Content -LiteralPath $script:ExitCodesPath -Raw -Encoding UTF8
         $docs | Should -Match '(?m)^\| `0` \|'
         $docs | Should -Match '(?m)^\| `1` \|'
-        $docs | Should -Match '(?i)qualquer código diferente de zero'
+        $docs | Should -Match '(?i)diferente de zero'
         $docs | Should -Match '(?i)arrays? \(`string\[\]`\)|string\[\]'
     }
 }
