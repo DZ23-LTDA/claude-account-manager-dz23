@@ -198,7 +198,7 @@ $DeleteDataButton.Add_Click({
 $BackupButton.Add_Click({
     $a=Get-Selected
     if($a){
-        $ans=[System.Windows.MessageBox]::Show(('O backup inclui sessões e credenciais locais de "{0}". Feche o Claude deste perfil antes de continuar. Guarde o ZIP em local protegido. Continuar?' -f $a.nome),'Backup sensível','YesNo','Warning')
+        $ans=[System.Windows.MessageBox]::Show(('O backup inclui sessões e credenciais locais de "{0}". Feche o Claude deste perfil antes de continuar. Guarde o ZIP em local protegido. O lock não garante exclusão mútua contra o Claude ou outro aplicativo externo. Continuar?' -f $a.nome),'Backup sensível','YesNo','Warning')
         if($ans -eq 'Yes'){Start-Action @('-Backup',[string]$a.nome) ('Criando backup de '+$a.nome+'...')}
     }
 })
@@ -210,7 +210,7 @@ $RestoreButton.Add_Click({
         $dialog.Filter='Backups Claude Contas (*.dzbackup)|*.dzbackup'
         $dialog.InitialDirectory=$BackupRoot
         if($dialog.ShowDialog() -eq $true){
-            $ans=[System.Windows.MessageBox]::Show(('A restauração substitui o conteúdo atual de "{0}". O diretório atual será preservado como cópia de rollback. O Claude precisa estar fechado. Continuar?' -f $a.nome),'Confirmar restauração','YesNo','Warning')
+            $ans=[System.Windows.MessageBox]::Show(('A restauração substitui o conteúdo atual de "{0}". O diretório atual será preservado como cópia de rollback. O Claude precisa estar fechado. O lock não garante exclusão mútua contra o Claude ou outro aplicativo externo. Continuar?' -f $a.nome),'Confirmar restauração','YesNo','Warning')
             if($ans -eq 'Yes'){Start-Action @('-Restaurar',[string]$a.nome,'-De',$dialog.FileName) 'Restaurando perfil...'}
         }
     }

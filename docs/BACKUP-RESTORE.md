@@ -22,6 +22,9 @@ O restaurador aceita backups v1, v2 e v3. Backups v1 antigos não contêm hashes
 ## Segurança
 Os arquivos de backup contêm dados locais de autenticação, cookies, histórico e configurações. O ZIP não é criptografado. Guarde-o em armazenamento criptografado e com ACLs restritas; nunca envie por e-mail, chat, issue ou armazenamento público. SHA-256 detecta corrupção acidental, mas não autentica o autor do backup.
 
+### Limite de exclusão mútua
+O lock do gerenciador coordena as operações iniciadas por esta distribuição. **Não há garantia de exclusão mútua contra o Claude ou qualquer aplicativo externo** que escreva no perfil ao mesmo tempo. Por isso, feche o Claude e outros aplicativos que possam usar o perfil antes de criar ou restaurar um backup; se uma alteração externa for detectada durante a operação, ela será bloqueada ou a operação abortará sem publicar o resultado parcial.
+
 A restauração rejeita caminhos absolutos, `..`, caminhos com unidade, nomes reservados do Windows, caracteres inválidos, colisões de maiúsculas/minúsculas e links simbólicos.
 
 ## Recuperação
