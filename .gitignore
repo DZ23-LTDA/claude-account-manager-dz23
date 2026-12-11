@@ -1,7 +1,11 @@
-# Runtime state and evidence are persisted locally but excluded from source commits.
-.dz23/CHECKPOINT.json
+# Runtime evidence outputs are retained locally and referenced by hash.
 .dz23/evidence.jsonl
 .dz23/evidence-*.txt
+
+# Generated release archives are not source history.
+release/*.zip
+
+# Local runtime/build residue.
 *.log
 *.dzbackup
 *.tmp

@@ -20,7 +20,7 @@ Os documentos V3 também estão na raiz da pasta de trabalho. V3 substitui V1/V2
 - Windows 11 Pro, build 26300, x64.
 - Windows PowerShell 5.1.26100.10248.
 - Git disponível; repositório local inicializado.
-- Commit de baseline V2: a325d80 (63 arquivos; o pacote ZIP descrito no Plano V3 tinha 47 arquivos, diferença de 16 arquivos no diretório expandido).
+- Commits de baseline local: a325d80 (V2), seguido pelos commits G0 V3 `cf1a760`, `3875280` e `375a779`.
 - .NET runtime 8.0.34 presente; nenhum SDK .NET listado. Migração .NET não é requisito N1.
 - Pester 3.4.0 disponível no Windows PowerShell; PSScriptAnalyzer ainda não instalado.
 - Claude Desktop instalado como legado em %LOCALAPPDATA%\AnthropicClaude; nenhum pacote AppX detectado e alias claude-desktop.exe ausente.
@@ -29,7 +29,7 @@ Os documentos V3 também estão na raiz da pasta de trabalho. V3 substitui V1/V2
 
 ## Execução e evidências desta sessão
 
-- Parser PowerShell 5.1: 11 arquivos .ps1/.psm1/.psd1 analisados, 0 erros.
+- Parser PowerShell 5.1: 14 arquivos PowerShell analisados, 0 erros.
 - Pester 3.4.0: 35 aprovados, 0 falhas, 0 ignorados; artefato planning/evidence-v3-current.xml; execução concluída com exit code 0.
 - Gerador V3: 104 requisitos, 13 áreas, 0 IDs duplicados.
 - Git: baseline local criado em a325d80.

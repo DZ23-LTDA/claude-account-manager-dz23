@@ -2,7 +2,7 @@
 
 ## BLOQUEADO POR SEGURANÇA / AMBIENTE
 
-- E1/E2: há 14 processos Claude Desktop ativos no usuário proprietário, todos observados em app-18.57950.2, além de 9 processos Claude Code. Não será iniciada uma instância de teste enquanto não houver garantia de que o app não redirecionará a solicitação para uma sessão ativa. Nenhum processo será fechado pelo agente.
+- E1/E2: há processos Claude Desktop ativos no usuário proprietário, observados no executável legado `app-18.57950.2`, além de outros processos relacionados. Não será iniciada uma instância de teste enquanto não houver garantia de que o app não redirecionará a solicitação para uma sessão ativa. Nenhum processo será fechado pelo agente.
 - VIA-03/VIA-04/LOG-05/E3/E4: exigem ações manuais do proprietário em contas descartáveis/autorizadas. O agente não acessa tokens, cookies, credenciais ou URLs de callback.
 - E5: ainda não houve observação temporal de uma atualização. Snapshot de 11/12/2026 mostra versões instaladas até 19.9903.1 e processos ativos em 18.57950.2. Registrar como divergência de versão, não como prova de atualização durante tarefa.
 
