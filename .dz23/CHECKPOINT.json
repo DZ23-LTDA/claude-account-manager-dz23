@@ -22,7 +22,7 @@
     "D6": "PowerShell mantido até N1; migração avaliada por ADR medida"
   },
   "baseline": {
-    "commit": "0cd3dd7",
+    "commit": "cfef310",
     "tracked_files": 65,
     "os": "Windows 11 Pro",
     "build": "26300",
@@ -81,7 +81,7 @@
       "id": "nuc-01-isolated-root",
       "command": "Invoke-Pester -Path .\\tests\\NUC-01.Tests.ps1",
       "environment": "Windows PowerShell; Pester local",
-      "passed": 4,
+      "passed": 5,
       "failed": 0,
       "skipped": 0,
       "exit_code": 0,
@@ -114,7 +114,7 @@
       "skipped": 0,
       "exit_code": 0,
       "artifact": "tests/Behavior.Tests.ps1",
-      "note": "First free profile number after fixture slots 2..13 is 14; no fixed maximum remains in runtime."
+      "note": "First free profile number after fixture slots 2..13 is 14 and color 14 is deterministic; no fixed maximum remains in runtime."
     }
   ],
   "verified": [],
