@@ -1449,6 +1449,7 @@ function Restore-Profile([string]$nome, [string]$archivePath) {
         Move-Item -LiteralPath $folder -Destination $rollback -ErrorAction Stop
         $movedOriginal = $true
         try {
+            Assert-ProfileClosed $folder
             Move-Item -LiteralPath $stage -Destination $folder -ErrorAction Stop
         } catch {
             $moveError = $_.Exception.Message
@@ -1969,6 +1970,7 @@ function Invoke-ExcluirDados([string]$nome) {
             }
             $nestedLinks = @(Get-ChildItem -LiteralPath $candidate -Force -Recurse -ErrorAction Stop | Where-Object { $_.Attributes -band [IO.FileAttributes]::ReparsePoint })
             if ($nestedLinks.Count -gt 0) { throw (T 'Exclusão bloqueada: há links/reparse points dentro do perfil.' 'Deletion blocked: reparse points exist inside the profile.') }
+            Assert-ProfileClosed $candidate
             Remove-Item -LiteralPath $candidate -Recurse -Force -ErrorAction Stop
             $cfg.contas = @($cfg.contas | Where-Object { $_.nome -ne $nome })
             Save-Config $cfg
