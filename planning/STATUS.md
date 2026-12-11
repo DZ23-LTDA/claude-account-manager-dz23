@@ -68,6 +68,7 @@ Os documentos V3 também estão na raiz da pasta de trabalho. V3 substitui V1/V2
 - CI público self-verified após NUC-12: run `48861472123`, commit público `1f0a854`, jobs `powershell` e `pwsh` concluídos com sucesso; 70 testes, parser sem erros e PSScriptAnalyzer sem erros nos dois jobs. Avisos do analyzer permanecem registrados; isso não autoriza release sem os demais gates.
 - CI público self-verified após QUI-06 e correção de compatibilidade UTF-8 do QUI-08: run `48864483080`, commit público `014330d`, jobs `powershell` e `pwsh` concluídos com sucesso; 74 testes, parser sem erros e PSScriptAnalyzer sem erros nos dois jobs. Avisos do analyzer permanecem registrados; isso não autoriza release sem os demais gates.
 - CI público self-verified após VIA-07: run `48866865314`, commit público `d8d632c`, jobs `powershell` e `pwsh` concluídos com sucesso; 79 testes, parser sem erros e PSScriptAnalyzer sem erros nos dois jobs. Avisos do analyzer permanecem registrados; isso não autoriza release sem os demais gates.
+- CI público self-verified após BKP-05: run `48873699526`, commit público `4bd9fa7`, jobs `powershell` e `pwsh` concluídos com sucesso; 86 testes, parser sem erros e PSScriptAnalyzer sem erros nos dois jobs. Avisos do Node.js das actions permanecem registrados; isso não autoriza release sem os demais gates.
 
 ## Observação de atualização do Claude
 
