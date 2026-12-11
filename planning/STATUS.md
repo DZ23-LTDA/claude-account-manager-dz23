@@ -2,7 +2,7 @@
 
 Data: 2026-12-11
 Estado do projeto: NOT_RELEASE_READY
-Gate atual: G0 BASELINE (parcial) + CI público verde + 17 requisitos VERIFIED pelo Test-Gate; gates N1 ainda pendentes
+Gate atual: G0 BASELINE (parcial) + CI público verde + 18 requisitos VERIFIED pelo Test-Gate; gates N1 ainda pendentes
 
 ## Fonte de verdade
 
@@ -51,6 +51,7 @@ Os documentos V3 também estão na raiz da pasta de trabalho. V3 substitui V1/V2
 - QUI-08: manual de backup/restauração e os diálogos da GUI declaram que o lock não garante exclusão mútua contra o Claude ou outro aplicativo externo; teste focado passou 1/1 e foi promovido pelo Test-Gate em `caf9b39`.
 - QUI-06: revisão de código delimitou as decisões de processo/operação e confirmou que CPU e mtime não são usados como prova de ociosidade; teste focado passou 3/3 em Windows PowerShell 5.1 e PowerShell 7 e foi promovido pelo Test-Gate em `d7ea51e`.
 - QUI-04: teste estático e fantoche não cooperativo confirmam fechamento cooperativo, timeout e falha segura sem `taskkill`, `Stop-Process` ou `/F`; teste focado passou 2/2 e foi promovido pelo Test-Gate em `c645fed`.
+- UPC-04: revisão limitada ao caminho de atualização remota bloqueado confirma ausência de encerramento forçado, alteração de binário, firewall ou segurança; teste focado passou 2/2 e foi promovido pelo Test-Gate em `3910b21`.
 - QA-01: evidência formal reexecutou parser/Pester/PSScriptAnalyzer localmente e confirmou o run CI `48822827224` com os dois jobs `success`; promovido a `VERIFIED`.
 - Git: baseline local criado em a325d80.
 - As verificações de parser/Pester foram executadas, mas ainda não promovidas a VERIFIED pelo protocolo de evidência e Test-Gate V3.
