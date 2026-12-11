@@ -2,7 +2,7 @@
 
 Data: 2026-12-11
 Estado do projeto: NOT_RELEASE_READY
-Gate atual: G0 BASELINE (parcial) + CI público verde + QA-01 self-verified; gates N1 ainda pendentes
+Gate atual: G0 BASELINE (parcial) + CI público verde + QA-01 self-verified; NUC-02 implementado/self-verified; gates N1 ainda pendentes
 
 ## Fonte de verdade
 
@@ -37,9 +37,11 @@ Os documentos V3 também estão na raiz da pasta de trabalho. V3 substitui V1/V2
 - SEG-01: threat model STRIDE estruturado em `planning/THREAT-MODEL.md`; revisão independente, controles de runtime e SEG-05 ainda pendentes.
 - NUC-03: teto arbitrário de 8 perfis removido; fixture com slots 2..13 retorna 14 e cor determinística, 5 testes aprovados.
 - NUC-04: corrupção de `contas.json` preservada em backup e rejeitada sem reset silencioso, 1 teste aprovado.
+- NUC-02: migração de GUIDs estáveis agora persiste corretamente no Windows PowerShell 5.1 usando o backup preparado; fixture legada, renomeação e mudança de slot preservam IDs, 1 teste aprovado em cada host.
 - Git: baseline local criado em a325d80.
 - As verificações de parser/Pester foram executadas, mas ainda não promovidas a VERIFIED pelo protocolo de evidência e Test-Gate V3.
 - QA-01 self-verified em 11/12/2026: Windows PowerShell 5.1 e PowerShell 7, ambos com Pester 6.3.0 e PSScriptAnalyzer 1.25.0, parser 20 arquivos sem erros, Pester 41/41 sem falhas/skip e PSScriptAnalyzer 0 erros (warnings registrados nos artefatos locais ignorados).
+- QA-01 atualizado self-verified após NUC-02/governança: parser 21 arquivos sem erros, Pester 46/46 sem falhas/skip e PSScriptAnalyzer 0 erros nos dois hosts; warnings permanecem registrados e não foram ocultados.
 - CI público self-verified: run `48810191912`, commit público `29eb819`, jobs `powershell` e `pwsh` concluídos com sucesso; artefatos de qualidade publicados. Isso não autoriza release sem os demais gates.
 
 ## Observação de atualização do Claude
