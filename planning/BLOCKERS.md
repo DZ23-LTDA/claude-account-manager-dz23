@@ -1,10 +1,27 @@
-# Bloqueios V3
+# BLOCKERS — CLAUDE ACCOUNT MANAGER DZ23 V3
 
-| ID | Bloqueio reproduzível | Impacto | Responsável/desbloqueio | Estado |
-|---|---|---|---|---|
-| EXT-CLAUDE | `Get-AppxPackage` e `Get-Command claude-desktop.exe` não encontram Claude nesta sessão | Impede E1–E5, isolamento e login | Dono instala/autoriza Claude de teste; agente usa somente raiz isolada | ⚠️ aberto |
-| EXT-MANUAL | VIA-03/VIA-04/E4 exigem contas autorizadas e confirmação do dono | Impede requisitos M N1 | Dono executa roteiro sem compartilhar credenciais | ⚠️ aberto |
-| TOOL-P5 | Pester 5 e PSScriptAnalyzer não estão instalados localmente | QA-01 local incompleto; Pester 3 é apenas baseline compatível | Instalar versões fixadas ou obter artefato CI | ⚠️ aberto |
-| NUC-ROOT | Caminhos do núcleo/GUI ainda são fixos em LocalAppData/UserProfile | Bloqueia NUC-01 e todo G1 | Implementar `-DataRoot`, teste de isolamento e reconciliação de docs | ⬜ próximo |
-| SEC-HANDLE | Operações críticas ainda são baseadas em caminhos, sujeitas a TOCTOU | Bloqueia QUI/RST/SEG de alto risco | Implementar/restringir helper handle-safe e testes Windows; registrar risco residual | ⬜ aberto |
-| N2-DIST | Sem VM limpa, certificado Authenticode e endpoint | Bloqueia INS-06/07, UPD-08 e G7 | Decisão/autorização externa do proprietário | ⚠️ N2 |
+## BLOQUEADO POR SEGURANÇA / AMBIENTE
+
+- E1/E2: há 14 processos Claude Desktop ativos no usuário proprietário, todos observados em app-18.57950.2, além de 9 processos Claude Code. Não será iniciada uma instância de teste enquanto não houver garantia de que o app não redirecionará a solicitação para uma sessão ativa. Nenhum processo será fechado pelo agente.
+- VIA-03/VIA-04/LOG-05/E3/E4: exigem ações manuais do proprietário em contas descartáveis/autorizadas. O agente não acessa tokens, cookies, credenciais ou URLs de callback.
+- E5: ainda não houve observação temporal de uma atualização. Snapshot de 11/12/2026 mostra versões instaladas até 19.9903.1 e processos ativos em 18.57950.2. Registrar como divergência de versão, não como prova de atualização durante tarefa.
+
+## DEPENDÊNCIAS DE FERRAMENTAS
+
+- PSScriptAnalyzer 1.25.0 não instalado. PSGallery está configurado como Untrusted; a consulta Find-Module não concluiu durante a sessão. Não foi alterada a política de confiança do repositório.
+- Windows PowerShell 5.1 e Pester 3.4.0 estão disponíveis; PowerShell 7 precisa ser validado. O teste atual passou em Pester 3.4.0, mas a matriz CI deve usar versões fixadas e compatíveis.
+- .NET runtime 8.0.34 presente; SDK .NET ausente. Não bloqueia N1, pois D6 mantém PowerShell até N1.
+
+## DEPENDÊNCIAS N2
+
+- Certificado Authenticode real e endpoint de atualização DZ23.
+- VM limpa, Windows 10 em build suportada, Windows ARM64 e soak de 24 horas.
+- Publicação externa e assinatura dependem de autorização específica do proprietário.
+
+## REVISÃO INDEPENDENTE
+
+O arquivo REVISAO_INDEPENDENTE_CLAUDE_ACCOUNT_MANAGER_DZ23_V3.md é um prompt de auditoria, não um parecer executado. QA-08 permanece pendente até receber relatório independente real com achados e retestes.
+
+## REGRA
+
+Nenhum bloqueio autoriza interromper tarefas do Claude, ler credenciais, alterar perfis reais, reduzir requisitos ou declarar RELEASE_READY.

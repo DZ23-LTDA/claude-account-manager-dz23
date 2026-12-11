@@ -1,29 +1,57 @@
-# NOT_RELEASE_READY
+# STATUS — CLAUDE ACCOUNT MANAGER DZ23 V3
 
-Projeto: Claude Account Manager DZ23 — plano V3. Nível alvo atual: N1 `USO_PROPRIO_VALIDADO`; N2 público não está autorizado nem desbloqueado.
+Data: 2026-12-11
+Estado do projeto: NOT_RELEASE_READY
+Gate atual: G0 BASELINE (parcial)
 
-## G0 — baseline
+## Fonte de verdade
 
-Estado: 🌗 em fechamento, com commit inicial pendente.
+- Plano: planning/PLANO_MASTER_CLAUDE_ACCOUNT_MANAGER_DZ23_V3.md
+- Goal: planning/GOAL_MASTER_CLAUDE_ACCOUNT_MANAGER_DZ23_V3.md
+- Revisão independente: planning/REVISAO_INDEPENDENTE_CLAUDE_ACCOUNT_MANAGER_DZ23_V3.md
+- Requisitos: planning/REQUIREMENTS.json (104 requisitos atômicos gerados do Plano V3)
+- Decisões: planning/DECISIONS.md
+- Checkpoint: .dz23/CHECKPOINT.json
 
-EVIDENCE: ambiente read-only -> Windows 11 Pro build 26300, PowerShell 7.7.0, Git 2.56.0, Pester 3.4.0, sem Claude Desktop e sem dotnet SDK (`planning/ENVIRONMENT-G0.json`).
+Os documentos V3 também estão na raiz da pasta de trabalho. V3 substitui V1/V2. Os documentos V2 em planning são históricos e não são fonte de verdade.
 
-EVIDENCE: geração V3 -> 104 requisitos extraídos do plano, todos `NOT_STARTED` (`planning/REQUIREMENTS.json`).
+## Baseline real do think-M920q
 
-EVIDENCE: `powershell.exe -File tools/Test-Gate.ps1 -Synthetic` -> aprovação positiva e rejeição negativa verificadas, exit 0.
+- Windows 11 Pro, build 26300, x64.
+- Windows PowerShell 5.1.26100.10248.
+- Git disponível; repositório local inicializado.
+- Commit de baseline V2: a325d80 (63 arquivos; o pacote ZIP descrito no Plano V3 tinha 47 arquivos, diferença de 16 arquivos no diretório expandido).
+- .NET runtime 8.0.34 presente; nenhum SDK .NET listado. Migração .NET não é requisito N1.
+- Pester 3.4.0 disponível no Windows PowerShell; PSScriptAnalyzer ainda não instalado.
+- Claude Desktop instalado como legado em %LOCALAPPDATA%\AnthropicClaude; nenhum pacote AppX detectado e alias claude-desktop.exe ausente.
+- Pastas de versões do Claude observadas: 18.35363.2, 18.57950.2, 19.9903.0 e 19.9903.1.
+- 14 processos Claude Desktop ativos apontavam para app-18.57950.2; 9 processos adicionais eram Claude Code. Nenhum processo foi encerrado.
 
-Decisões D1–D6 seguem os defaults do plano V3 e estão registradas em `planning/DECISIONS.md`. Nenhum requisito foi promovido a `VERIFIED`.
+## Execução e evidências desta sessão
 
-## Próxima fatia
+- Parser PowerShell 5.1: 11 arquivos .ps1/.psm1/.psd1 analisados, 0 erros.
+- Pester 3.4.0: 35 aprovados, 0 falhas, 0 ignorados; artefato planning/evidence-v3-current.xml; execução concluída com exit code 0.
+- Gerador V3: 104 requisitos, 13 áreas, 0 IDs duplicados.
+- Git: baseline local criado em a325d80.
+- As verificações de parser/Pester foram executadas, mas ainda não promovidas a VERIFIED pelo protocolo de evidência e Test-Gate V3.
 
-➡️ NUC-01: adicionar raiz única configurável (`-DataRoot` ou equivalente), fazer todos os caminhos operacionais derivarem dela e criar teste comportamental em raiz temporária. A raiz real deve permanecer byte-a-byte inalterada.
+## Observação de atualização do Claude
 
-## Riscos e limites
+A função atual Get-ClaudeVersion retorna 19.9903.1 pela pasta instalada mais alta, enquanto os 14 processos ativos observados executam app-18.57950.2. Isto comprova divergência entre versão instalada detectada e versão dos processos ativos neste snapshot; não comprova quando ou por que ocorreu a atualização, nem se alguma tarefa foi interrompida. UPC-01 precisa modelar separadamente versão instalada e versões em execução.
 
-⚠️ Não há Claude Desktop instalado nesta máquina; E1–E5, isolamento, login e roteiros manuais não podem ser executados agora.
+## Decisões padrão aplicadas
 
-⚠️ O núcleo ainda usa caminhos fixos, operações path-based e teto legado de perfis; não é seguro alegar N1.
+- D1: N1 USO_PROPRIO_VALIDADO primeiro; N2 somente depois.
+- D2: esta máquina Windows 11, com raiz de teste isolada.
+- D3: o proprietário executa login e confirma identidade; o agente não lê credenciais.
+- D4: o agente só poderá abrir instâncias com pasta de teste e só poderá pedir fechamento normal das instâncias que ele próprio abriu; nenhuma instância do proprietário será tocada.
+- D5: sem compra, publicação, certificado real ou endpoint real.
+- D6: manter PowerShell até N1; reavaliar stack por ADR medida para N2.
 
-⚠️ Pester 5/PSScriptAnalyzer não estão instalados localmente; o CI existente ainda não gera artefatos de evidência nem fixa dependências completamente.
+## Próximas fatias
 
-⚠️ Não existe EXE assinado, VM limpa, certificado ou endpoint; isso bloqueia N2, não o trabalho independente de N1.
+1. Concluir G0: PSScriptAnalyzer, revisão de licença/termos, threat model, inventário e evidência estruturada.
+2. Fechar NUC-01 com raiz configurável e testes que provem que a raiz real permanece inalterada.
+3. Reexecutar QA-01 com versões fixadas de Pester/PSScriptAnalyzer quando o canal confiável estiver disponível.
+4. G0.5 E1/E2 só após ambiente de teste seguro sem risco de roteamento para as instâncias ativas do proprietário.
+5. Preparar roteiros manuais E3/E4/VIA-03/VIA-04 sem acessar credenciais.

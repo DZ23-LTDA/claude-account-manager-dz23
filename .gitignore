@@ -1,6 +1,12 @@
-# Generated evidence outputs are retained locally and referenced by hash.
-.dz23/evidence-*.txt
+# Runtime state and evidence are persisted locally but excluded from source commits.
+.dz23/CHECKPOINT.json
 .dz23/evidence.jsonl
-
-# Release archives are generated from a clean commit and are not source history.
-release/*.zip
+.dz23/evidence-*.txt
+*.log
+*.dzbackup
+*.tmp
+TestResults/
+bin/
+obj/
+.vs/
+*.user
