@@ -1,0 +1,1195 @@
+AUDITORIA INDEPENDENTE E PROPOSTAS DE MELHORIA
+CLAUDE ACCOUNT MANAGER DZ23
+PLANO MASTER V1.0 / GOAL MASTER V1.0 / RC 2.5.0 RC5
+
+Auditor: Venice (auditoria independente, sem vínculo com o autor)
+Data: 11/12/2026
+Idioma: pt-BR
+Escopo: revisão crítica de especificação, de plano de execução e de código existente
+Decisão final: cabe ao proprietário do projeto
+
+AVISO METODOLÓGICO INICIAL — LEIA ANTES DE TUDO
+Nesta sessão foram entregues apenas dois documentos: PLANO_MASTER_CLAUDE_ACCOUNT_MANAGER_DZ23_V1.txt e
+GOAL_MASTER_CLAUDE_ACCOUNT_MANAGER_DZ23_V1.txt. O ZIP Claude-Account-Manager-DZ23-2.5.0-RC5.zip não foi
+anexado. Portanto:
+ (a) as notas de PLANO e GOAL são baseadas em leitura integral e direta dos documentos;
+ (b) a nota do código RC5 é PROVISÓRIA (auditoria documental-indireta). Ela se apoia em três fontes
+     declaradas e verificáveis: o baseline que o próprio PLANO descreve, o RC5-NOTES citado por ele e o
+     comportamento observado publicamente no Claude Desktop e no projeto upstream;
+ (c) todo achado de código é marcado com [OBSERVADO-DOC], [INFERÊNCIA] ou [HIPÓTESE-A-TESTAR];
+ (d) o Apêndice A entrega comandos exatos para confirmar cada hipótese em minutos, para que a próxima IA
+     não repita a análise às cegas;
+ (e) nenhum resultado de execução é inventado aqui. Onde não houve execução, está escrito "não executado".
+
+================================================================================
+1. RESUMO EXECUTIVO
+================================================================================
+Parecer: REVISÃO NECESSÁRIA. O PLANO V1 é acima da média — extenso, consciente de segurança, honesto
+sobre limites do Claude — e o GOAL V1 tem disciplina de evidência melhor que a média do mercado. Ainda
+assim, nenhum dos dois está apto a produzir 10/10, por três problemas estruturais que atravessam o
+projeto inteiro:
+
+P1. A PREMISSA DO PRODUTO É UM CONTRATO NÃO DOCUMENTADO E EM MOVIMENTO.
+   Todo o produto depende de "--user-data-dir" em um app Electron empacotado como MSIX. Em 17/10/2026 o
+   Claude Desktop 2.42304.0 QUEBROU exatamente isso (issue anthropics/claude-code#103068): a segunda
+   instância passou a entregar o controle à instância padrão ou a abrir a conta padrão, por causa de uma
+   migração interna de userData para %LOCALAPPDATA%\Claude-Data\<família>. Foi corrigido em 3.1623.0 e o
+   issue foi fechado em 29/11/2026. O PLANO trata compatibilidade como "monitorar e documentar"; não trata
+   como risco de primeira classe com detecção automática, autodiagnóstico pós-atualização do Claude e
+   degradação controlada. Esse é o P0 número um do projeto.
+
+P2. A FALHA MAIS DOLOROSA DO USUÁRIO NÃO ESTÁ MODELADA.
+   O updater do próprio Claude fecha à força TODAS as instâncias abertas quando instala um pacote MSIX
+   (issues #104139, #104140, #104138). Instâncias com --user-data-dir não são relançadas; o usuário perde
+   sessões de trabalho por horas. Nenhum dos dois documentos prevê "relançar o que a atualização do Claude
+   fechou" nem "detectar que o processo morreu por close-app e não por ação do usuário". É a dor mais
+   concreta e mais fácil de resolver com um supervisor leve.
+
+P3. COMPONENTES COMPARTILHADOS TÊM CONFLITO CONHECIDO E O PLANO SÓ MANDA "VERIFICAR".
+   Cowork falha na segunda instância porque o VM ID do Hyper-V é derivado apenas do SID do usuário
+   (issue #98613, erro 0x8037010f — "already exists"). O protocolo claude:// é global e o login iniciado
+   na segunda instância completa na primeira (#98549). O PLANO diz "verificar componentes compartilhados";
+   falta matriz de decisão por recurso, com comportamento definido (bloquear, avisar, serializar, isolar),
+   porque "verificar" não gera implementação.
+
+Além disso, há defeitos internos de especificação que precisam ser corrigidos antes de executar:
+ - contradição entre "não inventar criptografia" e a especificação, no próprio plano, de uma construção
+   criptográfica própria (AES-GCM por chunks com AAD, nonce e marcador final) sem ADR, sem vetores de
+   teste e sem decisão entre "biblioteca" e "construção";
+ - erro factual no baseline: "Inno Setup sem desinstalador". O Inno sempre gera unins000.exe; o defeito
+   real é outro (seção de desinstalação/limpeza ausente ou .iss não compilado). Como está, o critério de
+   aceite de G5 fica apontado para o alvo errado;
+ - metas de performance sem hardware de referência, amostra, método e piso de ruído — logo, não
+   verificáveis;
+ - rubrica de 100 pontos sem mínimo por área, permitindo 10/10 aritmético com área crítica fraca;
+ - stack, formato criptográfico, instalador e modo portátil seguem "a decidir" em um plano que já se diz
+   pronto para execução;
+ - ausência total de cenários corporativos (proxy/TLS inspection, EDR/ASR, AppLocker/WDAC, Constrained
+   Language Mode, OneDrive KFM, AppData redirecionado), que são a maior fonte real de tickets;
+ - Windows 10 tratado como requisito sem reconhecer que o 22H2 saiu do suporte geral em 14/10/2025 (ESU
+   até 14/10/2026) e sem evidência de que o Claude Desktop ainda o suporte.
+
+O que o projeto tem de melhor e deve ser preservado: separação Domain/Application/Infrastructure/
+Presentation, identidade GUID independente do nome, journal e recuperação transacional, envelope
+autenticado com AAD e marcador final, raiz de confiança provisionada na instalação, estados de requisito
+que impedem "implementado = aprovado", e a recusa explícita a prometer isolamento absoluto de app não
+cooperativo.
+
+Conclusão: o produto é viável e pode passar de 9/10, mas só se a fragilidade da premissa virar
+subsistema (Capability Probe + Supervisor + Self-Healing), se os conflitos de componentes compartilhados
+forem decididos recurso por recurso e se o plano trocar "verificar" por "implementar e testar".
+
+================================================================================
+2. NOTA ATUAL DO PLANO MASTER
+================================================================================
+NOTA: 7,2 / 10 (provisória até a leitura do código)
+
+Justificativa com evidência (arquivo: PLANO_MASTER, seção):
+ + Abrangência real, não cosmética: seções 4, 5, 6, 7, 9 cobrem isolamento, cripto, supply chain,
+   instalador e threat model com nível de detalhe acima do normal.
+ + Honestidade técnica: §1 "não prometer isolamento de componentes compartilhados"; §13 "não há garantia
+   técnica de impedir todo lançamento externo".
+ + Anti-falso-positivo: §12 exige evidência, proíbe estimativa, condiciona 10/10 a gates.
+ + Preservação de legado: §2 e §5 exigem migração de slots/GUID e não destruição do original.
+ + Boa modelagem de dados e transação: §3 (config versionada, escrita atômica, journal), §5 (staging,
+   swap recuperável, rollback).
+ - Premissa frágil tratada como nota de rodapé: §4 manda "monitorar abertura externa", mas não modela
+   regressão do Claude como cenário de projeto (§4, §11).
+ - Decisões centrais em aberto: §3 "comparar WPF/C# com manutenção atual" e §6 "preferir framework
+   consolidado" sem escolha, sem ADR, sem critério de desempate.
+ - Construção criptográfica própria especificada em detalhe (§5) ao lado da regra "nunca inventar
+   algoritmo" — tensão não resolvida.
+ - Erro factual no baseline (§1, "Inno Setup sem desinstalador").
+ - Metas não verificáveis: §12 "p95 <= 3s", "<= 200ms", "<= 256 MiB" sem hardware, amostra ou método.
+ - Rubrica sem pisos: §12 soma 100, mas nenhuma área tem mínimo obrigatório.
+ - Cobertura corporativa quase nula: §9 cita ACL e ExecutionPolicy, não cita proxy, EDR, AppLocker,
+   WDAC, CLM, KFM.
+ - "10/10" definido por soma, não por invariantes: §12 admite 95/100 com gate crítico em aberto se a
+   média compensar.
+ - Escopo de distribuição sem política de suporte: §13 lista manutenção, mas não define janela de
+   suporte, política de versões, SLA de correção nem depreciação.
+
+================================================================================
+3. NOTA ATUAL DO GOAL MASTER
+================================================================================
+NOTA: 7,5 / 10 (provisória)
+
+Justificativa com evidência (arquivo: GOAL_MASTER, seção):
+ + Melhor parte do conjunto: "CONTROLE DE EXECUÇÃO" define estados que impedem declarar aprovado o que
+   não foi verificado, exige checkpoint após três tentativas e proíbe RCs cosméticas.
+ + "CONDIÇÃO DE PARADA" separa RELEASE_READY, CODE_COMPLETE, READY_FOR_CONTROLLED_TESTING e
+   NOT_RELEASE_READY com critério textual.
+ + "MODO REVISÃO INDEPENDENTE" existe e manda diferenciar fato, inferência e proposta.
+ + Regra anti-mock em produção e anti-skip silencioso.
+ + Ordem G0–G7 é dependency-first, com G0 de baseline antes de qualquer código.
+ - Não há esquema de evidência: "registrar resultado" não define formato, comando, hash, ambiente.
+ - Não há ordem de autoridade quando plano e realidade divergem (o que fazer se o plano estiver errado).
+ - Não há defaults para as "decisões essenciais" — se o proprietário não responder, a execução para.
+ - Não há protocolo de verificação independente (quem verifica o verificador, com que prompt).
+ - Não há portabilidade real entre harnesses: assume "subagentes se disponíveis", sem contrato de
+   arquivos para operar em modo agente único (Codex, Gemini CLI, Cursor sem agentes).
+ - Não há timebox por fase nem regra de congelamento de escopo.
+ - Não há exigência de entregar um harness executável para o proprietário rodar sem Windows na máquina do
+   agente.
+ - Não há regra de commit rastreável (ID do requisito na mensagem) nem de revisão dupla de diff.
+
+================================================================================
+4. NOTA ATUAL DO CÓDIGO RC5
+================================================================================
+NOTA PROVISÓRIA: 4,5 / 10 — NÃO INSPECIONADO DIRETAMENTE NESTA SESSÃO
+
+Base da nota (tudo declarado no PLANO §1, no RC5-NOTES citado por ele e no upstream público):
+ - nenhum teste Windows executado (declarado);
+ - backup com ZIP temporário em claro, restauração em memória, limite compactado de 64 MiB;
+ - verificador Authenticode manual, sem canal automático, sem anti-downgrade;
+ - Inno Setup sem desinstalador e sem compilação/assinatura;
+ - corrida residual com abertura externa;
+ - limite de 9 slots hardcoded;
+ - Behavior.Tests.ps1 cobre caminhos e capacidade, não isolamento nem recuperação;
+ - workflow em windows-latest, sem pinagem, sem SBOM, sem Windows 10.
+Pontos a favor: existe suíte Pester, existe workflow Windows, existe estrutura de módulo e há evidência de
+que a RC5 já corrigiu parte do legado (GUID, journal parcial).
+A nota é conservadora e sobe ou desce após o Apêndice A. Se o Apêndice A confirmar itens RC-01..RC-08, a
+nota real fica abaixo de 4.
+
+================================================================================
+5. PONTOS POSITIVOS QUE DEVEM SER PRESERVADOS
+================================================================================
+PP-01 Identidade estável por GUID, independente de nome (PLANO §2). Correto: nome é dado volátil.
+PP-02 Journal de transação + swap recuperável + rollback verificável no restore (PLANO §5). É o que
+      separa um brinquedo de um produto.
+PP-03 Envelope autenticado com AAD, índice de chunk e marcador final contra truncamento/reordenação
+      (PLANO §5). Direção correta mesmo que a implementação mude.
+PP-04 Raiz de confiança provisionada na instalação, nunca pin vindo do mesmo download (PLANO §6).
+PP-05 Estados NOT_STARTED..BLOCKED_BY_EXTERNAL_DEPENDENCY e regra "implementado não verificado não conta"
+      (GOAL, CONTROLE DE EXECUÇÃO).
+PP-06 Regra "não matar Claude Code nem processo de outro usuário" (PLANO §4).
+PP-07 Declaração honesta de risco residual em vez de promessa de isolamento absoluto (PLANO §1 e §13).
+PP-08 Preservação de dados no uninstall por padrão, remoção separada e confirmada (PLANO §7).
+PP-09 Diagnóstico sanitizado com preview e consentimento (PLANO §9).
+PP-10 Recusa a serviço cloud obrigatório e a telemetria obrigatória (PLANO §2) — decisão de produto certa.
+
+================================================================================
+6. ERROS E CONTRADIÇÕES ENCONTRADOS
+================================================================================
+C-01 [CONTRADIÇÃO] "Nunca inventar algoritmo" vs construção própria especificada.
+     Onde: PLANO §5 inteiro.
+     Evidência: define AES-256-GCM por chunk, nonce por chunk, AAD com versão/backupId/índice/comprimento
+     e marcador final — isto é um formato criptográfico autoral, não um algoritmo de biblioteca.
+     Impacto: sem ADR, vetores de teste e revisão, o time implementa cripto caseira e a chance de erro de
+     nonce/ordem é alta.
+     Correção: ver PP-05 e PC-01 (adotar secretstream da libsodium; manter AES-GCM só como plano B com
+     derivação de nonce documentada e vetores fixos).
+
+C-02 [ERRO FACTUAL] "Inno Setup sem desinstalador" (PLANO §1, baseline).
+     Inno Setup gera unins000.exe e entrada em Aplicativos e Recursos por padrão, independentemente do
+     .iss. O defeito real é quase certamente: [UninstallDelete]/[UninstallRun] ausentes, Privileges
+     errado, AppId instável, ou o .iss nunca compilado (o plano também diz "sem compilação").
+     Impacto: o critério de aceite de G5 aponta para um alvo inexistente e a correção pode ser inócua.
+     Correção: reescrever o item do baseline e o critério de aceite (PP-02).
+
+C-03 [CONTRADIÇÃO] Windows 10 como requisito firme sem base de suporte.
+     Onde: PLANO §4 e §11; GOAL G6.
+     Evidência: Win10 22H2 encerrou suporte geral em 14/10/2025 (ESU até 14/10/2026); o upstream declara
+     explicitamente "Not tested: Windows 10". O plano exige homologação Win10 sem definir versão mínima
+     nem critério de desistência.
+     Impacto: gate impossível ou eterno.
+     Correção: matriz de suporte com Win10 22H2 + ESU como "best effort declarado", Win11 23H2/24H2/25H2
+     como suportado, e critério de saída (PP-07).
+
+C-04 [CONTRADIÇÃO] "Não impor limite de nove perfis" vs ausência de modelo de concorrência de recursos.
+     Onde: PLANO §2 vs §4.
+     Evidência: remover o limite expõe limites reais (RAM por instância Electron, VM única do Cowork,
+     um protocolo global). Sem modelo, "capacidade configurável" vira promessa vazia.
+     Correção: capacidade dinâmica + orçamento de recursos + bloqueio por recurso (PP-08).
+
+C-05 [CONTRADIÇÃO] §3 "não reescrever por estética" vs §3 propor camadas Domain/Application/Infrastructure
+     e §3 "adotar núcleo tipado" — sem critério de disparo.
+     Evidência: falta métrica objetiva (ex.: custo de manutenção, cobertura possível em PS, tempo de
+     startup) que autorize a migração.
+     Correção: ADR-001 com critérios numéricos de disparo e ponto de não retorno (PP-01).
+
+C-06 [LACUNA CONTRADITÓRIA] §6 exige "preferir framework consolidado" e, na sequência, especifica
+     manifesto assinado próprio, anti-rollback próprio e staging próprio, sem dizer se isso substitui ou
+     complementa o framework.
+     Correção: decidir em ADR-005: Velopack como transporte/instalador e camada de política própria por
+     cima, ou tudo próprio (PP-09).
+
+C-07 [CONTRADIÇÃO] §12 diz "qualquer gate crítico falho impede 10/10", mas a rubrica é soma ponderada
+     sem mínimo por área. Uma área de segurança em 50% pode ser compensada por UX.
+     Correção: pisos por área + invariantes binários (PP-06).
+
+C-08 [AMBIGUIDADE] "modo portátil opcional com senha forte" (§5) não define se o portátil inclui os
+     cookies do Claude, que são DPAPI do usuário. Portabilidade real é impossível sem reautenticação.
+     Correção: declarar "portátil = dados do gerenciador + backup; sessão Claude exige novo login em outra
+     máquina/usuário" (PP-11).
+
+C-09 [AMBIGUIDADE] §4 "usar mecanismos cooperativos do Claude quando disponíveis" — não existem
+     mecanismos cooperativos públicos documentados além de --user-data-dir e do alias. A frase sugere
+     API que não há.
+     Correção: listar exatamente o que é usado e o que é heurística (PP-12).
+
+C-10 [RISCO DE ESCOPO] §8 pede "identidade DZ23 própria", tema claro/escuro, PT/EN, DPI 100–200%,
+     Narrator, alto contraste, múltiplos monitores, onboarding — em paralelo a todo o núcleo de segurança.
+     Sem fase de design congelada, isso gera retrabalho de UI.
+     Correção: congelar design tokens e fluxos em F3 com protótipo aprovado antes de codar (PP-14).
+
+C-11 [CONTRADIÇÃO] §2 promete "exibir consumo de RAM/CPU por árvore de processo quando mensurável, sem
+     inventar status" e §12 promete memória do gerenciador medida separadamente — mas não há definição de
+     árvore de processo (Job Object? parentesco por CreateTime?).
+     Correção: definir Job Object por perfil com contabilidade própria (PP-15).
+
+C-12 [LACUNA] §13 exige "política de compatibilidade com atualizações Claude", mas nada no plano define
+     quem roda o smoke por versão, com que frequência, nem o que acontece se o Claude quebrar em produção
+     (kill switch, aviso in-app, canal de status).
+     Correção: runbook de incidente de compatibilidade (PP-13).
+
+================================================================================
+7. LACUNAS DO PLANO MASTER
+================================================================================
+L-P-01 Premissa: sem subsistema de detecção/autodiagnóstico da regressão de --user-data-dir.
+L-P-02 Updater do Claude fecha instâncias: sem supervisor nem relaunch pós-atualização.
+L-P-03 Cowork/Hyper-V: sem política por recurso compartilhado.
+L-P-04 Protocolo claude:// global: sem serialização forte de login com fila e recuperação.
+L-P-05 Corporativo: proxy, TLS inspection, PAC/WPAD, certificados internos, EDR/ASR, AppLocker, WDAC,
+       Constrained Language Mode, antivírus com lock de arquivo.
+L-P-06 AppData redirecionado (KFM/OneDrive), perfil em rede, disco removível, BitLocker, Storage Sense.
+L-P-07 Long paths (>260), case sensitivity por diretório (WSL), nomes Unicode NFC/NFD, reservados.
+L-P-08 Múltiplos usuários Windows simultâneos no mesmo PC (escopo de mutex Local vs Global, ACL, portas).
+L-P-09 Sleep/resume, Fast Startup, desligamento híbrido, sessão RDP concorrente, troca de usuário.
+L-P-10 Crash handling: WER, minidump, handler global, "última operação" persistida.
+L-P-11 Observabilidade: níveis de log, correlação por operação, rotação, tamanho, retenção, export.
+L-P-12 Política de versões: SemVer, canais, janela de suporte, depreciação, migração de config.
+L-P-13 Licenciamento de terceiros: SBOM SPDX/CycloneDX, verificação de licenças, atribuição MIT do upstream.
+L-P-14 Marca: uso do nome "Claude" e da marca Anthropic, disclaimer, ícones, semelhança visual.
+L-P-15 Conformidade: LGPD (dados locais, mas há export de diagnóstico), ToS do Claude Desktop.
+L-P-16 Instalação: pré-requisitos reais (.NET runtime? self-contained?), tamanho, offline, silent, exit codes.
+L-P-17 Desinstalação: o que exatamente fica, como remover 100%, detecção de resíduos.
+L-P-18 Reparo: definição do que "reparar" faz (atalhos, ACL, config, assinatura de arquivos).
+L-P-19 Atualização do próprio gerenciador durante perfis abertos: bloqueio, adiamento, aviso.
+L-P-20 Teste de acessibilidade com ferramentas reais (Accessibility Insights, Narrator, Inspect).
+L-P-21 Política de privacidade e o que exatamente sai da máquina (nada, por padrão) — documentada.
+L-P-22 Orçamento de performance por operação, não só metas globais.
+L-P-23 Definição de "quiescente" e como provar (Restart Manager, handles, escrita recente).
+L-P-24 Limites de tamanho de perfil e comportamento quando o perfil excede (streaming + aviso).
+L-P-25 Backup incremental/diferencial (hoje só full) e retenção por gerações.
+L-P-26 Integridade contínua do próprio produto: verificação de arquivos na inicialização (self-check).
+L-P-27 Suporte a ARM64: existe build ARM64 do Claude? qual? emulação x64 é aceitável?
+L-P-28 Estratégia de telemetria opt-in com consentimento granular (não obrigatória).
+L-P-29 Plano de comunicação: release notes, changelog, migração de usuários do upstream.
+L-P-30 Rollback de produto para o usuário final (não só operacional interno).
+
+================================================================================
+8. LACUNAS DO GOAL MASTER
+================================================================================
+L-G-01 Sem esquema de evidência (formato, comando, saída, hash, ambiente, autor, timestamp).
+L-G-02 Sem ordem de autoridade quando plano e código divergem.
+L-G-03 Sem defaults para as decisões iniciais; risco de parada por silêncio do proprietário.
+L-G-04 Sem protocolo de verificação independente (verificador separado, prompt adversarial, escopo).
+L-G-05 Sem contrato de operação em harness único (sem subagentes), com papéis sequenciais e artefatos.
+L-G-06 Sem orçamento de contexto/compactação com estado em arquivo e reconstrução após perda.
+L-G-07 Sem timebox por fase e sem regra de congelamento de escopo.
+L-G-08 Sem harness executável entregue ao proprietário para rodar em Windows sem o agente.
+L-G-09 Sem rastreabilidade commit↔requisito (ID na mensagem, trailer, matriz automática).
+L-G-10 Sem regra de revisão dupla de diff e de "não autoaprovar o próprio gate".
+L-G-11 Sem regra de prova de que testes rodaram (contagem, JUnit, artefato, hash do binário testado).
+L-G-12 Sem política de segredos no harness (variáveis, arquivo local, nunca em log).
+L-G-13 Sem regra para dependências externas indisponíveis por tempo indeterminado (quando marcar
+      NOT_APPLICABLE e seguir).
+L-G-14 Sem limite de tentativas por artefato (só por causa raiz), risco de loop em teste instável.
+L-G-15 Sem definição de pronto por artefato (o que faz um ADR, um teste ou um doc estar "pronto").
+L-G-16 Sem regra anti-alucinação explícita ("afirmação sem artefato é rebaixada a hipótese").
+L-G-17 Sem matriz de risco viva atualizada a cada fase.
+
+================================================================================
+9. DEFEITOS E RISCOS DO CÓDIGO-FONTE (RC5) — auditoria documental-indireta
+================================================================================
+Formato: ID | arquivo (a confirmar) | função/trecho | evidência | causa raiz | impacto | severidade |
+correção | teste | critério de aceite.
+Todos os caminhos são os esperados em um módulo PowerShell/WPF com instalador Inno; o Apêndice A contém o
+comando que localiza o trecho exato.
+
+RC-01 [OBSERVADO-DOC | P0 | S1]
+ Arquivo: núcleo do launcher (provável *.psm1 / Launch*.ps1)
+ Trecho: construção do argumento de linha de comando do Claude.
+ Evidência: baseline do PLANO §1 e §4 descrevem caminho fixo %LOCALAPPDATA%\Claude e dependência de
+ --user-data-dir; a regressão 2.42304.0 quebrou exatamente isso.
+ Causa raiz: premissa assumida sem probe em runtime.
+ Impacto: produto abre a conta errada e o usuário acha que perdeu a sessão.
+ Correção: Capability Probe (ver PP-03) + verificação pós-launch (janela/PID/arquivo de dados escrito) +
+ abortar com mensagem clara e estado DEGRADED.
+ Teste: simular 2.42304.0 (blob de preferência com userDataOutsidePackageAnswer) e exigir falha detectada.
+ Aceite: em 100% das execuções com versão afetada, o gerenciador não afirma "aberto" e exibe causa.
+
+RC-02 [OBSERVADO-DOC | P0 | S2]
+ Arquivo: restauração de backup
+ Trecho: extração para diretório temporário em claro + carga em memória.
+ Evidência: RC5-NOTES via PLANO §1.
+ Causa raiz: uso de Compress-Archive/Expand-Archive como transporte.
+ Impacto: perfil com cookies em claro no %TEMP% durante restore; OOM em perfis grandes; limite 64 MiB.
+ Correção: streaming autenticado direto para staging cifrado, sem ZIP intermediário (PC-01).
+ Teste: perfil de 2 GB, monitorar memória; inspecionar %TEMP% durante restore.
+ Aceite: pico de memória < 256 MiB e nenhum artefato em claro fora do staging.
+
+RC-03 [OBSERVADO-DOC | P0 | S3]
+ Arquivo: backup
+ Trecho: limite compactado de 64 MiB.
+ Evidência: RC5-NOTES.
+ Causa raiz: número escolhido, não medido.
+ Impacto: perfis reais excedem e o backup falha sem alternativa.
+ Correção: limite configurável + streaming + estimativa prévia + aviso de espaço.
+ Teste: perfis de 100 MB, 1 GB, 5 GB.
+ Aceite: backup conclui com memória constante e falha só por espaço/limite explícito.
+
+RC-04 [OBSERVADO-DOC | P0 | S3]
+ Arquivo: updater
+ Trecho: verificação Authenticode manual, sem manifesto assinado, sem anti-downgrade.
+ Evidência: RC5-NOTES.
+ Causa raiz: escopo incompleto.
+ Impacto: downgrade/replay possível; confiança só no TLS.
+ Correção: PP-09/PC-05.
+ Teste: manifesto expirado, versão menor, hash divergente, assinatura de outra CA.
+ Aceite: 4/4 rejeitados com código de erro distinto.
+
+RC-05 [OBSERVADO-DOC | P1 | S2]
+ Arquivo: instalador (setup .iss)
+ Trecho: ausência de compilação/assinatura e de configuração de desinstalação.
+ Evidência: PLANO §1.
+ Causa raiz: ver C-02.
+ Impacto: entrega não instalável ou instalação suja.
+ Correção: PP-02/PC-08.
+ Teste: instalar, reparar, desinstalar, reinstalar em VM limpa.
+ Aceite: ARP sem resíduo, dados preservados, código de saída correto.
+
+RC-06 [HIPÓTESE-A-TESTAR | P0 | S2]
+ Arquivo: detecção de instância
+ Trecho: seleção de processo por nome (Get-Process claude).
+ Causa raiz: ausência de identidade composta (PID + CreateTime + imagem + argumentos).
+ Impacto: mata Claude Code ou instância de outro usuário; confunde perfis.
+ Correção: PC-02 (identidade composta via Toolhelp + GetProcessTimes + QueryFullProcessImageName +
+ NtQueryInformationProcess/ProcessCommandLineInformation).
+ Teste: dois perfis, um Claude Code, um processo de outro usuário com nome igual.
+ Aceite: 0 falsos positivos em 20 ciclos.
+
+RC-07 [INFERÊNCIA | P1 | S2]
+ Arquivo: persistência de configuração
+ Trecho: escrita de JSON direto no destino.
+ Causa raiz: ausência de escrita atômica.
+ Impacto: config truncada em queda de energia; perda de cadastro.
+ Correção: temp no mesmo volume + FlushFileBuffers + ReplaceFileW/MoveFileEx(WRITE_THROUGH) + .bak +
+ revisão + recuperação.
+ Teste: matar processo durante escrita 200x; injetar arquivo truncado.
+ Aceite: 0 perdas; recuperação automática para .bak com log.
+
+RC-08 [INFERÊNCIA | P1 | S2]
+ Arquivo: montagem de comandos
+ Trecho: interpolação de string com nome/caminho de perfil.
+ Causa raiz: concatenação em vez de lista de argumentos.
+ Impacto: nome com aspas/`&`/espaço quebra o launch ou injeta.
+ Correção: ArgumentList tipado; nomes normalizados; nunca `cmd /c` com string.
+ Teste: nomes "A & B", `C:\x\`, emoji, acento, 260+ chars.
+ Aceite: 100% abrem no perfil correto.
+
+RC-09 [INFERÊNCIA | P1 | S3]
+ Arquivo: restauração
+ Trecho: swap de diretório sem journal persistente.
+ Causa raiz: transação em memória.
+ Impacto: crash no meio deixa perfil pela metade.
+ Correção: journal em disco + fases + recuperação na inicialização (PC-03).
+ Teste: kill -9 em cada fase (5 pontos).
+ Aceite: sempre converge para estado íntegro (novo ou antigo), nunca híbrido.
+
+RC-10 [INFERÊNCIA | P1 | S2]
+ Arquivo: restauração
+ Trecho: extração sem validação de traversal/reparse/colisão.
+ Causa raiz: Expand-Archive não cobre reparse/ADS/colisão Unicode.
+ Impacto: escrita fora do destino; sobrescrita silenciosa.
+ Correção: validador de entradas (PC-04) com tabela case-fold + NFC.
+ Teste: fixtures com ../, symlink, junction, "CON", "a" vs "A", NFD vs NFC.
+ Aceite: todas rejeitadas ou mapeadas deterministicamente.
+
+RC-11 [INFERÊNCIA | P1 | S1]
+ Arquivo: criptografia de backup
+ Trecho: DPAPI CurrentUser sem vínculo de SID no envelope.
+ Causa raiz: confiança implícita no usuário atual.
+ Impacto: backup restaurado por outro usuário falha de forma obscura; cookies não funcionam.
+ Correção: gravar SID + nome no header autenticado; comparar; mensagem explícita; modo portátil por senha.
+ Teste: restaurar com outro usuário Windows.
+ Aceite: erro claro, sem escrita parcial.
+
+RC-12 [INFERÊNCIA | P2 | S2]
+ Arquivo: GUI (XAML em string / Add-Type)
+ Trecho: ausência de manifesto DPI per-monitor v2.
+ Causa raiz: WPF por script sem manifesto.
+ Impacto: borrão em 150%/200% e multi-monitor.
+ Correção: app.manifest com PerMonitorV2 + testes em 3 escalas.
+ Teste: 100/150/200%, mover entre monitores.
+ Aceite: sem reescalonamento borrado; layout íntegro.
+
+RC-13 [INFERÊNCIA | P1 | S2]
+ Arquivo: scripts .ps1
+ Trecho: scripts não assinados + distribuição por ExecutionPolicy.
+ Causa raiz: conveniência.
+ Impacto: "running scripts is disabled"; bloqueio em ambiente gerenciado.
+ Correção: assinar scripts e/ou núcleo C#; documentar RemoteSigned; nunca Bypass global.
+ Teste: RemoteSigned, AllSigned, CLM.
+ Aceite: funciona em RemoteSigned e AllSigned com cert instalado.
+
+RC-14 [INFERÊNCIA | P2 | S2]
+ Arquivo: logs
+ Trecho: log de URLs/argumentos crus.
+ Causa raiz: ausência de redaction.
+ Impacto: vazamento de callback OAuth em diagnóstico compartilhado.
+ Correção: redactor por regex + allowlist; preview antes de exportar.
+ Teste: exportar com URL de callback contendo code.
+ Aceite: nenhum `code=`/`state=` no arquivo.
+
+RC-15 [INFERÊNCIA | P1 | S3]
+ Arquivo: concorrência
+ Trecho: mutex por perfil, ordem de locks.
+ Evidência: PLANO §4 descreve mutex/ordem, mas o baseline admite corrida residual.
+ Causa raiz: janela entre inspeção e commit.
+ Impacto: restore sobre instância recém-aberta.
+ Correção: lock + revalidação em dois pontos + abortar (nunca matar) + estado UNKNOWN.
+ Teste: script que abre o perfil em 0–500 ms aleatórios durante restore (100 iterações).
+ Aceite: 0 corrupções; abortos contabilizados.
+
+RC-16 [INFERÊNCIA | P1 | S2]
+ Arquivo: migração de slots
+ Trecho: 1..9 hardcoded.
+ Causa raiz: modelo posicional.
+ Impacto: perda de vínculo ao renomear/reordenar; migração frágil.
+ Correção: mapa slot→GUID idempotente com journal e dry-run.
+ Teste: migrar config legada com 9 slots e nomes duplicados.
+ Aceite: 100% dos GUIDs preservados; nenhum perfil órfão.
+
+RC-17 [HIPÓTESE-A-TESTAR | P0 | S2]
+ Arquivo: caminho do Claude
+ Trecho: LOCALAPPDATA\Claude fixo.
+ Causa raiz: ver RC-01.
+ Impacto: quebra com instalação legada/ARM64/versão nova.
+ Correção: descoberta por AppxPackage + alias + validação de assinatura do binário.
+ Teste: MSIX x64, MSIX ARM64, alias ausente, instalação legada.
+ Aceite: descoberta correta ou erro explícito, nunca caminho adivinhado.
+
+RC-18 [INFERÊNCIA | P2 | S3]
+ Arquivo: startup
+ Trecho: compilação Add-Type a cada execução.
+ Causa raiz: arquitetura de script.
+ Impacto: startup lento (segundos) e p95 fora da meta.
+ Correção: binário compilado com núcleo tipado (PC-09) ou cache de assembly.
+ Teste: medir 20 cold starts.
+ Aceite: p95 < 1,5 s para abrir a janela.
+
+RC-19 [INFERÊNCIA | P2 | S3]
+ Arquivo: i18n
+ Trecho: strings PT hardcoded, arquivos sem BOM em PS 5.1.
+ Causa raiz: ausência de catálogo.
+ Impacto: mojibake e EN incompleto.
+ Correção: .resx/JSON UTF-8 + teste de chaves faltantes.
+ Teste: trocar idioma; verificar acentos.
+ Aceite: 0 chaves ausentes; 0 mojibake.
+
+RC-20 [INFERÊNCIA | P1 | S3]
+ Arquivo: CI
+ Trecho: windows-latest, ações sem SHA, sem SBOM, sem Win10.
+ Evidência: PLANO §1.
+ Causa raiz: workflow mínimo.
+ Impacto: supply chain e regressão de SO.
+ Correção: matriz fixada por SHA, SBOM, análise, Win10/Win11/ARM64 (PC-10).
+ Teste: PR que quebra pin falha; SBOM gerado.
+ Aceite: pipeline reprova em ação não pinada.
+
+================================================================================
+10. PROPOSTAS DE MELHORIA DO PLANO
+================================================================================
+Formato: ID | prioridade | esforço | dependências | justificativa | impacto | critério de aceite.
+
+PP-01 [P1|E2|—] ADR-001 de stack com critérios de disparo numéricos: só migrar para .NET se (a) cobertura
+ alcançável em PS < 60% das regras críticas, (b) startup p95 > 2 s, (c) 3 defeitos P0/P1 com causa raiz
+ "limitação de linguagem". Caso contrário, endurecer PS.
+ Aceite: ADR com números e decisão assinada; §3 do plano reescrito com a decisão.
+
+PP-02 [P0|E1|—] Corrigir o baseline do Inno: substituir "sem desinstalador" por diagnóstico real
+ (AppId, Privileges, [UninstallDelete], [UninstallRun], OutputBaseFilename, compilação) e reescrever o
+ critério de aceite de G5.
+ Aceite: baseline cita artefato e linha; critério de G5 verificável por teste de desinstalação.
+
+PP-03 [P0|E3|PP-01] Criar subsistema Capability Probe: detecta versão do Claude, empacotamento (MSIX vs
+ legado), arquitetura, caminho real, suporte a --user-data-dir, presença de marcador de migração
+ userDataOutsidePackage, e roda pós-launch check (novo PID, janela, escrita em <userData>).
+ Estados: SUPPORTED, DEGRADED, UNSUPPORTED. Em DEGRADED, aviso + bloqueio de operações destrutivas.
+ Aceite: matriz de versões com resultado por versão; nenhuma afirmação de "aberto" sem evidência.
+
+PP-04 [P0|E3|PP-03] Supervisor de instâncias: registra perfis abertos (GUID, PID, CreateTime, argumentos),
+ detecta morte por close-app/atualização do Claude e oferece/executa relaunch. Opcional: modo "cópia
+ desacoplada" (sem package identity) para não ser alvo do force-close — validar por ADR.
+ Aceite: após atualização simulada, 100% dos perfis registrados são relançados com os mesmos argumentos.
+
+PP-05 [P0|E2|—] ADR-002 de criptografia: adotar libsodium secretstream (XChaCha20-Poly1305) para
+ streaming autenticado; AES-256-GCM só como alternativa, com derivação de nonce documentada e vetores.
+ Incluir 8 vetores de teste congelados no repositório.
+ Aceite: ADR + vetores + interop (arquivo gerado por versão A abre na B).
+
+PP-06 [P0|E1|—] Reescrever §12: pisos por área (segurança 100% dos P0/P1 fechados; isolamento ≥ 90%;
+ backup ≥ 95%; testes ≥ 90%), invariantes binários e proibição de média compensatória.
+ Aceite: rubrica com piso por área e exemplo de reprovação aritmética.
+
+PP-07 [P1|E1|—] Matriz de SO: Win11 23H2/24H2/25H2 suportado; Win10 22H2+ESU best effort declarado;
+ critério de saída se o Claude deixar de suportar Win10. Registrar build mínimo do Claude.
+ Aceite: matriz publicada no manual e no README.
+
+PP-08 [P1|E2|PP-03] Modelo de recursos: orçamento de RAM por árvore (Job Object), aviso em N perfis,
+ bloqueio de Cowork concorrente com mensagem específica, fila de "abrir todos" com limite.
+ Aceite: abrir 12 perfis em 16 GB sem swap thrash; mensagem clara no 2º Cowork.
+
+PP-09 [P0|E3|PP-05] ADR-005 de atualização: Velopack (MIT) como transporte/instalador + camada de
+ política própria (manifesto assinado, anti-rollback, canal) OU tudo próprio, com justificativa. Definir
+ quem assina, onde a chave vive e como rotaciona.
+ Aceite: ADR + tabela comparativa + decisão; §6 reescrito sem ambiguidade.
+
+PP-10 [P0|E1|—] Definir quiescência verificável: Restart Manager + handles + mtime recente + ausência de
+ PID; se não provar, bloquear backup/restore com estado explícito.
+ Aceite: procedimento escrito e testado com arquivo aberto por terceiro.
+
+PP-11 [P1|E1|—] Corrigir §5: "portátil" não transporta sessão Claude; declarar reautenticação obrigatória
+ e escopo real do portátil.
+ Aceite: texto do manual e do plano coerentes com teste em outra máquina.
+
+PP-12 [P1|E1|—] Substituir "mecanismos cooperativos quando disponíveis" por lista fechada do que é usado
+ (alias, --user-data-dir, AppxPackage, protocolo) e o que é heurística (janela, escrita em userData).
+ Aceite: §4 com tabela "usado / heurística / não suportado".
+
+PP-13 [P1|E2|PP-03] Runbook de incidente de compatibilidade: aviso in-app, canal de status, kill switch
+ remoto opcional, matriz de versões afetadas, template de issue e prazo de correção.
+ Aceite: simulação de quebra com runbook executado em < 1 dia.
+
+PP-14 [P2|E2|—] Congelar design system (tokens, grid, tipografia, estados) e fluxos em protótipo antes de
+ F3; aprovação registrada.
+ Aceite: protótipo aprovado + checklist de estados por tela.
+
+PP-15 [P1|E1|PP-08] Definir contabilidade por Job Object e o que significa "consumo por perfil".
+ Aceite: número medido confere com Gerenciador de Tarefas ±5%.
+
+PP-16 [P1|E2|—] Seção de ambientes corporativos com requisitos: proxy/PAC, cert interno, EDR/ASR,
+ AppLocker, WDAC, CLM, OneDrive KFM, AppData em rede.
+ Aceite: 6 cenários com comportamento definido e teste.
+
+PP-17 [P2|E1|—] Seção de acessibilidade com ferramentas e critérios (Accessibility Insights, Narrator,
+ contraste 4.5:1, foco visível, ordem de tabulação, nomes acessíveis).
+ Aceite: 0 violações críticas no Accessibility Insights.
+
+PP-18 [P2|E1|—] Política de versões e depreciação: SemVer, janela de suporte, migração de config,
+ anúncio de remoção com 2 versões de antecedência.
+ Aceite: política publicada; config antiga migra com teste.
+
+PP-19 [P2|E1|—] Política de privacidade e inventário de dados (o que fica, o que sai, base legal LGPD).
+ Aceite: documento publicado e linkado no instalador.
+
+PP-20 [P2|E2|—] Backup incremental com cadeia e retenção por gerações; verificação de integridade opt-in.
+ Aceite: restore de cadeia completa e de geração intermediária.
+
+PP-21 [P2|E1|—] Self-check de integridade do produto na inicialização (hash de binários, assinatura do
+ manifesto local), com modo reparo.
+ Aceite: arquivo alterado detectado e reparo oferecido.
+
+PP-22 [P1|E1|—] Definir política de uso de marca: "não oficial", atribuição MIT do upstream em LICENSE e
+ NOTICE, sem uso de logo Anthropic como logo do produto.
+ Aceite: LICENSE/NOTICE/README revisados.
+
+PP-23 [P2|E2|—] Plano de migração de usuários do upstream: importar contas existentes, mapear pastas,
+ rollback para o upstream.
+ Aceite: migração de 3 contas reais em VM com rollback documentado.
+
+PP-24 [P1|E1|—] Definir tratamento de perfis em caminho de rede/OneDrive: suportado, com limites
+ (latência, lock, reparse), ou bloqueado com mensagem.
+ Aceite: decisão registrada + teste em share SMB.
+
+================================================================================
+11. PROPOSTAS DE MELHORIA DO GOAL
+================================================================================
+PG-01 [P0|E1|—] Criar EVIDENCE.md com esquema obrigatório por linha: req_id, commit, comando, ambiente
+ (SO build, arquitetura, versão Claude), saída (ou artefato + SHA-256), autor, timestamp, veredito.
+ Aceite: 100% dos VERIFIED com linha correspondente e artefato existente.
+
+PG-02 [P0|E1|—] Definir ordem de autoridade: (1) comportamento observado reproduzível, (2) código,
+ (3) plano, (4) GOAL. Divergência vira DECISION + atualização do plano, nunca execução silenciosa.
+ Aceite: 3 exemplos de divergência resolvidos por essa ordem.
+
+PG-03 [P0|E1|—] Definir defaults para as decisões iniciais (se não houver resposta em 24 h): stack =
+ manter PS endurecido até PP-01 provar o contrário; cripto = PP-05; instalador = PP-09; Win10 = best
+ effort; sem certificado = build não assinado rotulado.
+ Aceite: GOAL com tabela "pergunta → default → prazo".
+
+PG-04 [P1|E1|—] Protocolo de verificação independente: verificador separado, sem acesso ao raciocínio do
+ implementador, prompt adversarial ("tente quebrar"), amostragem aleatória de 20% dos VERIFIED e 100% dos
+ P0. Verificador não corrige; só reprova com evidência.
+ Aceite: 100% dos P0 reverificados por outro contexto.
+
+PG-05 [P1|E2|—] Contrato de harness único: papéis sequenciais em arquivos (ROLE_ARCH.md, ROLE_SEC.md...),
+ ordem fixa, artefatos por papel, sem dependência de subagentes.
+ Aceite: execução completa simulada em modo agente único.
+
+PG-06 [P1|E1|—] Compactação de contexto: estado sempre em disco (STATUS/REQUIREMENTS), resumo de 30
+ linhas no topo, reconstrução obrigatória após perda; nunca depender de memória de sessão.
+ Aceite: retomar em sessão nova só com arquivos.
+
+PG-07 [P1|E1|—] Timebox por fase com saída forçada: ao estourar 150% do orçamento, registrar bloqueio
+ parcial, congelar escopo da fase e seguir para o que não depende dela.
+ Aceite: 1 fase estourada tratada conforme regra.
+
+PG-08 [P0|E2|—] Entregar HARNESS.ps1 (ou .cmd) que roda build, testes, SBOM e gera relatório assinado por
+ hash, executável pelo proprietário sem o agente.
+ Aceite: harness roda em VM limpa e produz relatório com contagens.
+
+PG-09 [P1|E1|—] Rastreabilidade: toda mensagem de commit contém `REQ: <id>`; matriz gerada por script.
+ Aceite: script falha em commit sem REQ.
+
+PG-10 [P1|E1|—] Revisão dupla de diff: autor + revisor separado; nenhum gate autoaprovado; checklist de
+ 10 itens (erro engolido, teste removido, segurança desligada, placeholder, escopo reduzido...).
+ Aceite: 100% dos merges com checklist preenchido.
+
+PG-11 [P0|E1|—] Prova de execução de teste: contagem antes/depois, arquivo JUnit, hash do binário
+ testado; "passou" sem artefato é INVÁLIDO.
+ Aceite: amostra de 10 testes com artefato conferido.
+
+PG-12 [P1|E1|—] Segredos: .env local fora do repo, mascaramento em log, verificação de vazamento
+ (gitleaks) no pre-commit e na CI.
+ Aceite: commit com token falso é barrado.
+
+PG-13 [P1|E1|—] Dependência externa sem prazo: após 3 ciclos bloqueados, marcar
+ BLOCKED_BY_EXTERNAL_DEPENDENCY, criar instrução de desbloqueio e seguir o resto.
+ Aceite: 1 dependência tratada sem parar o projeto.
+
+PG-14 [P2|E1|—] Limite de tentativas por artefato (3) além do limite por causa raiz; quarentena de teste
+ instável com issue e prazo.
+ Aceite: teste instável quarentenado e não contado como aprovado.
+
+PG-15 [P2|E1|—] Definição de pronto por artefato: ADR (contexto/decisão/consequências/alternativas),
+ teste (arrange/act/assert + isolamento), doc (público, exemplo, verificação).
+ Aceite: checklist por tipo aplicada na revisão.
+
+PG-16 [P1|E1|—] Regra anti-alucinação: afirmação sem artefato é rebaixada a HIPÓTESE; números sem
+ medição são "estimativa"; nomes de arquivo/função sem trecho citado são "a confirmar".
+ Aceite: relatório sem afirmação órfã.
+
+PG-17 [P1|E1|—] Matriz de risco viva atualizada a cada gate, com dono e mitigação; risco novo entra como
+ P0 até triagem.
+ Aceite: RISKS.md com histórico por fase.
+
+================================================================================
+12. PROPOSTAS DE MELHORIA DO CÓDIGO
+================================================================================
+PC-01 [P0|E3|PP-05] Substituir ZIP por envelope streaming: header versionado autenticado (magic, versão,
+ backupId, SID, arquitetura, algoritmo, KDF params), chunks secretstream com tag de reordenação, trailer
+ autenticado com contagem/hash global. Sem plaintext em %TEMP%. Publicação atômica.
+ Teste: truncar em cada offset, reordenar chunks, trocar header, senha errada, disco cheio.
+ Aceite: 100% dos cenários detectados com erro distinto e sem escrita parcial.
+
+PC-02 [P0|E2|—] Identidade de processo composta: CreateToolhelp32Snapshot + GetProcessTimes (CreateTime) +
+ QueryFullProcessImageNameW + command line via NtQueryInformationProcess(ProcessCommandLineInformation);
+ comparar com identidade registrada. Se inspeção falhar → UNKNOWN.
+ Teste: PID reuse forçado, processo de outro usuário, Claude Code aberto.
+ Aceite: 0 falsos positivos em 50 ciclos; UNKNOWN em vez de chute.
+
+PC-03 [P0|E2|PC-01] Journal em disco do restore: fases PREPARED→STAGED→SWAPPING→COMMITTED→CLEANED, com
+ fsync por fase e recuperação na inicialização. Nunca estado híbrido.
+ Teste: kill em cada fase, queda de energia simulada (desligar VM).
+ Aceite: sempre converge; relatório de recuperação gerado.
+
+PC-04 [P0|E2|—] Validador de entradas de arquivo: normalização NFC, case-fold invariante, rejeição de
+ ADS/UNC/device/`..`/nomes reservados (CON, PRN, AUX, NUL, COM1-9, LPT1-9), limite de profundidade,
+ colisão pós-fold, reparse policy.
+ Teste: fixtures adversariais versionadas.
+ Aceite: 100% rejeitadas ou mapeadas; nenhum arquivo fora do staging.
+
+PC-05 [P0|E2|PP-09] Updater: manifesto JSON assinado (Ed25519 ou RSA-3072 + CMS) com versão monotônica,
+ canal, arquitetura, tamanho, SHA-256, validade, versão mínima, key id; raiz embutida; rotação por
+ cruzamento de assinatura; anti-replay por contador local.
+ Teste: downgrade, replay, expirado, chave revogada, hash errado, tamanho errado.
+ Aceite: 6/6 rejeitados antes de executar.
+
+PC-06 [P0|E2|PC-05] Verificação Authenticode em duas etapas: WinVerifyTrust (revogação whole chain,
+ cache-only fallback) + pin de thumbprint do assinador + EKU code signing + timestamp válido + cadeia a
+ raiz Microsoft. Falha de rede não desliga verificação.
+ Teste: assinado válido, assinado expirado, assinado por outra CA, não assinado, revogado.
+ Aceite: só o caso 1 executa.
+
+PC-07 [P1|E2|—] Escrita atômica de config com ReplaceFileW + .bak + revisão + recuperação; validação
+ estrita de schema (versão, tipos, limites) e quarentena de arquivo inválido.
+ Teste: 200 kills durante escrita; JSON truncado; schema inválido.
+ Aceite: 0 perdas; recuperação registrada em log.
+
+PC-08 [P1|E2|—] Instalador: AppId estável, PrivilegesRequired=lowest, OutputBaseFilename por arquitetura,
+ [UninstallDelete] e [UninstallRun] corretos, reparo, silent com exit codes, assinatura + timestamp no
+ build, tarefa agendada transacional.
+ Teste: install/repair/uninstall/reinstall em VM limpa e com dados.
+ Aceite: ARP limpo, dados preservados, exit codes corretos.
+
+PC-09 [P1|E3|PP-01] Núcleo tipado (.NET 10 LTS) com interfaces de relógio/processo/fs/cripto/rede e
+ mesma camada de casos de uso para GUI e CLI. PS vira shim do skill Claude Code.
+ Teste: paridade de comportamento GUI/CLI nos mesmos casos.
+ Aceite: 100% dos casos de uso cobertos por teste de unidade sem I/O real.
+
+PC-10 [P1|E2|—] CI endurecida: ações por SHA, matriz Win10 22H2/Win11 24H2/ARM64 (self-hosted quando
+ necessário), SBOM CycloneDX, gitleaks, dependabot, CodeQL, assinatura de artefato, proveniência.
+ Teste: PR de controle reprova em pin quebrado e em segredo.
+ Aceite: 100% dos checks obrigatórios verdes em release.
+
+PC-11 [P1|E2|—] Supervisor de instâncias + relaunch pós-update (PP-04) com registro em arquivo e
+ revalidação de identidade antes de relançar.
+ Teste: atualização simulada com 3 perfis abertos.
+ Aceite: 3/3 relançados com argumentos idênticos.
+
+PC-12 [P1|E1|—] Probe de capability (PP-03) como biblioteca com tabela de versões e resultado por build.
+ Teste: fixtures de versões conhecidas (afetada e corrigida).
+ Aceite: versão afetada → DEGRADED, nunca SUPPORTED.
+
+PC-13 [P2|E2|—] UI: app.manifest PerMonitorV2, UIA completo, foco visível, ordem de tab, atalhos, estados
+ vazios/carregando/erro, cancelamento real por CancellationToken.
+ Teste: Accessibility Insights + teclado + 3 DPIs.
+ Aceite: 0 violações críticas; operações cancelam em < 500 ms.
+
+PC-14 [P2|E1|—] Redaction de log + export com preview e consentimento.
+ Teste: exportar com callback OAuth.
+ Aceite: nenhum `code=`/`state=`/token no arquivo.
+
+PC-15 [P2|E1|—] i18n por catálogo UTF-8 com teste de chaves e pseudo-localização.
+ Teste: pseudo-locale renderiza sem corte.
+ Aceite: 0 chaves faltantes; 0 corte de texto.
+
+PC-16 [P2|E1|—] Detecção de lock de terceiros via Restart Manager antes de swap.
+ Teste: abrir arquivo do perfil com outro processo.
+ Aceite: bloqueio com lista de processos.
+
+PC-17 [P2|E1|—] Job Object por perfil para contabilidade e encerramento seletivo.
+ Teste: medir RAM por perfil e comparar com Task Manager.
+ Aceite: erro < 5%; fechar perfil não afeta os demais.
+
+PC-18 [P2|E1|—] Migração slot→GUID com dry-run, journal e relatório de órfãos.
+ Teste: config legada com 9 slots e duplicatas.
+ Aceite: 0 órfãos; rollback possível.
+
+================================================================================
+13. TECNOLOGIAS E PROJETOS OPEN SOURCE RECOMENDADOS
+================================================================================
+T-01 libsodium (via binding .NET) — https://github.com/jedisct1/libsodium — ISC.
+ Uso: secretstream XChaCha20-Poly1305, pwhash Argon2id, randombytes.
+ Benefício: construção de stream autenticado pronta, revisada, sem cripto caseira.
+ Risco: binding .NET é o elo fraco. Custo: médio.
+ Decisão: ADOTAR o núcleo libsodium; escolher binding com maturidade comprovada.
+
+T-02 LibSodium.Net — https://github.com/LibSodium-Net/LibSodium.Net — Apache-2.0.
+ Benefício: API Span, AOT, secretstream de alto nível.
+ Risco: 0.16-alpha, 13 estrelas, último commit 06/2025. Custo: baixo.
+ Decisão: ADOTAR com teste de interop e plano B.
+
+T-03 Sodium.Core (NuGet) — binding alternativo consolidado — MIT.
+ Decisão: AVALIAR como plano B do binding.
+
+T-04 TopSecret.Cryptography — https://github.com/Alpaq92/TopSecret.Cryptography — MIT.
+ Fork mantido do Konscious (Argon2/Blake2). Uso: Argon2id se não usar pwhash da libsodium.
+ Decisão: ADOTAR só se o pwhash não for usado; não duplicar caminho de KDF.
+
+T-05 Velopack — https://github.com/velopack/velopack — MIT.
+ Uso: instalador, delta, self-update, assinatura (inclusive Azure Trusted Signing).
+ Benefício: elimina meses de trabalho de instalador/updater; ativo (commit em 02/12/2026).
+ Risco: opinativo, controla layout de instalação, precisa de camada de política própria.
+ Custo: médio. Decisão: ADOTAR como transporte (ADR-005).
+
+T-06 Microsoft.Extensions.* (DI, Logging, Configuration, Hosting) — MIT.
+ Uso: composição, log estruturado, config tipada. Decisão: ADOTAR no núcleo .NET.
+
+T-07 CommunityToolkit.Mvvm — MIT. Uso: MVVM com source generators. Decisão: ADOTAR.
+
+T-08 WPF + Fluent themes (WPF-UI, MIT) — https://github.com/lepoco/wpfui.
+ Uso: aparência moderna sem WinUI3. Risco: dependência de terceiro para tema.
+ Decisão: AVALIAR (usar tokens próprios se o tema limitar).
+
+T-09 CycloneDX .NET — Apache-2.0. Uso: SBOM. Decisão: ADOTAR.
+
+T-10 gitleaks — MIT. Uso: segredos. Decisão: ADOTAR.
+
+T-11 CodeQL / Microsoft.CodeAnalysis.NetAnalyzers — MIT. Uso: SAST. Decisão: ADOTAR.
+
+T-12 Pester 5 + PSScriptAnalyzer — MIT. Uso: testes do shim PS e lint. Decisão: MANTER enquanto houver PS.
+
+T-13 WinAppDriver ou FlaUI (MIT) — https://github.com/FlaUI/FlaUI.
+ Uso: UI Automation/E2E de GUI. Risco: manutenção irregular; FlaUI é a melhor opção atual.
+ Decisão: ADOTAR FlaUI para smoke de UI.
+
+T-14 Accessibility Insights for Windows — MIT. Uso: auditoria de acessibilidade manual.
+ Decisão: ADOTAR no gate de acessibilidade.
+
+T-15 Restart Manager (API Windows) — uso direto. Uso: detectar lockers.
+ Decisão: ADOTAR (PC-16).
+
+T-16 Detours/PS-SFTA? — não necessário. Evitar injeção nesta fase.
+ Decisão: NÃO adotar agora.
+
+T-17 Inno Setup — https://jrsoftware.org/isinfo.php — licença própria permissiva.
+ Uso: alternativa ao Velopack se houver requisito de instalador clássico.
+ Decisão: MANTER como alternativa documentada; não manter dois instaladores ativos.
+
+T-18 tufup / modelo TUF — https://github.com/dennisvang/tufup (MIT, foco Python).
+ Uso: referência conceitual de root/targets/snapshot/timestamp e anti-freeze.
+ Decisão: ADOTAR o modelo, não a lib.
+
+================================================================================
+14. ARQUITETURA RECOMENDADA
+================================================================================
+Decisão: núcleo .NET 10 LTS, WPF para apresentação, CLI no mesmo binário, PS apenas como shim do skill.
+Justificativa: WPF é suportado, tem UIA maduro, não exige runtime MSIX nem Windows App SDK, e permite
+PerMonitorV2, temas e acessibilidade sem a complexidade de empacotamento do WinUI3. WinUI3 fica como
+avaliação futura, não como bloqueio.
+
+Camadas:
+ - Domain: ProfileId (GUID v7), invariantes, estados (CLOSED/OPENING/OPEN/CLOSING/UNKNOWN/ERROR),
+   política de recursos, versão de schema.
+ - Application: casos de uso (Create, Import, Launch, Close, Backup, Restore, Repair, Migrate, Update),
+   com Result tipado e códigos de saída estáveis. GUI e CLI chamam os mesmos casos.
+ - Infrastructure: ClaudeLocator, CapabilityProbe, ProcessInspector, FileIdentity, AtomicStore, Journal,
+   CryptoEnvelope, DpapiKeyStore, UpdateClient, InstallerBridge, Telemetry(opt-in).
+ - Presentation: WPF/MVVM, view models finos, sem lógica crítica; acessibilidade e DPI no manifesto.
+ - CLI: mesmos casos, JSON opcional, exit codes documentados (0 ok, 2 uso, 3 bloqueado, 4 conflito,
+   5 integridade, 6 permissão).
+ - Supervisor: processo leve (mesmo binário em modo `supervise`) que mantém registro de instâncias e
+   relança o que o updater do Claude fechar.
+
+Fluxo de launch:
+ 1. resolve instalação (AppxPackage + alias + assinatura);
+ 2. probe de capability → SUPPORTED/DEGRADED/UNSUPPORTED;
+ 3. adquire lock do perfil; valida identidade do diretório (volume GUID + file ID + ownership marker);
+ 4. monta ArgumentList tipado; cria processo; aguarda janela/escrita;
+ 5. verifica que o userData correto foi usado; se não, DEGRADED + aviso + oferece workaround;
+ 6. registra no supervisor.
+
+Fluxo de restore:
+ 1. valida envelope até o fim (auth) sem escrever;
+ 2. staging no mesmo volume, ACL restrita;
+ 3. journal em disco;
+ 4. quiescência (Restart Manager + handles + PID);
+ 5. swap com ReplaceFileW/MoveFileEx e fsync por fase;
+ 6. verificação de hashes pós-swap; rollback em qualquer falha;
+ 7. limpeza e relatório.
+
+Diretórios:
+ %LOCALAPPDATA%\DZ23\ClaudeAccountManager\{bin,config,logs,staging,locks,backups}
+ Perfis fora do pacote, em %APPDATA%\DZ23-CAM\Profiles\<guid> (validar contra a migração de userData do
+ Claude; ADR-003). Nunca dentro de %LOCALAPPDATA%\Packages do Claude.
+
+================================================================================
+15. FUNCIONALIDADES ADICIONAIS JUSTIFICADAS
+================================================================================
+F-01 Autodiagnóstico de compatibilidade com o Claude instalado (botão "verificar agora") com relatório.
+F-02 Supervisor de sessões com relaunch pós-atualização e "restaurar sessão anterior".
+F-03 Detector de conflito de Cowork com fila e mensagem específica (0x8037010f).
+F-04 Fila de login serializado com estado por perfil e retomada após falha.
+F-05 Modo "cópia desacoplada" (sem package identity) opt-in por perfil, com avisos de recursos afetados.
+F-06 Snapshot pré-restore automático e "desfazer restauração" por 7 dias.
+F-07 Verificação periódica de integridade dos backups (opt-in) com relatório.
+F-08 Inventário de espaço por perfil com maior consumo e limpeza assistida.
+F-09 Exportação de perfil para migração de máquina (com reautenticação esperada).
+F-10 Diagnóstico de rede/proxy para o updater e para o Claude.
+F-11 Modo quiosque/diagnóstico para suporte (somente leitura, logs ampliados).
+F-12 Perfil de "conta principal" protegida contra exclusão acidental.
+F-13 Assinatura de "última sessão boa" para rollback de config.
+F-14 Aviso proativo quando a versão do Claude muda e o probe ainda não foi validado.
+F-15 CLI `cam doctor` com checklist de ambiente (proxy, EDR, permissões, versão).
+
+================================================================================
+16. MATRIZ DE RISCOS
+================================================================================
+ID | Risco | Prob. | Impacto | Severidade | Detecção | Mitigação | Dono
+R-01 Claude quebra --user-data-dir de novo | Alta | Alto | P0 | probe + smoke por versão | DEGRADED + workaround + runbook | Arquiteto
+R-02 Updater do Claude fecha instâncias | Alta | Alto | P0 | supervisor | relaunch + aviso | Arquiteto
+R-03 Cowork falha na 2ª instância | Alta | Médio | P1 | teste dedicado | fila + mensagem | Dev
+R-04 Login cai na instância errada | Média | Alto | P1 | verificação pós-login | serialização + só uma aberta | Dev
+R-05 Corrupção de perfil no restore | Média | Alto | P0 | journal + hash | rollback + snapshot | Dev
+R-06 Nonce repetido na cripto | Média | Alto | P0 | vetores + teste | secretstream | Seg
+R-07 Chave de update vazada | Baixa | Alto | P0 | rotação + auditoria | rotação + revogação | DevSecOps
+R-08 Perda de dados por bug de migração | Média | Alto | P0 | dry-run | journal + backup prévio | Dev
+R-09 Falso positivo de processo (mata Code) | Média | Médio | P1 | identidade composta | UNKNOWN + não matar | Dev
+R-10 EDR/AV bloqueia scripts | Alta | Médio | P1 | teste em ambiente corporativo | binário assinado | Dev
+R-11 AppData em rede/OneDrive | Média | Médio | P1 | detecção de reparse/share | bloquear/avisar | Arquiteto
+R-12 Perfil grande estoura memória | Média | Médio | P1 | medição | streaming | Dev
+R-13 SmartScreen bloqueia | Alta | Médio | P1 | teste em VM limpa | assinatura + reputação | Dono
+R-14 Windows 10 sem suporte | Média | Baixo | P2 | matriz | best effort declarado | Dono
+R-15 ARM64 sem build do Claude | Média | Médio | P2 | inventário | declarar não suportado | Arquiteto
+R-16 Dependência de binding cripto imaturo | Média | Alto | P1 | revisão de lib | interop + plano B | Seg
+R-17 UI quebra em DPI alto | Média | Baixo | P2 | teste 200% | PerMonitorV2 | UX
+R-18 Escopo cresce e não entrega | Alta | Alto | P1 | timebox | congelamento por fase | Líder
+
+================================================================================
+17. MATRIZ DE PRIORIDADES
+================================================================================
+P0 (bloqueiam release e segurança/integridade)
+ PP-02, PP-03, PP-04, PP-05, PP-06, PP-09, PP-10, PG-01, PG-02, PG-03, PG-08, PG-11,
+ PC-01, PC-02, PC-03, PC-04, PC-05, PC-06, RC-01..RC-04.
+P1 (obrigatórias para produto profissional)
+ PP-01, PP-07, PP-08, PP-11, PP-12, PP-13, PP-15, PP-16, PP-22, PP-24, PG-04..PG-07, PG-09, PG-10,
+ PG-12, PG-13, PG-16, PG-17, PC-07..PC-12, RC-05, RC-07..RC-09, RC-11, RC-13, RC-15..RC-17, RC-20.
+P2 (qualidade e experiência)
+ PP-14, PP-17..PP-21, PP-23, PG-14, PG-15, PC-13..PC-18, RC-12, RC-14, RC-18, RC-19.
+P3 (evolução)
+ Temas por usuário, MSIX do próprio produto, telemetria opt-in, integração com Windows Hello para
+ desbloquear backup, perfis temporários, plugin API para skills.
+
+================================================================================
+18. ESTRATÉGIA COMPLETA DE SEGURANÇA
+================================================================================
+Ativos: cookies/sessões do Claude, config, backups, chave de update, binários, logs.
+Fronteiras: usuário Windows, outros usuários, filesystem, rede, atualização, processo externo.
+
+STRIDE (resumo acionável):
+ Spoofing — assinatura de binários, pin de thumbprint, ownership marker com GUID + file ID.
+ Tampering — envelope autenticado, hash por arquivo, journal, ReplaceFileW, AAD.
+ Repudiation — log estruturado com operação, usuário, resultado e correlação.
+ Information disclosure — ACL restrita, sem plaintext em %TEMP%, redaction, DPAPI.
+ DoS — limites, timeouts, cancelamento, fila, orçamento de recursos.
+ Elevation — instalação por usuário, sem admin, sem elevação automática, validação de caminho.
+
+Regras:
+ S-01 Menor privilégio; nunca elevar por padrão; elevação só em reparo explícito.
+ S-02 ACL: diretórios 700-equivalente (usuário + SYSTEM), herança desabilitada.
+ S-03 DPAPI CurrentUser com entropy fixa do produto + SID no header; chave de recuperação opcional
+     (256 bits, base32, exibida uma vez, exigida para restore em outro usuário).
+ S-04 Cripto: secretstream; chave por backup; nada de nonce manual.
+ S-05 KDF: Argon2id com parâmetros calibrados (mín. 64 MiB, t=3, p=2) e registro no header.
+ S-06 Verificação de assinatura em duas etapas; falha de rede não relaxa.
+ S-07 Anti-rollback por contador + versão mínima no manifesto.
+ S-08 Sem execução de script remoto; só binário assinado.
+ S-09 Argumentos por lista; nunca `cmd /c` com string interpolada.
+ S-10 Log sem segredos; export com preview.
+ S-11 Validação de entrada em toda fronteira (nome, caminho, arquivo, manifesto).
+ S-12 Threat model revisado a cada fase; novo ativo entra como P0.
+
+Invariantes testáveis (devem falhar o build se violadas):
+ I-01 Nenhum arquivo em claro fora do staging durante backup/restore.
+ I-02 Nenhum chunk aceito fora de ordem.
+ I-03 Nenhum binário executado sem cadeia válida até raiz Microsoft.
+ I-04 Nenhuma escrita em caminho fora do staging durante extração.
+ I-05 Nenhum perfil apagado sem backup verificado ou confirmação dupla.
+
+================================================================================
+19. ESTRATÉGIA COMPLETA DE TESTES
+================================================================================
+Pirâmide: unidade (70%), integração (20%), E2E (10%). Nenhum skip silencioso.
+
+Unidade: normalização de caminho, case-fold, nomes reservados, parser de argumentos, máquina de estados,
+códigos de saída, cálculo de AAD, validação de manifesto, tabela de versões do probe.
+
+Integração (filesystem real, DPAPI real, processos reais):
+ backup 2 GB com memória monitorada; restore com kill em 5 fases; disco cheio por quota; arquivo
+ bloqueado por terceiro; outro usuário; junction/symlink/hardlink; ADS; 260+ chars; case sensitivity;
+ Unicode NFC/NFD; colisão de nomes; config truncada; 200 kills na escrita de config.
+
+E2E: instalar → onboarding → criar 2 perfis → login real (conta descartável) → abrir 4 simultâneos →
+backup → fechar → excluir perfil → restore → verificar hash → desinstalar → reinstalar → dados intactos.
+
+Segurança: fuzz do parser de manifesto e do validador de entradas; 6 cenários de updater; Authenticode
+5 cenários; teste de injeção de argumento; teste de traversal; verificação de que nenhum log contém token.
+
+Concorrência: 100 iterações de abertura externa durante restore; 3 processos disputando o mesmo perfil;
+troca de usuário durante backup.
+
+Compatibilidade: matriz de versões do Claude (afetada e corrigida), MSIX x64/ARM64, legado se existir,
+Win10 22H2 e Win11 24H2/25H2, PT/EN, 100/150/200% DPI, tema claro/escuro/alto contraste.
+
+Performance: 20 cold starts, painel com 10 perfis, 4 abertos, medição de p95 e memória do gerenciador
+separada por Job Object, em hardware de referência documentado.
+
+Acessibilidade: Accessibility Insights (0 críticas), Narrator em 3 fluxos, teclado completo, foco visível.
+
+Resiliência: desligar VM durante backup e durante restore; sleep/resume; Fast Startup; perda de rede.
+
+Evidência: JUnit + screenshots + log + hash do binário + ambiente, sempre.
+
+Critério: qualquer P0/P1 falho bloqueia; teste instável vai para quarentena com issue.
+
+================================================================================
+20. ESTRATÉGIA DE DISTRIBUIÇÃO E ATUALIZAÇÕES
+================================================================================
+Canais: stable e beta opt-in. Build por arquitetura (x64, ARM64 se houver Claude ARM64).
+Artefatos: EXE assinado (Velopack), ZIP fonte, SBOM CycloneDX, SHA-256, release notes, manual.
+Assinatura: certificado OV/EV ou Azure Trusted Signing (dependência externa paga), timestamp RFC 3161.
+Reputação: primeiras releases com hash publicado em 2 canais independentes.
+
+Manifesto: JSON assinado (ver PC-05), validade 90 dias, versão mínima, canal, arquitetura, tamanho, hash,
+URL em allowlist de host, key id. Raiz embutida no binário na instalação.
+
+Fluxo: check (respeitando consentimento e janela) → download em staging → verificação completa →
+instalação transacional → health check → rollback se falhar → aviso.
+
+Regras: nunca atualizar com perfis abertos sem avisar; nunca desligar verificação por falha de rede;
+nunca executar script remoto; atualização do gerenciador não altera perfis.
+
+Sem canal real: estado UPDATER_UNAVAILABLE explícito, nunca "verificação fictícia". Fixtures de teste
+rotuladas e nunca confiadas em produção.
+
+Publicação: GitHub Releases (gratuito) como origem; endpoint alternativo documentado. Publicação só com
+autorização do proprietário.
+
+================================================================================
+21. SEQUÊNCIA RECOMENDADA DE IMPLEMENTAÇÃO
+================================================================================
+F0 Baseline real (2–3 dias): Apêndice A completo, hashes, inventário, threat model, ADRs 001–005
+ (stack, caminho de dados, cripto, processo, update), matriz de rastreabilidade.
+GATE 0: baseline reproduzível + ADRs assinados.
+
+F1 Capability Probe + descoberta (4–6 dias): PP-03, PC-12, RC-17. Testar versão afetada e corrigida.
+GATE 1: probe distingue as versões e nunca afirma SUPPORTED na afetada.
+
+F2 Núcleo de dados (5–7 dias): identidade, config atômica, journal, locks, migração slot→GUID.
+GATE 2: 200 kills sem perda; migração idempotente com dry-run.
+
+F3 Processo + supervisor (4–6 dias): PC-02, PC-11, PP-04.
+GATE 3: 50 ciclos sem falso positivo; relaunch pós-update 3/3.
+
+F4 Backup/restore (8–10 dias): PP-05, PP-10, PC-01, PC-03, PC-04, PC-16.
+GATE 4: 100% dos cenários de falha detectados; memória < 256 MiB em 2 GB.
+
+F5 Updater (5–7 dias): PC-05, PC-06, PP-09.
+GATE 5: 6/6 cenários negativos rejeitados.
+
+F6 GUI/UX/CLI (8–10 dias): PP-14, PC-09, PC-13..PC-15.
+GATE 6: 0 violações críticas de acessibilidade; paridade GUI/CLI.
+
+F7 Instalador/distribuição (5–7 dias): PC-08, PP-02.
+GATE 7: install/repair/uninstall em VM limpa; ARP limpo.
+
+F8 CI/homologação/segurança (7–10 dias): PC-10, matriz de SO, E2E, fuzz.
+GATE 8: pipeline completo verde, 0 P0/P1 aberto.
+
+F9 Release (3–5 dias): revisão independente, pacote, hashes, docs, relatório.
+GATE 9: critérios da seção 22.
+
+================================================================================
+22. CRITÉRIOS OBJETIVOS PARA APROVAÇÃO 10/10
+================================================================================
+Binários (todos obrigatórios):
+ B-01 100% dos requisitos P0 e P1 com evidência válida (PG-01).
+ B-02 0 falhas em testes obrigatórios; 0 teste instável contado como aprovado.
+ B-03 0 vulnerabilidades críticas/altas conhecidas; médias com mitigação e aceite.
+ B-04 0 P0/P1 aberto; 0 skip sem justificativa.
+ B-05 Instalador assinado, com timestamp, validado em VM limpa.
+ B-06 Updater validado com 6/6 cenários negativos.
+ B-07 Restore com 100% dos arquivos e hash conferido.
+ B-08 0 acesso cruzado entre perfis nos cenários suportados.
+ B-09 Probe cobre a versão afetada e a corrigida.
+ B-10 Memória < 256 MiB de incremento em backup de 2 GB.
+ B-11 0 violações críticas de acessibilidade.
+ B-12 SBOM, hashes, proveniência e docs completos.
+ B-13 Revisão independente assinou o pacote (PG-04).
+
+Pisos por área (não compensáveis): segurança 100%, isolamento ≥ 90%, backup ≥ 95%, testes ≥ 90%,
+UX ≥ 85%, distribuição ≥ 90%, docs ≥ 85%.
+
+Reprovação automática: qualquer binário falho, mesmo com média 99/100.
+Nota 10/10 = todos os binários + todos os pisos + risco residual aceito por escrito.
+
+================================================================================
+23. DEPENDÊNCIAS EXTERNAS E BLOQUEIOS REAIS
+================================================================================
+D-01 Máquina Windows 10 22H2 e Windows 11 24H2/25H2 + ARM64 físico ou VM. Bloqueia homologação.
+D-02 Certificado de assinatura (OV/EV ou Azure Trusted Signing, pago) + acesso ao HSM/serviço.
+D-03 Endpoint de update (GitHub Releases ou host próprio) e conta com permissão de release.
+D-04 Contas Claude descartáveis e autorizadas para login real (2 a 4).
+D-05 Versões históricas do Claude Desktop (afetada 2.42304.x e corrigida 3.1623.x) para fixtures.
+D-06 Acesso à internet para restaurar pacotes e para testes de updater.
+D-07 Revisão de ToS/marca pela Anthropic (opcional, recomendada).
+D-08 Aprovação do proprietário para publicar release e para operações destrutivas em máquina real.
+Nenhum destes bloqueia F0–F4: código e testes locais seguem com fixtures rotuladas.
+
+================================================================================
+24. PARECER FINAL INDEPENDENTE
+================================================================================
+O projeto tem qualidade acima da média em método e abaixo da média em ancoragem na realidade. O PLANO
+descreve com competência um produto que ainda não provou ser possível na versão atual do Claude, e o GOAL
+tem disciplina suficiente para não mentir sobre o que foi feito — o que é raro e valioso.
+
+O caminho para 10/10 não é adicionar funcionalidades: é transformar a fragilidade da premissa em
+engenharia (probe, supervisor, runbook), decidir as quatro questões hoje em aberto (stack, cripto,
+instalador, portátil), corrigir o baseline do Inno e tornar as metas verificáveis. Com isso, o produto
+passa a ser auditável de ponta a ponta e supera o upstream em tudo o que importa: isolamento real,
+recuperação, integridade, distribuição assinada e experiência.
+
+PARECER: REVISÃO NECESSÁRIA antes de executar. Não por falta de ambição, mas porque executar o V1 como
+está produziria um produto bonito que quebra na próxima atualização do Claude.
+
+================================================================================
+APÊNDICE A — COMANDOS DE VERIFICAÇÃO (rodar no ZIP extraído, PowerShell 7)
+================================================================================
+A.1 Estrutura e inventário
+ Get-ChildItem -Recurse -File | Measure-Object
+ Get-ChildItem -Recurse -File | Get-FileHash -Algorithm SHA256 | Export-Csv hashes.csv
+A.2 Caminho fixo do Claude
+ Get-ChildItem -Recurse -Include *.ps1,*.psm1 | Select-String -Pattern 'LOCALAPPDATA.*Claude|Packages\\Claude|WindowsApps'
+A.3 Interpolação de argumentos
+ Get-ChildItem -Recurse -Include *.ps1,*.psm1 | Select-String -Pattern 'Start-Process|ArgumentList|--user-data-dir'
+A.4 Processo por nome
+ Get-ChildItem -Recurse -Include *.ps1,*.psm1 | Select-String -Pattern 'Get-Process\s+-Name|Stop-Process|\.Kill\('
+A.5 Escrita de configuração
+ Get-ChildItem -Recurse -Include *.ps1,*.psm1 | Select-String -Pattern 'Set-Content|Out-File|ConvertTo-Json'
+A.6 Cripto e backup
+ Get-ChildItem -Recurse -Include *.ps1,*.psm1 | Select-String -Pattern 'Compress-Archive|Expand-Archive|AesGcm|Protect-|DPAPI|CryptProtectData'
+A.7 Limite de slots
+ Get-ChildItem -Recurse -Include *.ps1,*.psm1,*.json | Select-String -Pattern '\b9\b|MaxSlots|slot'
+A.8 Verificação de assinatura
+ Get-ChildItem -Recurse -Include *.ps1,*.psm1 | Select-String -Pattern 'Authenticode|WinVerifyTrust|Get-AuthenticodeSignature'
+A.9 Instalador
+ Get-ChildItem -Recurse -Include *.iss | Select-String -Pattern 'AppId|PrivilegesRequired|UninstallDelete|UninstallRun|OutputBaseFilename'
+A.10 CI
+ Get-Content .github/workflows/*.yml | Select-String -Pattern 'uses:|runs-on:'
+A.11 Execução dos testes existentes
+ Invoke-Pester -Path .\tests -Output Detailed -PassThru
+A.12 Manifesto DPI e UIA
+ Get-ChildItem -Recurse -Include *.manifest,*.xaml | Select-String -Pattern 'dpiAware|PerMonitor|AutomationProperties'
+
+================================================================================
+APÊNDICE B — ESQUEMA DE EVIDÊNCIA (para EVIDENCE.md)
+================================================================================
+| req_id | commit | comando | SO+build | arch | versao_claude | saida_ou_artefato | sha256 | autor | ts | veredito |
+Regras: saída longa vira artefato com hash; veredito em {VERIFIED, FAILED, BLOCKED, NOT_APPLICABLE};
+NOT_APPLICABLE exige justificativa e aprovação; linha sem artefato é inválida.
+
+================================================================================
+APÊNDICE C — LISTA MÍNIMA DE ADRs
+================================================================================
+ADR-001 Stack e ponto de não retorno do PowerShell.
+ADR-002 Formato criptográfico e biblioteca.
+ADR-003 Localização dos dados de perfil (fora do pacote, reparse policy).
+ADR-004 Identidade e inspeção de processo.
+ADR-005 Instalador, transporte de update e raiz de confiança.
+ADR-006 Modo portátil e política de chave.
+ADR-007 Suporte de SO e arquitetura.
+ADR-008 Concorrência e quiescência.
+ADR-009 Política de logs e diagnóstico.
+ADR-010 Uso de marca e licenciamento.
+
+================================================================================
+APÊNDICE D — MATRIZ STRIDE DETALHADA (resumo)
+================================================================================
+Ativo | Ameaça | Controle | Teste
+Sessão Claude | leitura por outro usuário | ACL + DPAPI + SID | restaurar com outro usuário
+Backup | bit flip | AEAD + hash | inverter 1 byte
+Backup | truncamento | trailer autenticado | truncar 1 byte no fim
+Manifesto | downgrade | versão monotônica + contador | publicar v-1
+Binário | troca | Authenticode + pin | substituir exe assinado por outro
+Caminho | traversal | validador | fixture ../../
+Caminho | junction | checagem de reparse | junction no destino
+Config | corrupção | atômica + .bak | truncar JSON
+Processo | PID reuse | identidade composta | forçar reuse
+Log | vazamento | redaction | exportar com callback
+UI | operação sem retorno | cancelamento | cancelar no meio
+
+================================================================================
+APÊNDICE E — GLOSSÁRIO
+================================================================================
+Capability Probe: verificação em runtime de que o Claude aceita o modo multi-perfil.
+DEGRADED: funciona com limitação conhecida; bloqueia operações destrutivas.
+Quiescência: estado provado em que nenhum processo escreve no perfil.
+Job Object: agrupamento de processos para contabilidade e encerramento seletivo.
+Staging: área protegida no mesmo volume para montar a operação antes do swap.
+
+FIM DO DOCUMENTO

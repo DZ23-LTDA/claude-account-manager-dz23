@@ -1,0 +1,127 @@
+AUDITORIA_PROPOSTAS_MELHORIAS_CLAUDE_ACCOUNT_MANAGER_DZ23_COPILOT.txt
+
+1. RESUMO EXECUTIVO
+Documentos analisados: GOAL_MASTER_CLAUDE_ACCOUNT_MANAGER_DZ23_V1 e PLANO_MASTER_CLAUDE_ACCOUNT_MANAGER_DZ23_V1.
+Escopo da auditoria limitado aos documentos fornecidos. Nenhum código-fonte foi analisado.
+
+NOTA PLANO MASTER: 8,8/10
+NOTA GOAL MASTER: 8,4/10
+
+JUSTIFICATIVA:
+Os documentos apresentam maturidade acima da média, forte preocupação com segurança, rastreabilidade, atualização segura, backup, homologação e critérios de evidência.
+Entretanto permanecem lacunas arquiteturais, operacionais e de governança que impedem classificação 10/10.
+
+2. PONTOS POSITIVOS
+- Separação entre plano e execução.
+- Restrições explícitas contra contorno de autenticação.
+- Forte foco em segurança Windows.
+- Threat modeling previsto.
+- Atualização segura considerada.
+- Critérios de homologação robustos.
+- Distinção entre CODE_COMPLETE, TESTING e RELEASE_READY.
+
+3. PRINCIPAIS LACUNAS PLANO MASTER
+P0-001 Ausência de matriz formal de requisitos.
+Impacto: rastreabilidade incompleta.
+Melhoria: requisito único com ID, origem, teste e evidência.
+
+P0-002 Ausência de arquitetura de observabilidade completa.
+Melhoria: OpenTelemetry, eventos estruturados e correlação.
+
+P1-003 Não define ADR obrigatório para decisões rejeitadas.
+
+P1-004 Não define política formal de versionamento SemVer.
+
+P1-005 Não define política de suporte de versões do Claude Desktop.
+
+P1-006 Não existe matriz de compatibilidade de recursos por versão.
+
+P1-007 Não existe plano explícito de gerenciamento de vulnerabilidades.
+
+P1-008 Não define SLA de correção para vulnerabilidades.
+
+P1-009 Não define política de hardening do build.
+
+P1-010 Não define testes de caos e resiliência.
+
+4. PRINCIPAIS LACUNAS GOAL MASTER
+P0-011 Não possui mecanismo formal de detecção de escopo concluído.
+
+P0-012 Não exige rastreabilidade requisito->implementação->teste.
+
+P1-013 Não define orçamento de contexto para execução longa.
+
+P1-014 Não define estratégia de resumação automática.
+
+P1-015 Não define modelo de registro arquitetural incremental.
+
+P1-016 Não define critérios para aceitação automática ou humana.
+
+5. RISCOS TÉCNICOS
+- Alterações futuras da Anthropic podem quebrar isolamento.
+- Dependência de MSIX pode mudar.
+- Compatibilidade ARM64 pode divergir.
+- Atualizações do Windows podem alterar comportamentos.
+- SmartScreen pode impactar distribuição inicial.
+
+6. TECNOLOGIAS RECOMENDADAS
+UI: WPF .NET 8 LTS.
+Arquitetura: Clean Architecture simplificada.
+DI: Microsoft.Extensions.DependencyInjection.
+Logging: Serilog.
+Observabilidade: OpenTelemetry.
+Criptografia: DPAPI + AES-256-GCM.
+Banco: JSON versionado; SQLite somente se evidenciado.
+Atualização: TUF ou equivalente.
+Testes: xUnit, FluentAssertions, Playwright, UI Automation.
+SBOM: CycloneDX.
+
+7. ARQUITETURA RECOMENDADA
+Presentation
+Application
+Domain
+Infrastructure
+Cross-Cutting
+Tests
+
+8. MELHORIAS PRIORITÁRIAS
+P0:
+- Matriz formal de requisitos.
+- Matriz de rastreabilidade.
+- Modelo de governança arquitetural.
+- Plano de vulnerabilidades.
+
+P1:
+- Observabilidade completa.
+- Compatibilidade por versão.
+- Testes de caos.
+- SemVer.
+
+P2:
+- Telemetria opcional local.
+- Dashboard avançado.
+
+9. CRITÉRIO 10/10 PROPOSTO
+Nenhum P0 aberto.
+Nenhuma vulnerabilidade crítica ou alta.
+100% requisitos obrigatórios rastreados.
+100% critérios obrigatórios testados.
+Homologação Windows suportados.
+Backup e restauração comprovados.
+Atualização segura comprovada.
+Evidências reproduzíveis.
+
+10. CHECKLIST DE VERIFICAÇÃO FUTURA DO CÓDIGO
+- Uso correto da criptografia.
+- Locks e concorrência.
+- Path traversal.
+- Reparse points.
+- Atualizador.
+- Assinatura.
+- Rollback.
+- Recuperação de falhas.
+- Cobertura de testes.
+
+PARECER FINAL
+REVISÃO NECESSÁRIA.
+Os documentos estão próximos de um planejamento profissional, porém ainda possuem lacunas de governança, rastreabilidade, observabilidade e gestão de ciclo de vida que impedem classificação 10/10 verificável.

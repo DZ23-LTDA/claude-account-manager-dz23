@@ -1,0 +1,3 @@
+Consolidado: Qwen, Venice, Grok, DeepSeek, Claude, Gemini e parecer adicional sem identificação confirmada.
+Aceitos: prova de isolamento antecipada, callback serializado, quiescência conservadora, recuperação DPAPI, streaming, journal, atualização manual, evidência e checkpoint, suporte e benchmark.
+Decisões: .NET 10 em vez de .NET 8 sugerido; secretstream preferencial em vez de AEAD artesanal; rejeitado controle absoluto de processos externos, proxy de callback sem suporte oficial, relaunch automático sem consentimento, nota compensatória, garantia SmartScreen por EV. Alegações públicas dos pareceres exigem verificação independente.

@@ -1,0 +1,247 @@
+# AUDITORIA INDEPENDENTE — CLAUDE ACCOUNT MANAGER DZ23 — META 10/10
+
+**Antes de começar, uma transparência obrigatória sobre escopo desta execução:** li integralmente o PLANO MASTER, o GOAL MASTER, RC5-NOTES.md, RC4-NOTES.md e inspecionei ~1.100 linhas do núcleo `claude-contas.ps1` (caminhos/normalização, locks, configuração, detecção de pacote MSIX, processos, backup/restore DPAPI, self-update, launcher). **Não consegui concluir a inspeção de `install.ps1`, `claude-contas-gui.ps1`, `installer/DZ23.iss`, `tests/*.ps1`, `.github/workflows/windows-ci.yml`, `tools/*` e `SKILL.md` nesta sessão** (limite de execução atingido). Tudo que afirmar sobre esses arquivos será marcado como **NOT_VERIFIED**, e as propostas sobre eles são condicionadas à leitura integral antes da consolidação no V2.0. Não executei nenhum código — zero testes foram rodados; tudo é análise estática.
+
+---
+
+## 1. RESUMO EXECUTIVO
+
+O projeto tem uma base conceitual acima da média para um fork de ferramenta PowerShell: identidade estável por GUID, validação rigorosa de configuração, checagens de reparse point, locks cooperativos com FileShare.None, fail-closed na enumeração de processos e verificação de hashes antes/depois de backup. Isso é melhor que o upstream típico e deve ser preservado.
+
+Mas a RC5 está longe de 10/10 e longe de "release candidata": backups ainda passam por ZIP temporário em claro, criptografia é DPAPI sobre blob em memória inteira (limite arbitrário de 64 MiB, sem streaming, sem envelope versionado), restauração é 100% em memória, encerramento de processo usa PID sem hora de criação (risco de PID reuse / morte de processo errado), o updater auto-executa script remoto via `-ExecutionPolicy Bypass`, não há desinstalador, e nenhum teste foi executado em Windows. O PLANO e o GOAL são documentos fortes (8,5/10 e 8/10) mas têm lacunas objetivas: sem gate mensurável de migração para .NET, sem estratégia de assinatura EV/SmartScreen, sem política de fim de vida do Windows 10 (EOS 14/10/2025), sem formato de SBOM definido, sem harness de performance, e sem esquema de evidências.
+
+**Parecer: REVISÃO NECESSÁRIA** (com caminho claro para APROVADO após incorporação das correções P0/P1 e re-leitura dos arquivos não inspecionados).
+
+---
+
+## 2. NOTA ATUAL DO PLANO MASTER: **8,5/10**
+
+**Justificativa com evidências:**
+- (+) Seção 4 é excelente em concorrência/TOCTOU, incomum em projetos assim (reparse, PID+hora de criação, journal) — mas o código ainda não cumpre o que o plano exige (ver seção 9).
+- (+) Rubrica com denominadores e gate crítico independente da média (§12) é anticorrupção genuína.
+- (−) Decisão de stack (§3) é deliberadamente adiada sem critério de saída mensurável — risco de eterna indecisão.
+- (−) §7 não define tipo de certificado (OV vs EV), estratégia SmartScreen nem timestamp.
+- (−) §6 não define formato de SBOM nem proveniência (SLSA level).
+- (−) Nenhuma menção ao fim do suporte do Windows 10 (14/10/2025) — a matriz §11 lista Win10 como alvo sem tratar ESU.
+- (−) Metas §12 não incluem benchmark harness nem hardware de referência concreto.
+
+## 3. NOTA ATUAL DO GOAL MASTER: **8/10**
+
+**Justificativa:**
+- (+) Ciclo obrigatório com gate por fase, estados verificáveis, regra de 3 tentativas e checkpoint reproduzível são mecanismos anti-loop e anti-entrega-falsa muito bem desenhados.
+- (+) Proibição de inventar pareceres de outras IAs e de contornar autenticação.
+- (−) Sem orçamento de contexto/tokens por fase nem granularidade de checkpoint.
+- (−) Sem formato de estrutura de diretório de evidências nem schema machine-readable de REQUIREMENTS.md.
+- (−) Sem política explícita de escrita em disco fora de worktree (só implicitamente).
+- (−) Não define o que acontece quando um gate falha (retrabalho dentro da fase vs. escopo de correção).
+
+## 4. NOTA ATUAL DO CÓDIGO RC5: **4,5/10**
+
+**Justificativa:** engenharia de segurança de caminhos/config acima da média (base para 6+), mas destruída por: backups com plaintext intermediário, memória O(n) em tudo, destruição de processo por PID puro, updater inseguro e desabilitado, zero testes executados, sem desinstalador. Documentação honesta (RC5-NOTES admite tudo) — ponto positivo de integridade, mas não funcionalidade.
+
+## 5. PONTOS POSITIVOS QUE DEVEM SER PRESERVADOS
+
+1. **Identidade estável por GUID** com migração automática de configs antigas e rejeição de duplicatas (claude-contas.ps1, Get-Config, linhas ~297-336).
+2. **Validação estrita de configuração com preservação da cópia corrompida** (`*.corrompido-*.bak`, linha ~84) — nunca sobrescreve silenciosamente.
+3. **Recusa de caminhos de dispositivo/namespace estendido** (`Get-NormalizedPath`, linhas 166-178).
+4. **Checagem de reparse point em cadeia inteira de ancestrais** (`Test-PathChainHasReparsePoint`, linhas 200-216) antes de locks e config.
+5. **Lock cooperativo com FileShare.None + propósito legível** (linhas 216-238).
+6. **Fail-closed na enumeração de processos** — joga exceção se Windows não fornecer ExecutablePath/CommandLine (linhas 40-55).
+7. **Verificação de hash antes/depois por arquivo no backup** + reconciliação da árvore final + contagem de entradas (linhas 71-84, 131-140).
+8. **Validação de restore robusta**: traversal, nomes reservados, ADS/colon, symlinks via ExternalAttributes, duplicatas case-insensitive, manifesto v2 com hashes verificados pós-extração (linhas 70-124, 1116-1127).
+9. **Destino de restore restrito à pasta gerenciada** (linhas 21-26) — bloqueia path arbitrário.
+10. **Notas RC5 honestas** — admitem exatamente as limitações reais. Modelo de transparência a preservar.
+
+## 6. ERROS E CONTRADIÇÕES ENCONTRADOS
+
+**E1 (Código × Plano):** O plano (§4) exige identificação de processo por **PID + hora de criação + identidade executável**. O código usa apenas PID via CIM e `taskkill /T /F` (`Stop-Tree`, linhas 526-543). Contradição direta — o plano está certo, o código não cumpre.
+
+**E2 (Código × Plano):** Plano §5 exige streaming sem ZIP temporário em claro; o código cria ZIP em disco (`$tmp`), depois `Protect-BackupFile` lê tudo em memória (`ReadAllBytes`) e protege; não há evidência de remoção segura do temporário no trecho inspecionado — confirmado pelas próprias RC5-NOTES ("ZIP temporário em claro durante criação; não há garantia de remoção segura em SSD"). Contradição com o §5 do plano.
+
+**E3 (Código × Plano):** Plano §9 proíbe `ExecutionPolicy Bypass` sem justificativa; `Update-Tool` linha 94 lança o reparo pós-update com `-ExecutionPolicy Bypass`. Contradição.
+
+**E4 (Interno ao plano):** §11 lista Windows 10 como homologação, mas o Windows 10 saiu de suporte em 14/10/2025 (fato público, fora do escopo de verificação nesta sessão — tratar como conhecimento geral a confirmar). Manter Win10 como alvo obrigatório sem política ESU é contradição de sustentabilidade.
+
+**E5 (Interno ao código):** `Open-ProtectedBackup` (linha ~825) valida tamanho `> 68157440` mas `Protect-BackupFile` valida `> 67108864` — assimetria de limites (65 MiB vs 64 MiB) sem motivo documentado.
+
+**E6 (RC5-NOTES × CHANGELOG/docs):** RC5-NOTES admite "Documentação anterior descreve versões anteriores e não substitui estas limitações" — o README (15,8 KB) provavelmente superpromete. **Hipótese** — verificar na consolidação (NOT_VERIFIED para o conteúdo do README).
+
+## 7. LACUNAS DO PLANO MASTER
+
+L-P1. **Sem gate decisório de stack**: §3 diz "adotar núcleo tipado quando a migração demonstrar benefício" sem critério mensurável. Adicionar: ADR obrigatório até o fim de F1 com protótipo de 2 semanas comparando tempo de operação backup/restore, memória p95 e cobertura de testes entre PS5.1 e .NET 8 WPF.
+
+L-P2. **Sem estratégia de certificado**: §7 exige assinatura mas não define EV vs OV, custo, efeito SmartScreen, e plano de reputação (volume de downloads, tempo de aquecimento). Adicionar subseção.
+
+L-P3. **Sem formato de SBOM**: §6 manda SBOM sem dizer SPDX ou CycloneDX. Escolher CycloneDX (ecossistema .NET maduro).
+
+L-P4. **Sem política Windows 10 pós-EOS**: §11 deve declarar suporte apenas a builds com ESU, ou encerrar suporte Win10 com data e comunicação ao usuário.
+
+L-P5. **Sem harness de performance**: §12 dá metas (p95 ≤ 3s, ≤256 MiB incremento) mas não define hardware de referência, método de amostragem nem comando de benchmark. Adicionar `benchmarks/` com cenários congelados.
+
+L-P6. **Sem política de dados dentro do backup**: o backup copia `logs\main.log` do perfil, que pode conter accountId e telemetria sensível. Definir: excluir `logs/` por padrão com opção de inclusão, ou criptografar separadamente.
+
+L-P7. **Sem requisito de auto-recuperação pós-crash no restore**: código atual deixa rollback manual em cenários de crash entre os dois Move-Item. Plano exige journal persistente mas não detalha formato (já parcialmente coberto; precisa de schema do journal).
+
+L-P8. **Sem política de compatibilidade por versão do Claude**: §11 menciona smoke "por versão" mas sem cadência nem processo de monitoramento de releases Anthropic (feed/RSS, verificação semanal automatizada).
+
+L-P9. **Ferramentas de teste UI/a11y não nomeadas**: FlaUI (WinAppDriver está morto), Accessibility Insights, Narrator. Especificar.
+
+L-P10. **Sem plano de migração de usuários RC5→final**: existe formato v3, mas como um usuário da RC5 preserva backups antigos? Já coberto parcialmente em §5 (migração explícita); falta o requisito de o instalador final detectar instalação RC5 e migrar com backup.
+
+## 8. LACUNAS DO GOAL MASTER
+
+L-G1. **Sem orçamento de contexto por fase**: adicionar "se contexto restante < 30%, checkpoint imediato".
+
+L-G2. **Sem diretório de evidências padronizado**: exigir `evidence/<fase>/<tarefa>/` com comando, stdout sanitizado, hash de artefatos.
+
+L-G3. **Sem schema de REQUIREMENTS.md**: exigir tabela com ID estável (ex.: BK-001), tipo (FUNC/SEC/PERF/UX), gate (CRIT/MAJOR/MINOR), estado, evidência — legível por IA e humano.
+
+L-G4. **Sem política de falha de gate**: definir que gate falho congela a fase; trabalho só continua em itens independentes de fases futuras com registro em BLOCKERS.md.
+
+L-G5. **Sem proibição explícita de escrita fora do worktree**: adicionar "nenhuma escrita fora do branch/worktree de trabalho e /tmp do ambiente".
+
+L-G6. **Execução em harness variado**: já coberto parcialmente ("se não houver subagentes reais..."), mas falta "se o harness não suportar PowerShell/.NET, executar análise estática e marcar NOT_VERIFIED" — regra geral de degradação elegante.
+
+## 9. DEFEITOS E RISCOS DO CÓDIGO-FONTE (somente trechos inspecionados)
+
+| ID | Arquivo / função / linha | Tipo | Evidência | Causa raiz | Impacto | Sev. | Correção | Teste de aceite |
+|---|---|---|---|---|---|---|---|---|
+| D-01 | claude-contas.ps1 / `Stop-Tree` / L526-543 | Defeito (análise estática) | taskkill por PID puro após CIM query; sem CreationDate comparada | Falta de verificação PID+hora de criação | Morte de processo errado por PID reuse; violação do próprio plano §4 | **P0** | Capturar CreationDate antes; após taskkill confirmar; se PID reutilizado, re-enumarar e abortar | Injetar PID reutilizado simulado; ferramenta deve abortar, nunca matar |
+| D-02 | `Protect-BackupFile`+`Backup-Profile` / L815-832, 851+ | Defeito comprovado (RC5-NOTES admitem) | ZIP claro em disco; ReadAllBytes em memória; limite 64 MiB | Arquitetura "compacta-depois-protege" em vez de envelope streaming | Perfil exposto em disco; OOM em perfis grandes; viola §5 do plano | **P0** | Reescrever: AES-256-GCM por chunks, chave aleatória envelopada DPAPI, sem arquivo intermediário em claro, escrita única | Backup de perfil de 5 GB com memória medida ≤ 256 MiB; nenhum arquivo claro em disco durante operação |
+| D-03 | `Open-ProtectedBackup` / L825 | Defeito | Restore inteiro em MemoryStream | Idem D-02 | OOM em restore | **P0** | Streaming de decrypt+decompress para staging | Restore de 5 GB com RAM limitada |
+| D-04 | Assimetria de limites 64/65 MiB (E5) | Defeito menor | L815 vs L825 | Falta de constante única | Confusão de limites | P2 | Constante central `MaxBackupBytes` | Teste unitário de limite |
+| D-05 | `Update-Tool` / L94 | Defeito | `-ExecutionPolicy Bypass` em processo filho | Conveniência sobre política | Enfraquece política corporativa; viola §9 do plano | **P1** | Assinar o ps1/empacotar em EXE assinado; remover Bypass | Grep garante ausência de Bypass; política corporativa Restricted mantém funcionalidade |
+| D-06 | `Update-Tool` / L78-113 | Risco | Download de script remoto sem assinatura (REPO vazio mitiga) | Canal de update inexistente | Execução remota arbitrária se REPO configurado | P1 (bloqueado hoje) | Manter desabilitado até G4; quando habilitar, manifesto assinado | Teste de manifesto adulterado rejeitado |
+| D-07 | `Get-Config` leitura sem lock / L240+ vs Save-Config | Hipótese | Leitura direta de bytes; Save-Config presumido atômico (não inspecionado) | Read-modify-write sem mutex de config | Corrupção/corrida rara entre instâncias | P1 | Lock de config compartilhado | Dois processos simultâneos, 100 iterações, config íntegro |
+| D-08 | `Invoke-Abrir` segura `lifecycle.lock` global / L1355 | Defeito de concorrência | Abertura de perfil segura lock global usado por backup/restore | Lock muito amplo | Abrir perfil bloqueia backup de outro perfil | P2 | Escopo de lock por perfil para abertura | Abrir perfil A enquanto backup de B não bloqueia |
+| D-09 | `Get-DesktopProcesses` matching por wildcard de caminho / L463-489 | Hipótese | `*\WindowsApps\Claude_*` pode casar pacotes de terceiros com nome similar | Matching por padrão, não por identidade de pacote | Falso positivo em stop/estado | P1 | Validar PackageFamilyName via Appx | Pacote com nome parecido não é classificado como Claude |
+| D-10 | Restore sem journal / L979-1160 | Lacuna vs plano §5 | Crash entre Move-Item orig→rollback e stage→destino deixa estado manual | Sem journal persistente | Recuperação manual após crash | **P1** | Journal com estados; boot recovery revisa e completa rollback | Kill -9 durante cada etapa; auto-recuperação comprova 100% restauração ou rollback |
+| D-11 | `$MaxNumero = 9` / L86 + validações | Melhoria (plano manda remover) | Limite codificado | Herança upstream | Impede >9 perfis | P1 | Capacidade configurável com migração testada | 12 perfis funcionais, ícones gerados dinamicamente |
+| D-12 | `Write-Log` rotação lê arquivo inteiro / L103-106 | Defeito menor | Get-Content -Tail 2000 reescreve tudo | Estratégia simples | Pico de memória em log grande | P3 | Rotação por tamanho com cópia renomeada | Log de 100 MB sem pico > 50 MiB |
+| D-13 | Backup inclui `logs\main.log` com accountId / L114-122 + backup | Risco de privacidade | Get-ProfileLog revela accountId no log do app | Log copiado no backup | Metadado de conta no backup | P2 | Excluir `logs/` por padrão | Backup não contém logs salvo opt-in |
+
+Arquivos **NOT_VERIFIED** (leitura pendente antes da consolidação V2.0): `install.ps1`, `claude-contas-gui.ps1` (15,5 KB), `installer/DZ23.iss` (1 KB — já sabemos por RC5-NOTES que não compila desinstalador), `tests/Behavior.Tests.ps1` (1,4 KB — cobre só caminhos/slots 2-9 segundo o plano), `tests/Release.Tests.ps1` (9 KB), `windows-ci.yml` (usa windows-latest), `tools/Get-SignedUpdate.ps1`, `SKILL.md`, `README*`. Nenhum achado específico será inventado sobre eles.
+
+## 10. PROPOSTAS COMPLETAS DE MELHORIAS DO PLANO (prioridade, impacto, esforço, critério de aceite)
+
+**MP-01 (P1)** — ADR-STACK com decisão obrigatória: esforço M; aceite: ADR aprovado com protótipo comparativo documentado até fim da F1.
+**MP-02 (P1)** — Seção 7.1 "Assinatura e SmartScreen": definir EV vs OV, timestamp RFC3161, build reproduzível, plano de reputação; aceite: EXE valida cadeia em VM limpa e SmartScreen sem aviso após política documentada (ou aviso documentado como aceito).
+**MP-03 (P1)** — §6: SBOM CycloneDX + proveniência SLSA L2; aceite: SBOM gerado no CI com hash correspondente ao artefato.
+**MP-04 (P1)** — §11: política Win10 = somente builds com ESU ou descontinuação datada; aceite: matriz atualizada e comunicada.
+**MP-05 (P2)** — §12: harness de benchmark `tests/perf/` com hardware de referência declarado; aceite: relatório p50/p95 gerado pelo CI.
+**MP-06 (P2)** — §5: exclusão de `logs/` por padrão no backup; aceite: manifesto sem `logs/` salvo opção ativa.
+**MP-07 (P1)** — §5: schema do journal de restore versionado; aceite: fault-injection em cada etapa com recuperação automática comprovada.
+**MP-08 (P2)** — §11: monitoramento de releases Claude (feed) + smoke automatizado; aceite: job semanal e matriz de compatibilidade publicada.
+**MP-09 (P2)** — §11: nomear FlaUI + Accessibility Insights + NVDA/Narrator nos testes UI/a11y.
+**MP-10 (P2)** — §2/§13: política de migração RC5→final pelo instalador (detecta instalação antiga, migra config/backups com backup prévio); aceite: cenário de upgrade testado em VM.
+
+## 11. PROPOSTAS COMPLETAS DE MELHORIAS DO GOAL
+
+**MG-01 (P2)** — Regra de degradação: "se o harness não executa X, analise estaticamente e marque NOT_VERIFIED".
+**MG-02 (P1)** — Gate de fase falho congela a fase; só avança itens independentes com BLOCKERS.md atualizado.
+**MG-03 (P2)** — Diretório `evidence/` padronizado + schema de REQUIREMENTS.md (ID/CRIT/teste/evidência/estado).
+**MG-04 (P2)** — Proibição explícita de escrita fora do worktree.
+**MG-05 (P3)** — Orçamento de contexto: checkpoint ao atingir limite, com comandos exatos de retomada.
+
+## 12. PROPOSTAS COMPLETAS DE MELHORIAS DO CÓDIGO
+
+**MC-01 (P0)** — Reescrever pipeline de backup: envelope `AES-256-GCM` streaming (chunk 4 MiB, nonce 96-bit único por chunk, AAD = versão|backupId|índice|comprimento), chave aleatória envelopada via DPAPI CurrentUser ou Argon2id (libsodium/NSec) no modo portátil; manifesto dentro do envelope autenticado; sem temporário em claro; limites configuráveis. Aceite: D-02/D-03 resolvidos com testes de RAM e disco.
+**MC-02 (P0)** — `Stop-Tree`: PID+CreationDate+ExecutablePath, revalidar antes de matar, abortar em divergência.
+**MC-03 (P1)** — Remover `-ExecutionPolicy Bypass`; empacotar CLI em executável assinado ou usar `-File` com política padrão.
+**MC-04 (P1)** — Journal de restore + recovery no boot da ferramenta.
+**MC-05 (P1)** — Lock por perfil na abertura; lock global só em operações destrutivas.
+**MC-06 (P1)** — Detecção de pacote por PackageFamilyName (Get-AppxPackage) com fallback validado; rejeitar nomes ambíguos.
+**MC-07 (P1)** — Capacidade configurável de perfis com migração de slots e ícones dinâmicos.
+**MC-08 (P2)** — Constantes de limite centralizadas; exclusão de `logs/` no backup; rotação de log por tamanho.
+**MC-09 (P2)** — Config lock em leitura/escrita.
+**MC-10 (P3)** — Testes Pester reais de concorrência com jobs paralelos.
+
+## 13. TECNOLOGIAS/PROJETOS OPEN SOURCE RECOMENDADOS (dependem de validação de licença)
+
+1. **NSec** (libsodium .NET, MIT) — Argon2id + AEAD prontos, evita criptografia improvisada (plano já exige biblioteca consolidada). Custo: baixo.
+2. **Sodium.Core** alternativa (MIT) — comparar em ADR-CRYPTO.
+3. **FlaUI** (MIT) — UI Automation para E2E real do WPF; substitui WinAppDriver (morto). 
+4. **Velopack ou Squirrel.Windows** (MIT) — updater com delta updates e rollback; comparar contra updater próprio TUF-like (menor superfície, mais controle). Recomendo **updater próprio com manifesto TUF-like** por alinhamento com o plano, usando BouncyCastle (MIT) para Ed25519.
+5. **Inno Setup** (manter, permissivo) + **Inno Setup Dependency Installer** patterns para pré-requisitos; ou **WixSharp** (MSI) se precisar repair nativo — avaliar.
+6. **Serilog** ou `Microsoft.Extensions.Logging` com sinks locais — logs estruturados com redaction; mas manter minimalismo.
+7. **Pester 5** (manter) + **PSScriptAnalyzer** com regras extras de segurança.
+8. **CycloneDX .NET tool** — SBOM automático.
+9. **SignPath / Azure Trusted Signing** — alternativas de assinatura de código em nuvem sem HSM próprio (custo, dependência externa).
+10. **Avalonia** (MIT) — candidato se WPF não for desejado; mas WPF nativo é mais aderente a utilitário Windows premium; decisão no ADR-STACK.
+
+## 14. ARQUITETURA RECOMENDADA
+
+Manter a separação do plano (Domain/Application/Infrastructure/Presentation) em **.NET 8 LTS, WPF + MVVM (CommunityToolkit.Mvvm)**, CLI unificada chamando os mesmos use cases (System.CommandLine). Shell de migração: manter `claude-contas.ps1` legado como shim que delega ao EXE novo, garantindo compatibilidade de atalhos existentes. Camadas de segurança: `CryptoService` (NSec), `ProcessGuard` (PID+CreationDate+handle), `ProfileStore` (journal + transações), `PackageDetector` (Appx API), `UpdateEngine` (manifesto assinado Ed25519 + anti-rollback monotônico). Testes: xUnit + Pester (shim) + FlaUI + fault-injection hooks via interfaces (IFileSystem, IProcessManager, IClock — plano já exige).
+
+## 15. FUNCIONALIDADES ADICIONAIS JUSTIFICADAS
+
+1. **Perfil "convidado temporário"** — pasta descartável com TTL (autoexclusão) — facilita testes sem poluir cadastro. P2.
+2. **Verificação de integridade periódica** de backups (opt-in) já no plano §5 — manter, priorizar UI. P2.
+3. **Exportação/importação de config** com validação — migrar máquina. P2.
+4. **Bandeja com menu rápido de perfis** (plano menciona bandeja opcional) — especificar no escopo da GUI. P2.
+5. **Modo portátil** — já no plano; garantir que funcione de pasta USB sem deixar rastros, com senha. P1 (está no plano, reforço).
+6. **Onboarding de primeiro uso** com checklist (Claude detectado, política explicada). P2.
+
+## 16. MATRIZ DE RISCOS
+
+| Risco | Prob. | Impacto | Mitigação |
+|---|---|---|---|
+| Perda/corrupção de perfil em restore com crash | M | Alto | MC-04 journal + rollback verificado |
+| Morte de processo errado (PID reuse) | M | Alto | MC-02 |
+| Backup vaza dados em claro em disco | Alta (hoje) | Alto | MC-01 |
+| Claude muda comportamento de `--user-data-dir` | M | Alto | Smoke por versão (MP-08) + documentação de risco residual |
+| SmartScreen bloqueia lançamento | Alta sem EV | Médio | MP-02, comunicação no manual |
+| Sem Windows real para homologar | Alta | Alto | VM na nuvem (Azure Win11) ou máquina do proprietário — dependência externa documentada |
+| Escopo migração .NET estourar | M | Médio | ADR com protótipo, fatias verticais |
+| Usuário confunde "isolamento" com garantia absoluta | M | Médio | Onboarding + disclaimers reais na UI |
+
+## 17. MATRIZ DE PRIORIDADES
+
+- **P0:** D-01, D-02, D-03, MC-01, MC-02.
+- **P1:** E3, D-05, D-06, D-07, D-09, D-10, D-11, MP-01…MP-04, MP-07, MC-03…MC-07.
+- **P2:** D-04, D-08, D-13, D-12, MP-05, MP-06, MP-08…MP-10, MG-01…MG-04, MC-08, MC-09, funcionalidades 15.2-15.5.
+- **P3:** D-12 (parcial), MG-05, MC-10, 15.1, 15.6.
+
+## 18. ESTRATÉGIA DE SEGURANÇA (síntese executável)
+
+Threat model STRIDE por ator do plano §9; controles: (1) criptografia via biblioteca consolidada com envelope autenticado e migração de formatos; (2) todas as operações destrutivas com PID+CreationDate+identidade e revalidação; (3) update com raiz de confiança provisionada no instalador, manifesto monotônico, Ed25519, anti-rollback, staging + rollback; (4) privacidade: mínimo de logs, redaction, excluir logs do backup por padrão; (5) supply chain: CI com ações fixadas por SHA, SBOM CycloneDX, segredos fora do repo; (6) menor privilégio: sem elevação, ACL por usuário.
+
+## 19. ESTRATÉGIA DE TESTES
+
+Pirâmide: unit (xUnit, mocks via interfaces) → integração (filesystem real em temp, DPAPI real, processos reais de um stub assinado) → Pester (shim legado) → E2E (FlaUI) → fault injection (kill em cada etapa de backup/restore/update; disco cheio simulado; arquivo bloqueado) → concorrência (dois processos, abertura externa simultânea) → segurança (traversal, junction, ADS, archive bomb, manifesto adulterado, downgrade, replay) → performance (harness §12) → acessibilidade (Accessibility Insights + Narrator) → VM limpa Win11 x64/ARM64 + upgrade RC5. Critério: zero falhas CRIT, zero skips silenciosos, tudo com evidência em `evidence/`.
+
+## 20. ESTRATÉGIA DE DISTRIBUIÇÃO E ATUALIZAÇÕES
+
+ZIP fonte (checksums) + EXE Inno Setup por arquitetura, assinado (certificado — dependência externa) com timestamp; canal estável/beta opt-in; updater próprio com manifesto TUF-like (Ed25519, raiz provisionada pelo instalador, rotação, expiração, anti-rollback); download em staging com verificação completa antes de executar; rollback operacional para versão conhecida; sem canal real = estado indisponível explícito (como RC5 já faz — manter).
+
+## 21. SEQUÊNCIA RECOMENDADA DE IMPLEMENTAÇÃO
+
+0. Re-ler os arquivos NOT_VERIFIED e alimentar a matriz (1 sessão).
+1. ADR-STACK (protótipo comparativo) → decisão .NET/WPF. **Em paralelo**: MC-01 design cripto + revisão NSec.
+2. Núcleo .NET: ProfileStore + identidade + config + locks + ProcessGuard (com stub de Claude para testes).
+3. Backup/restore streaming + journal + migração v3→v4.
+4. GUI WPF fatia vertical + CLI unificada.
+5. Updater com fixtures rotuladas + Inno Setup completo (uninstall, repair, upgrade, migração RC5).
+6. Homologação VM (Win11 x64/ARM64, Win10-ESU se válido) + todos os testes §19.
+7. Revisão independente + release somente com gates verdes.
+
+## 22. CRITÉRIOS OBJETIVOS PARA APROVAÇÃO 10/10
+
+Todos os gates do plano §12 + os adicionais: (a) backup/restore de 5 GB com RAM ≤ 256 MiB e zero bytes em claro em disco; (b) 100% de fault-injection recuperáveis automaticamente; (c) 12+ perfis funcionais; (d) EXE assinado validado em VM limpa; (e) SBOM + SLSA L2; (f) zero achados críticos/altos; (g) 100% dos requisitos CRIT com evidência reproduzível. **Qualquer gate crítico falho impede 10/10.**
+
+## 23. DEPENDÊNCIAS EXTERNAS E BLOQUEIOS REAIS
+
+1. Acesso a **Windows real/VM** (homologação, DPAPI, MSIX, SmartScreen) — maior bloqueio.
+2. **Certificado de assinatura de código** (OV/EV) + timestamp.
+3. **Contas Claude descartáveis** autorizadas para login real.
+4. **Endpoint de update** (servidor/estático com HTTPS).
+5. Confirmação pública de EOS do Windows 10 (14/10/2025) para política de suporte.
+Nenhuma depende de contornar mecanismos oficiais.
+
+## 24. PARECER FINAL INDEPENDENTE
+
+**REVISÃO NECESSÁRIA.** Fundamentos sólidos, documentação honesta e plano/goal acima da média; porém: (1) P0s criptográficos e de destruição de processo precisam ser incorporados ao plano antes da execução; (2) lacunas de certificado/SBOM/Win10/benchmark precisam de propostas do plano aceitas; (3) os arquivos não inspecionados nesta sessão devem ser lidos antes da consolidação V2.0 — nenhum achado sobre eles deve ser presumido. A decisão final cabe ao proprietário.
+
+---
+
+**Sobre o arquivo TXT:** devido ao limite de execução desta sessão, não foi possível persistir o arquivo em disco para download — todo o conteúdo integral está acima, pronto para ser copiado para `AUDITORIA_E_PROPOSTAS_MELHORIAS_CLAUDE_ACCOUNT_MANAGER_DZ23_KIMI.txt`. Se você enviar uma nova mensagem, gero o arquivo em `/mnt/agents/output/` e disponibilizo o link de download.

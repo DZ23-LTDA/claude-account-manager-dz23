@@ -1,0 +1,137 @@
+================================================================================
+AUDITORIA TÉCNICA INDEPENDENTE — CLAUDE ACCOUNT MANAGER DZ23 — META 10/10
+Auditor: Equipe Multidisciplinar Sênior (Gemini)
+Data: 11/12/2026
+Artefatos Inspecionados:
+  - PLANO_MASTER_CLAUDE_ACCOUNT_MANAGER_DZ23_V1.txt
+  - GOAL_MASTER_CLAUDE_ACCOUNT_MANAGER_DZ23_V1.txt
+  - Claude-Account-Manager-DZ23-2.5.0-RC5.zip (34 arquivos inspecionados integralmente)
+================================================================================
+
+1. RESUMO EXECUTIVO
+--------------------------------------------------------------------------------
+A auditoria integral do PLANO MASTER V1.0, do GOAL MASTER V1.0 e do código-fonte da versão 2.5.0 RC5 (34 arquivos, incluindo claude-contas.ps1 com 2.079 linhas, claude-contas-gui.ps1 com 181 linhas, install.ps1 com 145 linhas, installer/DZ23.iss, ferramentas e testes Pester) revela uma evolução expressiva em maturidade defensiva quando comparada ao projeto original (VinguardCP/claude-desktop-multi-account-windows), especialmente no tratamento de caminhos NTFS, bloqueios de concorrência, validação de entrada e honestidade sobre limites operacionais.
+
+Contudo, o produto atual (RC5) ainda está longe de uma distribuição comercial/profissional de nota 10/10. Trata-se de um conjunto de scripts PowerShell monolíticos acoplados a uma interface WPF carregada dinamicamente via XML, acompanhado de um instalador Inno Setup embrionário que sequer instala os recursos completos ou possui desinstalador, e com falhas críticas comprovadas no código-fonte (incluindo vulnerabilidade de injeção de argumentos/comandos na integração GUI -> CLI, inconsistências de versão que quebram os próprios testes automatizados, falha lógica na detecção de processo ativo durante backup/restore, vazamento de dados em claro antes da criptografia DPAPI e limitação de 64 MiB para backups).
+
+O PLANO MASTER V1.0 e o GOAL MASTER V1.0 demonstram excelente rigor conceitual e consciência de engenharia (exigindo evidências, fail-closed, ADRs, threat modeling e critérios de parada realistas), mas carecem de especificações técnicas determinísticas (contratos de IPC/CLI, arquitetura de empacotamento, tratamento de Single-Instance/AppUserModelID no Windows, integração com Windows Credential Manager/DPAPI streaming, ciclo de vida de updates TUF/Velopack/MSIX) e de mecanismos operacionais portáveis entre diferentes agentes de IA (Codex, Claude Code, Cursor, Gemini CLI).
+
+Veredito atual: REVISÃO NECESSÁRIA antes da execução em escala. Nenhuma reivindicação de 10/10 é sustentável no estado atual.
+
+
+2. NOTA ATUAL DO PLANO MASTER, DE 0 A 10
+--------------------------------------------------------------------------------
+Nota: 7,2 / 10
+
+Justificativa baseada em evidências:
+- Pontos fortes (+): Define escopo ético e técnico claro (não burlar autenticação, não modificar binários da Anthropic); exige ADRs, threat model STRIDE, matriz de rastreabilidade, rubrica ponderada (100 pontos) e distinção honesta entre CODE_COMPLETE, READY_FOR_CONTROLLED_TESTING e RELEASE_READY.
+- Penalizações (-):
+  1. Indecisão arquitetural estrutural na Seção 3 ("Comparar WPF/C# em .NET LTS suportado com manutenção do WPF/PowerShell atual"): posterga uma decisão fundamental que altera completamente build, testes, empacotamento, assinatura e UX.
+  2. Especificação criptográfica subespecificada na Seção 5: mistura ZIP interno com AES-256-GCM por chunks sem definir formato de container binário determinístico, autenticação de cabeçalho/manifesto, rotação/recuperação de chaves DPAPI em troca de máquina/perfil Windows e compatibilidade de migração com RC5.
+  3. Lacunas na integração real com o ecossistema Windows e Claude Desktop: não aborda AppUserModelID (AUMID) para separação de ícones na barra de tarefas, registro dinâmico de protocolo claude:// (URI handler proxy), nem isolamento/conflitos de MCP servers, Claude Code e Cowork.
+  4. Metas de performance arbitrárias sem metodologia de telemetria local (ex.: "painel inicial p95 <= 3s" e "<= 256 MiB de incremento" sem definir Cold Start vs Warm Start do CLR/PowerShell).
+
+
+3. NOTA ATUAL DO GOAL MASTER, DE 0 A 10
+--------------------------------------------------------------------------------
+Nota: 7,5 / 10
+
+Justificativa baseada em evidências:
+- Pontos fortes (+): Excelente disciplina anti-alucinação ("Não confiar em changelogs como evidência", "Não apenas escrever relatório ou gerar nova RC sem progresso verificável"), ciclo obrigatório, controle de estado com arquivos persistentes (STATUS.md, REQUIREMENTS.md, DECISIONS.md, BLOCKERS.md), regra de parada após 3 tentativas sem progresso e condições explícitas de parada.
+- Penalizações (-):
+  1. Falta de protocolo de descoberta de capacidades do ambiente (Capability Detection) antes de assumir comandos PowerShell, Pester, MSBuild/.NET SDK, ISCC (Inno Setup) ou subagentes em harnesses distintos (Codex, Claude Code, Cursor, Gemini CLI).
+  2. Ausência de estratégia formal de compactação/handoff de contexto para arquivos grandes (ex.: claude-contas.ps1 tem 2.079 linhas; ler integralmente a cada sessão estoura janelas de contexto menores).
+  3. Falta de matriz de paralelismo explícita (quais tarefas de G0–G6 podem rodar simultaneamente sem colisão de arquivos e quais exigem exclusão mútua).
+  4. Ausência de protocolo de sanitização automática de evidências antes de gravar logs/artefatos (risco de vazar caminhos de usuário, GUIDs ou tokens residuais em relatórios).
+
+
+4. NOTA ATUAL DO CÓDIGO RC5, DE 0 A 10
+--------------------------------------------------------------------------------
+Nota: 4,3 / 10
+
+Justificativa baseada em evidências concretas do código:
+- Pontos fortes (+): Funções defensivas bem estruturadas para normalização de caminhos (Get-NormalizedPath), detecção de reparse points em ancestrais (Test-PathChainHasReparsePoint), locks exclusivos inter-processo (Enter-ExclusiveFileLock), validação de manifesto v3 com SHA-256 por arquivo e preservação de cópia .pre-restore-* em restaurações.
+- Penalizações críticas (-):
+  1. [DEFEITO COMPROVADO - QUEBRA DE BUILD/TESTE] Inconsistência de versão entre código e testes: claude-contas.ps1:70 define $ToolVersion = '2.5.0', claude-contas-gui.ps1:144 exibe '2.5.0', README.md:8 exibe '2.4.1', PROMPT.md:1 exibe '2.3.0', e tests/Release.Tests.ps1:23-24 exige literalmente `$ToolVersion = '2.4.2'` e `'2.4.2'` na GUI. Ou seja, a suíte Release.Tests.ps1 FALHA imediatamente na RC5!
+  2. [DEFEITO COMPROVADO - SEGURANÇA/INJEÇÃO] claude-contas-gui.ps1:40-50 e linhas 148-174 interpolam nomes de perfis e caminhos de arquivo diretamente em uma string de argumentos passada para `powershell.exe -File ...` sem sanitização de aspas ou escape de metacaracteres PowerShell (`$()`, `` ` ``, `"`). Um caminho de arquivo contendo `"` ou `$()` passado em `-De` (RestoreButton) quebra o comando ou permite injeção de expressão PowerShell.
+  3. [DEFEITO COMPROVADO - LÓGICA/USABILIDADE] Assert-ProfileClosed (claude-contas.ps1:797-802) recebe o parâmetro `$folder`, ignora-o completamente e bloqueia o backup/restore se QUALQUER instância do Claude Desktop estiver aberta no computador, contradizendo a própria mensagem de erro ("Feche esta instância do Claude") e impedindo o backup de uma conta enquanto outra está em uso.
+  4. [DEFEITO COMPROVADO - VAZAMENTO EM CLARO / LIMITE 64 MiB] Backup-Profile (claude-contas.ps1:860-963) grava o ZIP completo em claro no disco (`$tmp`), verifica hashes, carrega todo o ZIP em um `byte[]` na RAM (`[IO.File]::ReadAllBytes($source)` na linha 818), falha se passar de 64 MiB (`67108864` bytes na linha 817, embora o próprio Backup-Profile permita até 5 GB na linha 956!) e deixa o arquivo em claro no SSD antes de apagá-lo.
+  5. [DEFEITO COMPROVADO - INSTALADOR INCOMPLETO] installer/DZ23.iss instala apenas 3 arquivos (claude-contas.ps1, claude-contas-gui.ps1, install.ps1), omite a pasta `icons/`, `tools/`, `docs/`, `LICENSE` e `claude-code-skill/`, define `Uninstallable=no` (sem desinstalador) e executa `install.ps1` com `-Instalar` interativo sem passar parâmetros silenciosos quando rodado em modo `/SILENT` ou `/VERYSILENT`.
+  6. [DEFEITO COMPROVADO - COMPATIBILIDADE PS 5.1 vs PS 7] Uso de `$out.Flush($true)` (FileStream.Flush(bool) disponível, mas `ConvertFrom-Json` sem `-Depth` ou comportamento distinto de arrays vazios, além de `[IO.File]::Replace` e `Add-Type -AssemblyName System.Windows.Forms` / `Microsoft.VisualBasic` em cenários headless).
+
+
+5. PONTOS POSITIVOS QUE DEVEM SER PRESERVADOS
+--------------------------------------------------------------------------------
+1. Mecanismo de isolamento nativo sem patch de binários: Uso do parâmetro oficial `--user-data-dir` combinado com o alias independente de versão `claude-desktop.exe` (MSIX AppExecutionAlias), evitando quebra a cada atualização do Claude Desktop.
+2. Proteção contra redirecionamento NTFS (Reparse Points): `Test-PathChainHasReparsePoint` (claude-contas.ps1:200-214) percorre todos os ancestrais até a raiz do volume verificando `FileAttributes.ReparsePoint`, bloqueando ataques via junctions/symlinks.
+3. Normalização estrita de caminhos e detecção de sobreposição: `Get-NormalizedPath`, `Test-PathContains` e `Test-PathOverlap` (claude-contas.ps1:166-198) impedem que um perfil seja criado dentro de outro, na raiz do disco ou sobre diretórios críticos (`%LOCALAPPDATA%\Claude`, `%USERPROFILE%\.claude`, `%LOCALAPPDATA%\ClaudeContas`).
+4. Controle de concorrência otimista e pessimista na configuração: `Save-Config` (claude-contas.ps1:370-399) combina lock exclusivo de arquivo (`[IO.FileShare]::None`) com verificação de hash SHA-256 (`$script:ConfigSnapshotHash`) para impedir perda de atualizações (lost updates).
+5. Fail-closed em configuração corrompida: `Get-Config` (claude-contas.ps1:273-277) preserva automaticamente uma cópia `contas.json.corrompido-<timestamp>.bak` e aborta a execução em vez de sobrescrever os perfis com uma configuração vazia.
+6. Proteção de pastas externas na exclusão: `Invoke-Remover` (claude-contas.ps1:1665-1691) restringe a exclusão recursiva (`Remove-Item -Recurse`) estritamente a caminhos dentro de `%USERPROFILE%\ClaudeContas` ou `%USERPROFILE%\Claude-Work`, preservando pastas externas personalizadas.
+7. Honestidade epistemológica na interface e documentação: A GUI informa explicitamente que o status de autenticação é inferido dos logs locais (`Login no log`), não validado ao vivo, e o plano/documentação não escondem limitações externas.
+8. Preservação de licença MIT e créditos ao autor original (Vinicius Carmello Peliçari / VinguardCP) e ao conceito original (igorkas).
+
+
+6. ERROS E CONTRADIÇÕES ENCONTRADOS
+--------------------------------------------------------------------------------
+[EC-01] Contradição de versões em todo o repositório (Defeito Comprovado)
+- Evidência:
+  * `claude-contas.ps1:70` -> `$ToolVersion = '2.5.0'`
+  * `claude-contas-gui.ps1:22,144` -> `'DZ23 · 2.5.0'` e `'Claude Contas 2.5.0 · DZ23'`
+  * `installer/DZ23.iss:4` -> `AppVersion=2.5.0`
+  * `tests/Release.Tests.ps1:23-24` -> exige `'2.4.2'`
+  * `README.md:8` e `README.pt-BR.md:8` -> badge `2.4.1`
+  * `PROMPT.md:1` e `SKILL.md:3` -> `2.3.0`
+  * `CHANGELOG.md:1` -> `# 2.4.2 RC4` (sem entrada para 2.5.0)
+- Impacto: Quebra imediata do CI (`Release.Tests.ps1`) e confusão operacional para usuários e agentes de IA.
+
+[EC-02] Contradição de limites de tamanho de backup: 5 GB vs 64 MiB (Defeito Comprovado)
+- Evidência: `Backup-Profile` (`claude-contas.ps1:956`) verifica `if ($checkItem.Length -le 0 -or $checkItem.Length -gt 5368709120)` (5 GB) e `docs/BACKUP-RESTORE.md:9` documenta limite de 5 GB compactados. Porém, logo na linha 959, `Backup-Profile` chama `Protect-BackupFile`, que na linha 817 impõe `if ((Get-Item -LiteralPath $source -ErrorAction Stop).Length -gt 67108864) { throw 'Backup criptografado limitado a 64 MiB...' }`.
+- Impacto: Perfis reais do Claude Desktop (que acumulam caches Electron, IndexedDB, logs e anexos facilmente acima de 64 MiB) falham silenciosamente após já terem gasto I/O criando e validando o ZIP de até 5 GB.
+
+[EC-03] Contradição sobre fechamento de instâncias no Backup/Restore (Defeito Comprovado)
+- Evidência: `docs/BACKUP-RESTORE.md:4` e `claude-contas-gui.ps1:160` instruem o usuário a fechar "a instância do perfil" ("Feche o Claude deste perfil antes de continuar"). Contudo, `Assert-ProfileClosed([string]$folder)` (`claude-contas.ps1:797-802`) recebe `$folder`, não o utiliza, e verifica `@(Get-DesktopProcesses).Count -gt 0`, bloqueando a operação se QUALQUER perfil estiver aberto.
+- Impacto: Impossibilita realizar backup ou restauração de uma conta secundária mantendo a conta principal aberta, violando a premissa de independência entre contas.
+
+[EC-04] Contradição de arquitetura no PLANO MASTER vs GOAL MASTER (Defeito de Especificação)
+- Evidência: O PLANO MASTER (Seção 3) deixa em aberto escolher entre manter PowerShell/WPF ou migrar para C#/.NET LTS ("Comparar WPF/C# em .NET LTS suportado com manutenção do WPF/PowerShell atual"). Já o GOAL MASTER (G4, G5, G6) assume compilação de EXE, assinatura Authenticode de binário, testes unitários/E2E e entrega de `EXE(s) realmente compilados/assinados`. PowerShell `.ps1` não gera EXE nativo sem empacotadores problemáticos (como PS2EXE, frequentemente flagrado por antivírus como falso positivo).
+
+[EC-05] Contradição entre execução silenciosa do Inno Setup e instalador interativo (Defeito Comprovado)
+- Evidência: `installer/DZ23.iss:20` invoca `powershell.exe -NoProfile -ExecutionPolicy Bypass -File "{app}\install.ps1"` sem passar `-Sim` ou `-Silencioso` quando o instalador Inno Setup é executado com `/SILENT` ou `/VERYSILENT`, e `install.ps1:109` invoca `claude-contas.ps1 -Instalar` sem repassar parâmetros de automação.
+- Impacto: Instalações silenciosas corporativas ou automatizadas travam aguardando `Read-Host` em janela oculta ou interativa inesperada.
+
+[EC-06] Bug de sintaxe de comparação de raiz de volume em `install.ps1` (Defeito Comprovado)
+- Evidência: `install.ps1:58` contém `if ($probe.TrimEnd([char]'').Equals($volumeRoot.TrimEnd([char]''), ...))` — note o literal `[char]''` (string vazia convertida para `[char]0` nulo, em vez de `[char]'\'`).
+- Impacto: Ao contrário de `claude-contas.ps1:208` (que usa `[char]'\'`), `install.ps1` nunca remove a barra invertida final ao comparar `$probe` com `$volumeRoot`, dependendo exclusivamente de `$parent = [IO.Directory]::GetParent($probe)` retornar `$null` no loop seguinte.
+
+
+7. LACUNAS DO PLANO MASTER
+--------------------------------------------------------------------------------
+1. Ausência de definição de Stack Tecnológica Definitiva (C# / .NET 8 LTS vs PowerShell): O plano trata a migração para C#/.NET como mera opção a comparar, quando na realidade é a única via limpa para: (a) eliminar o bypass de ExecutionPolicy, (b) eliminar o flash de console/conhost, (c) gerar executável nativo assinado sem falsos positivos de AV, (d) usar `System.Security.Cryptography.AesGcm` com streaming real e (e) criar testes unitários rápidos com xUnit/NUnit.
+2. Ausência de estratégia para AppUserModelID (AUMID) e agrupamento na Barra de Tarefas do Windows: O README (linha 217) admite que "as janelas abertas usam o ícone normal do Claude". O plano não propõe configurar `System.AppUserModel.ID` distinto nos atalhos `.lnk` nem associar ícones distintos por janela/processo via Win32 (`SetCurrentProcessExplicitAppUserModelID` ou propriedades de atalho Shell `IPropertyStore`), o que diferenciaria visualmente cada conta na barra de tarefas do Windows 10/11.
+3. Ausência de arquitetura para roteamento dinâmico de protocolo `claude://`: Atualmente, o login via Google/SSO exige fechar TODAS as janelas abertas do Claude (`Invoke-Entrar`, linha 1482) porque o Windows envia `claude://` para o handler registrado pelo MSIX. O plano não avalia a viabilidade e os riscos de um URI Handler Proxy registrado por usuário (`HKCU\Software\Classes\claude`) que intercepta o callback e o despacha diretamente para a instância alvo sem derrubar as demais contas abertas.
+4. Ausência de tratamento para recursos compartilhados (MCP Servers, Claude Code, Cowork, Chrome Extension): O plano apenas manda "verificar componentes compartilhados" (Seção 4), sem especificar isolamento de variáveis de ambiente (`CLAUDE_CONFIG_DIR`, `HOME`, `APPDATA`), detecção de conflitos de portas locais (localhost IPC/WebSockets usados pela extensão Chrome/Cowork) ou perfis isolados de MCP.
+5. Ausência de especificação detalhada do formato de arquivo `.dzbackup` v4 (Header binário, Magic Bytes, Salt, Nonce, Tag GCM, AAD, Chunk Size, Manifesto assinado/autenticado e compatibilidade retroativa com `.dzbackup` v1 DPAPI da RC5 e `.zip` v1/v2/v3).
+6. Ausência de estratégia de ciclo de vida de dados e limpeza de cache Electron: Perfis Electron crescem indefinidamente (`Cache`, `Code Cache`, `GPUCache`, `Service Worker`, `Crashpad`). O plano não prevê opção de "Backup Enxuto (apenas sessão, configurações e estado essencial, excluindo caches descartáveis)" nem limpeza segura de cache.
+7. Ausência de política de acessibilidade e internacionalização estruturada: O plano cita PT-BR/EN e DPI 100-200%, mas não define arquivos de recursos (`ResourceDictionary` XAML ou `.resx`), suporte a leitores de tela (`AutomationProperties.Name`, `LiveSetting`), navegação completa por teclado e temas High Contrast do Windows.
+
+
+8. LACUNAS DO GOAL MASTER
+--------------------------------------------------------------------------------
+1. Ausência de protocolo de inicialização agnóstico de harness (Portabilidade entre Codex, Claude Code, Cursor, Gemini CLI): O GOAL diz "Não presuma que todas as ferramentas ou subagentes estarão disponíveis", mas não define o algoritmo exato de sondagem inicial (ex.: testar `pwsh`, `powershell`, `dotnet --list-sdks`, `iscc`, `signtool`, `git`, `node` e gravar em `ENVIRONMENT.md`) nem como adaptar a execução caso não haja acesso a subagentes paralelos.
+2. Ausência de protocolo de gestão de janela de contexto (Context Engineering): Em repositórios com arquivos grandes ou múltiplos módulos, agentes de IA degradam quando carregam arquivos inteiros repetidamente. Falta instruir a criação e manutenção obrigatória de um mapa de símbolos/arquitetura (`CODEBASE_MAP.md`) e leitura por intervalos de linha/função.
+3. Ausência de regras de sanitização de logs e evidências: O GOAL manda manter "evidências sanitizadas", mas não define regex/regras obrigatórias de redação (mascarar `C:\Users\<usuario>` para `%USERPROFILE%`, mascarar tokens, e-mails, `accountId`, cookies e URLs `claude://` com parâmetros OAuth `code=`/`state=`).
+4. Ausência de protocolo de isolamento de testes (Test Sandboxing): O GOAL diz "não apagar dados, alterar instalações reais", mas não exige que toda execução de teste automatizado redirecione explicitamente `LOCALAPPDATA`, `USERPROFILE`, `APPDATA` e `TEMP` para um diretório temporário descartável (`%TEMP%\DZ23-TestSandbox-<GUID>`), garantindo zero contaminação do perfil real do desenvolvedor/proprietário.
+5. Falta de critério de rollback entre fases (G0..G7): Define git branches/commits pequenos, mas não exige tags de checkpoint (`git tag gate-g1-passed`) nem procedimento automatizado de restauração caso uma fase subsequente introduza regressão estrutural.
+
+
+9. DEFEITOS E RISCOS DO CÓDIGO-FONTE (RC5)
+--------------------------------------------------------------------------------
+[COD-01] Injeção de argumentos e comandos na comunicação GUI -> Core CLI
+- Classificação: DEFEITO COMPROVADO (Segurança / Integridade)
+- Arquivo / Local: `claude-contas-gui.ps1`, linhas 40-50 (`Invoke-Core`) e linhas 148-174 (handlers de botões).
+- Trecho relevante:
+  ```powershell
+  $quoted = '-NoProfile -ExecutionPolicy Bypass -File "{0}" {1}' -f $Core,$ArgsText
+  ...
+  Start-Action ('-Restaurar "{0}" -De "{1}"' -f $a.nome,$dialog.FileName) 'Restaurando perfil...'

@@ -1,0 +1,813 @@
+**Limitação de ambiente:** não tenho mecanismo de escrita de arquivo neste harness. O relatório integral segue abaixo em texto copiável, em UTF-8, pronto para ser salvo como `AUDITORIA_PROPOSTAS_MELHORIAS_CLAUDE_ACCOUNT_MANAGER_DZ23_DeepSeek.txt`.
+
+---
+
+# AUDITORIA_PROPOSTAS_MELHORIAS_CLAUDE_ACCOUNT_MANAGER_DZ23_DeepSeek.txt
+
+**Auditoria independente — PLANO MASTER V1.0 e GOAL MASTER V1.0**
+**Data:** 11/12/2026
+**Escopo desta auditoria:** planejamento, arquitetura proposta, requisitos, segurança, estratégias de teste e orquestração. Código-fonte e ZIP RC5 **não foram fornecidos**; nenhuma conclusão abaixo afirma inspeção de implementação. Itens dependentes de código estão marcados como `VERIFICAÇÃO FUTURA DE IMPLEMENTAÇÃO`.
+
+---
+
+## 1. RESUMO EXECUTIVO
+
+O PLANO MASTER V1.0 é tecnicamente maduro e demonstra consciência incomum de riscos reais do domínio: isolamento imperfeito por cooperação limitada do Claude, TOCTOU, criptografia autenticada, anti-downgrade e separação entre dados de perfil e componentes compartilhados. O GOAL MASTER V1.0 é disciplinado, orientado a evidências e evita falsos positivos de conclusão.
+
+Ainda assim, **nenhum dos dois documentos está em nível 10/10 verificável**:
+
+- O **PLANO** contém uma **contradição factual crítica** sobre o mecanismo de isolamento: o Claude Desktop MSIX atual (v2.42304.0+) **ignora `--user-data-dir`** em pelo menos algumas versões, e o upstream depende desse flag ou de injeção de `LOCALAPPDATA` virtual. O plano trata o isolamento como se fosse resolvível apenas com detecção de caminho e revalidação, sem exigir **prova empírica de isolamento efetivo** antes de projetar backup/restore e UX em torno dele. Isso é P0.
+- O **GOAL** não define um **protocolo de checkpoint entre sessões** suficientemente concreto para execução de longa duração em harnesses com contexto limitado, nem um **mecanismo de adaptação automática de capacidades** que funcione sem subagentes reais. É uma lacuna P1.
+- A metodologia de 10/10 do plano é boa em intenção, mas **não é uma rubrica executável**: não há fórmula de pontuação, não há critérios eliminatórios explícitos por gate, e a categoria “qualidade/testes 15” pode mascarar falhas críticas se a média for usada. Precisa ser convertida em **checklist binário de gates com veto**.
+
+**Parecer:** **REVISÃO NECESSÁRIA** antes da execução em larga escala. A base é sólida, mas os P0 abaixo precisam ser incorporados ao PLANO V2.0 e ao GOAL V2.0.
+
+---
+
+## 2. NOTA ATUAL DO PLANO MASTER
+
+**Nota: 7,4 / 10**
+
+| Dimensão | Peso | Nota | Justificativa sintética |
+|---|---:|---:|---|
+| Definição de produto e escopo | 15 | 8,5 | Escopo claro, não oficial, local-first, sem contornar autenticação. Falta explicitar “não suportado” para recursos que comprovadamente não isolam. |
+| Arquitetura e stack | 15 | 7,0 | ADRs previstos, separação Domain/Application/Infrastructure correta, mas a escolha WPF/PowerShell vs C#/.NET LTS fica “a validar” sem critério de decisão objetivo nem prazo. |
+| Isolamento e ciclo de vida | 20 | 5,5 | **Ponto mais fraco.** Não incorpora evidência de que `--user-data-dir` é ignorado em versões MSIX recentes. Trata isolamento como requisito arquitetural, não como hipótese a falsificar primeiro. |
+| Backup e criptografia | 15 | 8,5 | Excelente direção (AES-256-GCM streaming, AAD, DPAPI, Argon2id/PBKDF2, manifesto autenticado). Falta decisão vinculante de biblioteca e política de nonce/rekey. |
+| Updater e supply chain | 10 | 8,0 | Anti-downgrade, TUF-like, Authenticode, staging, rollback. Falta tratar explicitamente **freeze attack** e **mix-and-match** de metadados, e não define se adota TUF real ou modelo próprio. |
+| Instalador e distribuição | 10 | 7,5 | Inno Setup é adequado, mas a escolha não é comparada com WiX/MSIX; falta decisão sobre code signing e política de SmartScreen. |
+| UX e acessibilidade | 5 | 7,5 | Direção premium e acessível, mas “inspecionar screenshots reais” não é critério de aceite mensurável. |
+| Segurança e privacidade | 5 | 8,0 | STRIDE, sanitização de logs, sem ExecutionPolicy Bypass como solução. Falta modelo de ameaça específico para **mesmo usuário** e **processo externo não cooperativo**. |
+| Testes e homologação | 3 | 7,0 | Matriz rica, mas não define **test oracle** para isolamento; “isolamento real de dois e quatro perfis” precisa de critério binário. |
+| Metas 10/10 e critérios | 2 | 6,5 | Boa intenção, mas rubrica não é executável e permite média compensatória. |
+
+**Nota ponderada:** 7,4/10. **Não é 10/10** porque há P0 de isolamento não resolvido e a rubrica não impede aprovação artificial.
+
+---
+
+## 3. NOTA ATUAL DO GOAL MASTER
+
+**Nota: 8,1 / 10**
+
+| Dimensão | Peso | Nota | Justificativa sintética |
+|---|---:|---:|---|
+| Clareza de instruções | 15 | 9,0 | Ciclo AUDITAR→ENTREGAR explícito; proibições claras; não inventar resultados. |
+| Orquestração e papéis | 15 | 8,0 | Lista de especialistas boa, mas não define **handoff artifacts** entre papéis quando não há subagentes reais. |
+| Controle de alterações e regressões | 15 | 8,5 | Branch isolado, commits pequenos, teste que reproduz defeito antes da correção. |
+| Gestão de contexto e continuidade | 15 | 6,5 | **Ponto fraco.** Não há protocolo de checkpoint compacto, nem formato de retomada entre sessões, nem limite de tentativas por causa com definição operacional de “progresso material”. |
+| Condições de parada | 10 | 8,0 | Distingue RELEASE_READY / CODE_COMPLETE / READY_FOR_CONTROLLED_TESTING / NOT_RELEASE_READY / BLOCKED. Bom. Falta **critério de parada por orçamento de recursos** (tokens, tempo, custo). |
+| Adaptação a diferentes harnesses | 10 | 6,0 | Diz “se ferramentas disponíveis, delegar”, mas não define **matriz de capacidades** nem fallback funcional quando não há subagentes. |
+| Prevenção de falsos positivos | 10 | 9,0 | Forte: não contar implementado não verificado como aprovado; não criar RCs cosméticas. |
+| Revisão independente | 10 | 8,0 | Exige atacar invariantes e reproduzir falhas, mas não define **quem** faz a revisão quando só há um agente disponível. |
+
+**Nota ponderada:** 8,1/10. O GOAL é melhor que o PLANO, mas ainda **não é auto-suficiente para projetos de longa duração** em ambientes com contexto limitado.
+
+---
+
+## 4. JUSTIFICATIVAS DETALHADAS DAS NOTAS
+
+### 4.1 Por que o PLANO não é 10/10
+
+O plano **sabe** que isolamento é o problema central. Ele diz corretamente: “Não alegar exclusão mútua absoluta contra aplicativo não cooperativo” e “monitorar abertura externa, abortar operações inseguras”. Isso é maduro.
+
+O problema é que o plano trata o isolamento como **requisito de engenharia a ser implementado**, quando a evidência pública disponível mostra que ele é **uma hipótese técnica que pode falhar na versão alvo do Claude Desktop**.
+
+Fato documentado: há relato de que o Claude Desktop MSIX v2.42304.0 **ignora `--user-data-dir`** e a segunda cópia faz handoff para a instância padrão. Outros projetos contornam isso com diretórios virtuais de `LOCALAPPDATA` e `Claude-3p` vazio, mas isso é **workaround dependente de versão**, não isolamento garantido.
+
+Consequência: se o plano for executado na ordem atual, a equipe pode construir backup cifrado, UX de múltiplos perfis e instalador **antes de saber se o isolamento básico funciona na versão alvo**. Isso viola o princípio de fatia vertical com risco aposentado cedo. É um **P0 de sequenciamento**.
+
+Além disso, a rubrica 10/10 permite média. Uma nota alta em UX e documentação poderia compensar isolamento 6/10. O plano diz “qualquer gate crítico falho impede 10/10”, mas **não define quais gates são críticos**, nem uma **lista de veto binária**. Na prática, a rubrica atual é consultiva, não executável.
+
+### 4.2 Por que o GOAL não é 10/10
+
+O GOAL tem uma das melhores listas de proibições que já vi em documentos desse tipo: não remover testes, não desabilitar segurança, não engolir exceções, não trocar funcionalidade por placeholder, não reduzir escopo silenciosamente. Isso é excelente.
+
+O que falta é **operações concretas de continuidade**:
+
+- “Se limite de sessão/contexto impedir conclusão, checkpoint reproduzível com próximos passos” — mas **qual é o formato do checkpoint?** Quais arquivos, com quais campos, em qual diretório, e como a próxima sessão sabe que o checkpoint é confiável e não foi parcialmente escrito?
+- “Após três tentativas sem progresso material na mesma causa” — mas **o que conta como progresso material?** Uma hipótese descartada conta? Um teste que falhou de forma diferente conta? Sem definição operacional, o agente pode ou repetir para sempre ou declarar bloqueio cedo demais.
+- “Se não houver subagentes reais, executar os papéis sequencialmente e declarar isso” — correto, mas **como evitar viés de auto-revisão?** Se o mesmo agente executa implementação e revisão independente, a revisão não é independente. Precisa de um **protocolo de revisão adversarial** com checklist cego ou, no mínimo, uma segunda passagem com contexto limpo.
+
+Essas lacunas não são fatais em uma sessão curta. São fatais em um projeto de semanas com múltiplos checkpoints.
+
+---
+
+## 5. PONTOS POSITIVOS QUE DEVEM SER PRESERVADOS
+
+1. **Separação explícita entre fato observado, inferência e proposta** no GOAL. Manter.
+2. **Proibição de contornar autenticação, capturar senhas/tokens/cookies e alternar contas para evadir cotas.** Manter sem exceção.
+3. **Backup streaming autenticado, sem ZIP temporário em claro, com AAD por chunk e marcador final contra truncamento.** Direção correta e necessária. Manter, com decisão de biblioteca.
+4. **DPAPI CurrentUser como padrão + modo portátil opt-in com KDF calibrado.** Modelo de ameaça correto para ferramenta local-first.
+5. **Anti-downgrade, expiração de manifesto, rotação de chaves e staging com rollback.** Manter; evoluir para TUF ou modelo equivalente com metadata assinada.
+6. **Instalador por usuário sem admin, preservação de dados na desinstalação, remoção separada e confirmada.** Manter.
+7. **Ciclo obrigatório AUDITAR→ENTREGAR com teste que reproduz defeito antes da correção.** Manter; é a melhor parte do GOAL.
+8. **Estados de requisito explícitos, incluindo `IMPLEMENTED_UNVERIFIED` e `BLOCKED_BY_EXTERNAL_DEPENDENCY`.** Manter e tornar obrigatório no STATUS.md.
+9. **Rejeição de “RC cosmética” como simulação de avanço.** Manter.
+10. **Reconhecimento de que não há garantia contra processo externo não cooperativo.** Manter e transformar em critério de aceite testável (detecção + abortamento seguro), não em ressalva genérica.
+
+---
+
+## 6. ERROS E CONTRADIÇÕES
+
+### 6.1 `CONTRADIÇÃO IDENTIFICADA` — P0 — Isolamento tratado como resolvido, mas evidência pública indica que pode não funcionar na versão alvo
+
+**Seção afetada:** PLANO §4 “Isolamento e ciclo de vida”; GOAL G3.
+**Problema:** O plano assume que detecção de instalação MSIX + caminho canônico + revalidação de processo é suficiente para construir múltiplos perfis isolados. A evidência pública mostra que o Claude Desktop MSIX pode **ignorar `--user-data-dir`** em versões recentes e fazer handoff para a instância padrão. Projetos alternativos usam workarounds (diretório virtual de `LOCALAPPDATA`, `Claude-3p` vazio) que são **dependentes de versão e não garantidos**.
+**Impacto:** Se o isolamento não funcionar, todo o edifício de backup por perfil, UX de “abrir todos” e detecção de instância externa fica construído sobre uma fundação falsa. Risco de retrabalho massivo e de promessa não cumprida ao usuário.
+**Proposta:** Inserir um **gate G0.5 — Prova de Isolamento** antes de qualquer trabalho de backup/UX. Consiste em:
+1. Em VM limpa com Windows 11 suportado e Claude Desktop na versão alvo, instalar o MSIX oficial.
+2. Executar **três experimentos reprodutíveis** com contas autorizadas descartáveis:
+   - E1: duas instâncias com `--user-data-dir` distintos — verificar se cada uma mantém sessão independente após reinício.
+   - E2: duas instâncias com `LOCALAPPDATA` virtual distinto e `Claude-3p` vazio — verificar independência.
+   - E3: abertura de instância externa enquanto o gerenciador mantém um perfil aberto — verificar se o gerenciador **detecta** o evento e **aborta** operação sensível.
+3. Registrar versão exata do Claude, build do Windows, hashes dos perfis antes/depois e **critério binário**: “duas contas permanecem logadas simultaneamente após 10 minutos e após reinício do app, sem vazamento de sessão”.
+4. Se E1 e E2 falharem, o produto **não pode prometer múltiplos perfis isolados**. O escopo deve ser reduzido para “gerenciador de uma conta + backup/restore + diagnóstico” ou o projeto deve ser bloqueado como `BLOCKED_BY_EXTERNAL_DEPENDENCY` até que o Claude ofereça mecanismo oficial.
+**Critério de aceite:** G0.5 aprovado com evidência de vídeo/log sanitizado e hashes; caso contrário, decisão formal de escopo registrada em DECISIONS.md.
+**Teste:** E1/E2/E3 acima, com resultado binário e sem “skip” silencioso.
+
+### 6.2 `CONTRADIÇÃO IDENTIFICADA` — P1 — A rubrica 10/10 permite compensação por média
+
+**Seção afetada:** PLANO §12.
+**Problema:** “Qualquer gate crítico falho impede 10/10 independentemente da média” — mas **não há lista de gates críticos**. Sem isso, a regra é interpretável. Um projeto com isolamento 5/10 e UX 10/10 poderia ser declarado 8,5/10 e ainda assim “quase 10/10”, mascarando um bloqueador.
+**Proposta:** Substituir a rubrica por **duas camadas**:
+- **Camada A — Gates de veto (binários):** 12 gates obrigatórios, cada um PASS/FAIL, sem nota parcial. Exemplos: (1) isolamento comprovado ou escopo reduzido formalmente; (2) zero perda de dados em fault injection de backup; (3) restore autenticado antes de qualquer escrita; (4) updater rejeita manifesto expirado/adulterado/downgrade; (5) instalador desinstala sem apagar perfis por padrão; (6) zero crítico/alto aberto; (7) testes Windows reais executados, não apenas CI; (8) acessibilidade por teclado + Narrator verificada; (9) logs sem segredos; (10) assinatura/timestamp reais ou release explicitamente não assinada; (11) revisão independente com reprodução de falha; (12) documentação de rollback testada. **Qualquer FAIL = NOT_RELEASE_READY.**
+- **Camada B — Qualidade (0–100):** usada apenas se todos os gates A passarem. A nota final é `min(qualidade, 100)` e **não pode ser 10/10 se qualquer gate A for FAIL**.
+**Critério de aceite:** lista dos 12 gates aprovada pelo proprietário; matriz de rastreabilidade liga cada gate a evidência.
+
+### 6.3 `LACUNA DE PLANEJAMENTO` — P1 — Não há decisão vinculante de biblioteca criptográfica
+
+**Seção afetada:** PLANO §5.
+**Problema:** O plano diz “usar biblioteca consolidada e revisão criptográfica, nunca inventar algoritmo”, mas não escolhe biblioteca, não define formato de chunk, não define política de nonce/rekey e não trata **nonce reuse sob mesma chave**. Para AES-256-GCM, nonce de 96 bits com contador por chunk é padrão, mas precisa ser explicitado.
+**Proposta:** ADR-00X “Formato de backup cifrado” com:
+- Biblioteca candidata: `Tink` .NET port ou `Enigma.DataEncryption` (streaming AEAD com header autenticado e detecção uniforme de senha errada). Preferir Tink port se mantido; caso contrário, Enigma com revisão.
+- Nonce: 96 bits, composto por `backupId` (32 bits) + `chunkIndex` (64 bits), nunca reutilizado; rekey a cada 2^32 chunks.
+- AAD: versão + backupId + índice + comprimento + hash do manifesto.
+- Marcador final autenticado `FINAL(chunkIndex, totalBytes)` para truncamento.
+- KDF portátil: **Argon2id** via `Konscious.Security.Cryptography.Argon2` (ou fork mantido com núcleo Rust, RFC 9106), parâmetros calibrados para ~1 s e 256 MiB no hardware de referência; salt 128 bits; nunca PBKDF2 como padrão se Argon2id disponível.
+**Critério de aceite:** vetor de teste conhecido (KAT) para cada operação; teste de nonce único; teste de senha errada com falha uniforme.
+
+### 6.4 `RISCO TÉCNICO` — P1 — Updater sem decisão entre TUF real e modelo próprio
+
+**Seção afetada:** PLANO §6.
+**Problema:** O plano lista anti-downgrade, expiração, rotação, replay/freeze, mas não decide se adota **TUF** ou implementa um modelo próprio. Implementar TUF “pela metade” é pior que não usar TUF: dá falsa sensação de segurança.
+**Proposta:** ADR-00Y: adotar **TUF .NET** (`Tuf` NuGet, implementação .NET do TUF client com root rotation, timestamp/snapshot freshness e verificação de assinatura), com repositório de metadados versionado e chaves offline para root. Se TUF for inviável, declarar explicitamente que o modelo é **“TUF-like reduzido”** e listar quais ataques TUF **não** são cobertos.
+**Critério de aceite:** teste de freeze attack (timestamp expirado), mix-and-match (snapshot de uma versão + targets de outra) e root rotation sem downtime.
+
+### 6.5 `LACUNA DE PLANEJAMENTO` — P2 — Não há escolha fundamentada de instalador
+
+**Seção afetada:** PLANO §7.
+**Problema:** “Inno Setup ou alternativa justificada” sem comparação. Inno Setup é adequado para ferramenta desktop com EXE, mas não tem atualização embutida; WiX/MSIX têm modelos diferentes.
+**Proposta:** Manter **Inno Setup** para o instalador EXE por usuário, porque é simples, maduro, gera desinstalador e não exige admin. **Não** usar MSIX para o gerenciador nesta fase, porque MSIX adiciona complexidade de identidade de pacote e não resolve o problema de isolamento do Claude (que é outro pacote). Documentar que a atualização é responsabilidade do updater próprio, não do Inno.
+**Critério de aceite:** instalador testado em VM limpa Win10/Win11, upgrade sobre RC5, uninstall preservando `%LOCALAPPDATA%\DZ23\Profiles` por padrão.
+
+### 6.6 `LACUNA DE PLANEJAMENTO` — P1 — Não há definição operacional de “progresso material” no GOAL
+
+**Seção afetada:** GOAL “Controle de execução”.
+**Problema:** “Após três tentativas sem progresso material” sem definição. Um agente pode considerar que mudar uma mensagem de erro é progresso.
+**Proposta:** Definir progresso material como **pelo menos um** dos seguintes, registrado em `PROGRESS.md` com hash de evidência:
+- novo teste que reproduz a falha de forma estável (3 execuções consecutivas);
+- hipótese anterior falsificada com experimento e resultado;
+- causa raiz identificada com arquivo/linha/função;
+- correção aplicada com teste de regressão que falha antes e passa depois.
+Caso contrário, conta como tentativa sem progresso.
+**Critério de aceite:** `PROGRESS.md` revisado no gate de fase.
+
+---
+
+## 7. LACUNAS DO PLANO MASTER
+
+### 7.1 `LACUNA` — P0 — Falta gate de prova de isolamento antes do compromisso de escopo
+Ver 6.1. É a lacuna mais grave.
+
+### 7.2 `LACUNA` — P1 — Não há matriz de compatibilidade por recurso do Claude
+O plano menciona Cowork, MCP, extensões, notificações, cache, mas não define **quais recursos são isoláveis, quais são compartilhados e quais são desconhecidos**. Sem essa matriz, a UX pode prometer “abrir todos” e o usuário descobrir que MCP ou extensão vaza entre perfis.
+**Proposta:** Matriz `RECURSO × ISOLAMENTO (comprovado / parcial / compartilhado / desconhecido) × VERSÃO Claude × TESTE`. Recursos desconhecidos aparecem na UI como “compartilhado — não isolado” ou são desabilitados para múltiplos perfis.
+**Critério de aceite:** cada recurso listado tem teste ou está marcado como `VERIFICAÇÃO FUTURA` e não é exibido como isolado.
+
+### 7.3 `LACUNA` — P1 — Backup/restore não define comportamento quando o perfil está aberto e o Claude não coopera
+O plano diz “backup de perfil fechado, snapshot consistente se suportado”. Mas **como saber que está fechado** se o Claude pode abrir uma instância externa? A detecção por processo é suficiente? O plano diz “monitorar eventos de criação durante operações sensíveis, revalidar antes de commit, abortar se conflito” — direção correta, mas falta um **teste de corrida com abertura externa** com critério binário.
+**Proposta:** Teste `RACE-01`: iniciar backup de perfil A, abrir externamente Claude com perfil A no meio do streaming; o gerenciador deve detectar, **abortar antes de publicar** o backup e deixar o perfil original intacto. Resultado: backup não publicado, journal em `ABORTED`, hash do perfil inalterado.
+
+### 7.4 `LACUNA` — P1 — Não há política de retenção e verificação de backups testável
+“Retenção configurável, inventário, verificação periódica opt-in” é bom, mas não define **o que acontece quando a verificação encontra backup corrompido**. Deve marcar como `CORRUPT`, não apagar automaticamente, e alertar.
+**Proposta:** Estado de backup: `VALID`, `CORRUPT`, `INCOMPLETE`, `AUTH_FAILED`. Política: nunca apagar `CORRUPT` sem confirmação; retenção aplica-se apenas a `VALID` e `INCOMPLETE` antigos.
+
+### 7.5 `LACUNA` — P2 — Não há estratégia de migração de dados do upstream
+O plano menciona “migrar slots e GUIDs antigos sem perda”, mas não define **como importar perfis do upstream VinguardCP** nem como lidar com backups RC5. A migração é um risco de perda de dados.
+**Proposta:** Importador dedicado com dry-run, relatório de pré-migração, backup automático do estado antigo antes de qualquer escrita, e rollback se a importação falhar. Testar com dados sintéticos de RC5 e do upstream.
+
+### 7.6 `LACUNA` — P2 — Metas de performance não têm hardware de referência nem método de medição
+“p95 <= 3s com 10 perfis” é bom, mas sem CPU/RAM/disco de referência e sem método (ETW? Stopwatch? UI Automation?) não é reproduzível.
+**Proposta:** Definir hardware de referência mínimo (ex.: 4 vCPU, 8 GB RAM, SSD SATA), método de medição (EventSource + ETW para startup; Stopwatch para ações de UI; contador de memória do processo do gerenciador separado do Claude), e 30 amostras com p50/p95.
+
+---
+
+## 8. LACUNAS DO GOAL MASTER
+
+### 8.1 `LACUNA` — P1 — Falta protocolo de checkpoint entre sessões
+O GOAL diz “checkpoint reproduzível com próximos passos”, mas não define formato. Em harnesses com contexto limitado, isso é a diferença entre retomada confiável e recomeço do zero.
+**Proposta:** `CHECKPOINT.json` obrigatório ao final de cada fase e antes de qualquer bloqueio, com campos:
+```json
+{
+  "schemaVersion": 1,
+  "timestampUtc": "...",
+  "commit": "...",
+  "branch": "...",
+  "phase": "G2",
+  "status": "IN_PROGRESS",
+  "lastVerifiedTest": {"name": "...", "command": "...", "result": "PASS", "evidenceHash": "..."},
+  "nextActions": ["..."],
+  "blockers": [{"id": "...", "type": "EXTERNAL", "owner": "..."}],
+  "filesChangedSinceBaseline": ["..."],
+  "hashes": {"baseline": "...", "current": "..."}
+}
+```
+Escrita atômica: `CHECKPOINT.json.tmp` → `CHECKPOINT.json`. A próxima sessão **valida o hash do checkpoint** e recusa retomar se estiver corrompido.
+**Critério de aceite:** teste de retomada: interromper após checkpoint, iniciar nova sessão, ela deve ler o checkpoint e continuar do próximo passo sem reexecutar testes já aprovados.
+
+### 8.2 `LACUNA` — P1 — Falta matriz de capacidades e fallback sem subagentes
+O GOAL lista papéis, mas não define o que fazer quando não há subagentes. “Executar sequencialmente e declarar” é necessário, mas insuficiente: sem separação de contexto, a “revisão independente” vira auto-revisão.
+**Proposta:** `CAPABILITY_MATRIX.md` com linhas para: subagentes reais, ferramenta de browser, execução Windows, assinatura de código, acesso a contas de teste, CI. Para cada capacidade ausente, um **fallback declarado**. Para revisão independente sem subagente: usar **duas passagens com contexto limpo** — passagem 1 implementa; passagem 2 recebe apenas o diff e o checklist de invariantes, sem o histórico de raciocínio da passagem 1. Registrar como `SELF_REVIEW_LIMITED` no relatório, nunca como revisão independente plena.
+
+### 8.3 `LACUNA` — P2 — Não há orçamento de recursos nem condição de parada por custo
+Projetos de longa duração podem consumir tokens/tempo indefinidamente. O GOAL diz “não repetir comandos indefinidamente”, mas não define limite.
+**Proposta:** Definir `MAX_ATTEMPTS_PER_CAUSE = 3` (já implícito), `MAX_PHASE_DURATION` e `MAX_TOKENS_PER_SESSION` configuráveis; ao atingir, gerar checkpoint e parar com `PAUSED_BY_BUDGET`, não `BLOCKED`.
+
+### 8.4 `LACUNA` — P2 — Não há definição de “revisão independente” quando só há um modelo
+Se o mesmo modelo faz implementação e revisão, o parecer não é independente. O GOAL deve proibir declarar `INDEPENDENT_REVIEW_PASSED` nessas condições.
+**Proposta:** Estados de revisão: `INDEPENDENT_REVIEW_PASSED` (outro modelo/agente com contexto separado), `SELF_REVIEW_LIMITED` (mesmo agente, duas passagens), `NOT_REVIEWED`. Nunca usar o primeiro sem evidência de separação.
+
+---
+
+## 9. RISCOS TÉCNICOS PREVISTOS
+
+| ID | Risco | Prob. | Impacto | Severidade | Mitigação proposta |
+|---|---|---|---|---|---|
+| R-01 | Claude MSIX ignora `--user-data-dir` na versão alvo e segregação falha | Alta | Crítico | **P0** | Gate G0.5 com E1/E2/E3; escopo reduzido se falhar |
+| R-02 | Reuse de nonce AES-GCM por bug de contador | Baixa | Crítico | **P0** | ADR de formato; teste KAT; rekey a cada 2^32 chunks; biblioteca consolidada |
+| R-03 | Restore sobrescreve perfil recriado externamente | Média | Alto | P1 | Journal + revalidação de ownership marker + swap atômico; teste RACE-02 |
+| R-04 | Updater aceita manifesto de canal errado (mix-and-match) | Média | Alto | P1 | TUF ou verificação de `channel` no AAD/metadata; teste de metadata cruzada |
+| R-05 | Instalador apaga perfis no uninstall | Baixa | Alto | P1 | Uninstall preserva `Profiles` por padrão; teste em VM limpa |
+| R-06 | Logs vazam tokens/cookies/URLs de callback | Média | Alto | P1 | Sanitização por allowlist + teste de regressão com strings canário |
+| R-07 | Path traversal via ZIP de backup malicioso | Média | Alto | P1 | Rejeitar `..`, ADS, reparse, nomes reservados; teste com ZIP adversarial |
+| R-08 | TOCTOU entre validação de caminho e uso | Média | Médio | P2 | Handles abertos + revalidação de identidade de arquivo; documentar residual |
+| R-09 | Argon2id com parâmetros baixos por hardware fraco | Baixa | Médio | P2 | Calibração mínima obrigatória; recusar senha se KDF < mínimo |
+| R-10 | Falsa sensação de isolamento de MCP/extensões compartilhadas | Alta | Médio | P1 | Matriz de compatibilidade por recurso; UI declara “compartilhado” |
+| R-11 | CI verde em `windows-latest` não cobre Windows 10 real | Alta | Médio | P1 | Homologação manual em VM Win10; não substituir por CI |
+| R-12 | Code signing ausente tratado como release assinada | Baixa | Alto | P1 | Gate binário: sem certificado, release é `UNSIGNED_TEST_BUILD` |
+
+---
+
+## 10. PROPOSTAS COMPLETAS DE MELHORIAS DO PLANO MASTER
+
+### P0-01 — Inserir G0.5 “Prova de Isolamento” antes de G1
+**Documento:** PLANO.
+**Seção:** §10 (Fases), §4 (Isolamento).
+**Problema:** O plano constrói backup e UX antes de provar que múltiplos perfis isolam.
+**Proposta:** Mover a prova de isolamento para **imediatamente após G0**, antes de qualquer trabalho de núcleo de perfis. G0.5 tem três experimentos (E1/E2/E3), critério binário e decisão de escopo.
+**Dependências:** VM Windows 11, Claude Desktop instalado, duas contas descartáveis autorizadas.
+**Critério de aceite:** E1 e E2 passam com evidência de sessão independente após reinício; E3 detecta abertura externa e aborta backup. Se E1/E2 falham, decisão formal de escopo reduzido registrada.
+**Evidência:** logs sanitizados, hashes de perfil antes/depois, vídeo ou captura de tela com timestamps, versão exata do Claude.
+
+### P0-02 — Substituir rubrica por Gates de Veto + Qualidade
+**Documento:** PLANO.
+**Seção:** §12.
+**Problema:** Média compensatória; gates críticos não listados.
+**Proposta:** Implementar Camada A (12 gates binários PASS/FAIL) e Camada B (qualidade 0–100). `NOT_RELEASE_READY` se qualquer gate A falhar, independentemente da qualidade.
+**Critério de aceite:** lista de gates aprovada; matriz de rastreabilidade liga gate → requisito → teste → evidência.
+
+### P0-03 — ADR vinculante de formato criptográfico
+**Documento:** PLANO.
+**Seção:** §5.
+**Problema:** Falta decisão de biblioteca, nonce, KDF e marcador final.
+**Proposta:** ADR com Tink port ou Enigma.DataEncryption, nonce 96 bits `backupId||chunkIndex`, AAD completo, `FINAL`, Argon2id via Konscious/fork mantido, salt 128 bits, parâmetros calibrados.
+**Critério de aceite:** KAT por operação; teste de nonce único; senha errada falha uniformemente.
+
+### P1-04 — Matriz de compatibilidade por recurso do Claude
+**Documento:** PLANO.
+**Seção:** §4, §8.
+**Problema:** MCP/Cowork/extensões podem ser compartilhados; UX não pode prometer isolamento.
+**Proposta:** Matriz `RECURSO × ISOLAMENTO × VERSÃO × TESTE`; recursos `UNKNOWN` marcados como “compartilhado” na UI.
+**Critério de aceite:** cada recurso exibido como isolado tem teste que prova isolamento; caso contrário, UI mostra aviso.
+
+### P1-05 — Teste de corrida com abertura externa durante backup
+**Documento:** PLANO.
+**Seção:** §4, §5.
+**Proposta:** `RACE-01`: abrir externamente o Claude durante streaming de backup; gerenciador deve abortar antes de publicar, perfil original intacto, journal `ABORTED`.
+**Critério de aceite:** backup não publicado; hash do perfil inalterado; log de detecção presente.
+
+### P1-06 — Updater baseado em TUF ou “TUF-like” explicitamente rotulado
+**Documento:** PLANO.
+**Seção:** §6.
+**Proposta:** Adotar TUF .NET (`Tuf` NuGet); se inviável, rotular modelo próprio e listar ataques não cobertos.
+**Critério de aceite:** testes de freeze, mix-and-match e root rotation.
+
+### P1-07 — Importador do upstream e RC5 com dry-run e rollback
+**Documento:** PLANO.
+**Seção:** §2, §5.
+**Proposta:** Importador com pré-visualização, backup automático do estado antigo, escrita somente após confirmação, rollback em falha.
+**Critério de aceite:** migração de dados sintéticos RC5 e upstream sem perda; rollback restaura estado anterior byte a byte.
+
+### P2-08 — Hardware e método de performance
+**Documento:** PLANO.
+**Seção:** §12.
+**Proposta:** 4 vCPU/8 GB/SSD SATA, ETW para startup, Stopwatch para UI, 30 amostras, p50/p95, memória do gerenciador separada.
+**Critério de aceite:** relatório de performance reproduzível com commit e ambiente.
+
+---
+
+## 11. PROPOSTAS COMPLETAS DE MELHORIAS DO GOAL MASTER
+
+### P1-G01 — Protocolo de checkpoint `CHECKPOINT.json`
+**Documento:** GOAL.
+**Seção:** “Controle de execução”.
+**Proposta:** Formato obrigatório com schemaVersion, commit, fase, último teste verificado, próximos passos, bloqueios, hashes; escrita atômica; validação de hash na retomada.
+**Critério de aceite:** teste de retomada após interrupção simulada.
+
+### P1-G02 — Matriz de capacidades e fallback sem subagentes
+**Documento:** GOAL.
+**Seção:** “Orquestração”.
+**Proposta:** `CAPABILITY_MATRIX.md` com capacidades e fallbacks; revisão independente exige separação de contexto; caso contrário, `SELF_REVIEW_LIMITED`.
+**Critério de aceite:** relatório de fase declara qual modo de revisão foi usado e por quê.
+
+### P1-G03 — Definição operacional de “progresso material”
+**Documento:** GOAL.
+**Seção:** “Controle de execução”.
+**Proposta:** Progresso = novo teste reproduzível OU hipótese falsificada com experimento OU causa raiz com arquivo/linha OU correção com regressão falha-antes/passa-depois. Registrar em `PROGRESS.md`.
+**Critério de aceite:** `PROGRESS.md` revisado no gate; três tentativas sem um desses itens → bloqueio registrado.
+
+### P2-G04 — Orçamento de recursos e estado `PAUSED_BY_BUDGET`
+**Documento:** GOAL.
+**Seção:** “Condição de parada”.
+**Proposta:** Limites configuráveis de tentativas, duração de fase e tokens por sessão; ao atingir, checkpoint e parada explícita.
+**Critério de aceite:** simulação de orçamento esgotado gera `PAUSED_BY_BUDGET` com checkpoint válido.
+
+### P2-G05 — Distinguir `INDEPENDENT_REVIEW_PASSED` de `SELF_REVIEW_LIMITED`
+**Documento:** GOAL.
+**Seção:** “Revisão independente”.
+**Proposta:** Só usar `INDEPENDENT_REVIEW_PASSED` com evidência de outro agente/modelo e contexto separado; caso contrário, `SELF_REVIEW_LIMITED`.
+**Critério de aceite:** campo `reviewMode` no relatório de fase.
+
+---
+
+## 12. FUNCIONALIDADES ADICIONAIS RECOMENDADAS
+
+1. **Modo “Diagnóstico somente leitura”:** exporta relatório sanitizado de ambiente, versões do Claude, perfis detectados e resultados de testes de isolamento, sem alterar nada. Útil para suporte e para o gate G0.5.
+2. **Health check pós-restore:** após restore, calcular hashes dos arquivos restaurados e comparar com o manifesto; exibir `RESTORE_VERIFIED` ou `RESTORE_HASH_MISMATCH`.
+3. **Modo de operação “quiescente” explícito:** se o isolamento não for comprovado, o gerenciador entra em modo que só permite backup/restore com todos os perfis fechados e verificação de ausência de processos Claude; qualquer abertura externa aborta.
+4. **Exportação de configuração sem dados de sessão:** útil para migração entre máquinas sem exportar cookies/tokens.
+5. **Botão “Reproduzir teste de isolamento”:** executa E1/E2 em ambiente controlado e gera relatório; não substitui teste real, mas dá ao usuário transparência sobre o estado do isolamento na versão instalada.
+6. **Política de “não apagar dados sem backup verificado”:** exclusão de perfil exige backup `VALID` recente ou confirmação extra com digitação do nome.
+7. **Acessibilidade:** suporte a `UI Automation` com `AutomationProperties.Name` em todos os controles interativos e teste com Narrator no gate de UX.
+
+---
+
+## 13. TECNOLOGIAS E PROJETOS OPEN SOURCE RECOMENDADOS
+
+| ID | Tecnologia | URL / Repositório | Licença | Estado | Benefício | Riscos / Observações |
+|---|---|---|---|---|---|---|
+| T-01 | **Tink .NET port (AES-256-GCM-HKDF Streaming AEAD)** | NuGet `Tink` / port comunitário; wire format Google Tink | Apache 2.0 | Manutenção comunitária; verificar releases | Streaming AEAD maduro, segmentos de 1 MB, interoperável, evita criptografia caseira | Port .NET pode ficar atrás do Tink oficial; fixar versão por SHA e testar KAT |
+| T-02 | **Enigma.DataEncryption** | NuGet `Enigma.DataEncryption` | Verificar licença no pacote | Recente (2026) | Header autenticado como AAD, key-confirmation tag, PBKDF2/Argon2id, async/cancelamento | Menos maduro que Tink; exigir revisão de código e KAT |
+| T-03 | **Konscious.Security.Cryptography.Argon2** (ou fork mantido com núcleo Rust) | NuGet `Konscious.Security.Cryptography.Argon2` / fork `Paol0B` | MIT | Mantido; fork com núcleo Rust RFC 9106 | Argon2id correto, parâmetros calibrados, evita PBKDF2 | Fixar versão; testar calibração no hardware mínimo |
+| T-04 | **TUF .NET (`Tuf` NuGet)** | NuGet `Tuf`; repo associado | Verificar licença | Alpha 1.2.0 em 2026 | Root rotation, timestamp/snapshot freshness, verificação de assinatura; modelo TUF consolidado | Alpha; se usado, fixar versão e ter plano de contingência; se não, rotular “TUF-like” |
+| T-05 | **Inno Setup** | jrsoftware.org/isinfo.php | Inno Setup License (gratuita, código aberto) | Maduro | Instalador EXE por usuário, desinstalador, sem admin, scripting simples | Sem updater embutido; atualização é responsabilidade do app |
+| T-06 | **Windows App SDK (interop com WPF)** | Microsoft Learn / NuGet `Microsoft.WindowsAppSDK` | MIT (SDK) | Ativo | Traz recursos modernos (windowing, notificações, DPI) para WPF existente sem reescrever UI | Complexidade adicional; adotar apenas recursos necessários; testar em Win10 |
+| T-07 | **WiX Toolset** | wixtoolset.org | MS-RL / gratuita | Maduro | MSI profissional, controle granular, ideal se cliente exigir MSI | Curva de aprendizado maior; não necessário nesta fase se Inno atende |
+| T-08 | **Microsoft UI Automation / Inspect** | Windows SDK | Proprietário (SDK) | Ativo | Testes de acessibilidade e automação de UI reais, não mocks | Requer testes interativos em VM; não substitui teste manual com Narrator |
+| T-09 | **Pester** | github.com/pester/Pester | BSD-3-Clause | Ativo | Testes PowerShell existentes; manter compatibilidade | Pester não prova comportamento de GUI; complementar com testes .NET |
+| T-10 | **Sigstore / cosign (proveniência)** | sigstore.dev | Apache 2.0 | Ativo | Proveniência de artefatos, SBOM assinada, transparência | Adoção opcional; não substitui Authenticode para execução no Windows |
+
+**Decisão recomendada:** T-01 ou T-02 para criptografia de backup; T-03 para KDF; T-04 se TUF for adotado, caso contrário modelo próprio rotulado; T-05 para instalador; T-06 apenas para recursos específicos de WPF, não como reescrita.
+
+---
+
+## 14. COMPARAÇÃO DE ALTERNATIVAS TECNOLÓGICAS
+
+### 14.1 Stack de UI: WPF/.NET vs WinUI 3 vs reescrever em Avalonia
+
+| Critério | WPF/.NET 8 LTS | WinUI 3 | Avalonia |
+|---|---|---|---|
+| Maturidade no Windows | Alta;框架 maduro, documentação extensa | Média; evolução rápida, alguns recursos instáveis | Média-alta; cross-platform, mas menos integração Windows |
+| Reuso do RC5 | Alto (já é WPF/PowerShell) | Baixo (reescrita) | Baixo (reescrita) |
+| Acessibilidade / Narrator | Boa com `AutomationProperties` | Boa, mas ecossistema menor de exemplos | Boa, mas menos testada em Windows |
+| Interop com Windows App SDK | Sim, incremental | Nativo | Limitado |
+| Risco de regressão | Baixo | Alto | Alto |
+| **Recomendação** | **Manter WPF + núcleo C# tipado; adotar Windows App SDK só para recursos pontuais** | Não nesta fase | Não nesta fase |
+
+**Justificativa:** o plano já prevê “evolução incremental” e “não reescrever por estética”. WPF com núcleo C# testável é o caminho de menor risco. WinUI 3 não resolve o problema central (isolamento) e adiciona risco de UI.
+
+### 14.2 Criptografia de backup: Tink port vs Enigma vs implementação própria
+
+| Critério | Tink port | Enigma.DataEncryption | Própria (System.Security.Cryptography) |
+|---|---|---|---|
+| Streaming AEAD | Sim, segmentos 1 MB | Sim, async/cancelamento | Exige implementar chunking e AAD manualmente |
+| Key confirmation | Sim (Tink) | Sim, header autenticado + tag | Implementar manualmente |
+| Interoperabilidade | Alta (wire format Tink) | Média | Baixa |
+| Maturidade | Média-alta | Média | Risco alto de erro |
+| **Recomendação** | **Preferir Tink port se mantido; fallback Enigma com revisão** | Alternativa | **Não usar implementação própria** |
+
+### 14.3 Updater: TUF vs modelo próprio vs framework comercial
+
+| Critério | TUF .NET | Modelo próprio | Comercial (ex.: Squirrel/NetSparkle) |
+|---|---|---|---|
+| Anti-downgrade / freeze | Sim, por design | Depende de implementação | Parcial, varia |
+| Root rotation | Sim | Implementar manualmente | Geralmente não |
+| Complexidade | Média | Alta (fácil de errar) | Baixa, mas menos controle |
+| **Recomendação** | **Adotar TUF se viável; senão, modelo próprio explicitamente rotulado e testado contra ataques TUF** | Não recomendado sem TUF | Considerar apenas se TUF for inviável |
+
+### 14.4 Instalador: Inno Setup vs WiX/MSI vs MSIX
+
+| Critério | Inno Setup | WiX/MSI | MSIX |
+|---|---|---|---|
+| EXE por usuário sem admin | Sim, nativo | Sim, com configuração | Sim, mas identidade de pacote |
+| Desinstalador | Sim | Sim | Gerenciado pelo Windows |
+| Complexidade | Baixa | Média-alta | Média |
+| Adequação ao gerenciador | **Alta** | Média | Baixa nesta fase |
+| **Recomendação** | **Inno Setup** | Se MSI for requisito corporativo | Não para o gerenciador; o Claude já é MSIX separado |
+
+---
+
+## 15. ARQUITETURA RECOMENDADA
+
+### 15.1 Camadas
+
+```
+┌──────────────────────────────────────────────┐
+│ Presentation (WPF/MVVM)                      │
+│  - Views, ViewModels, DialogService           │
+│  - Sem lógica de negócio; só orquestra casos  │
+├──────────────────────────────────────────────┤
+│ Application (Casos de uso)                   │
+│  - CreateProfile, OpenProfile, BackupProfile, │
+│    RestoreProfile, CheckIsolation, Update...  │
+│  - DTOs, validação de entrada, códigos de saída│
+├──────────────────────────────────────────────┤
+│ Domain                                       │
+│  - ProfileId (GUID), ProfileState, Invariants│
+│  - BackupManifest, UpdateManifest            │
+│  - Regras puras, sem I/O                     │
+├──────────────────────────────────────────────┤
+│ Infrastructure                               │
+│  - FileSystem (atomic write, ACL)            │
+│  - DpapiKeyStore / PortableKeyStore          │
+│  - ClaudeProcessInspector (PID+creationTime) │
+│  - TufUpdateClient / AuthenticodeVerifier    │
+│  - StreamingBackupCipher (Tink/Enigma)       │
+│  - Journal, Locks, Recovery                   │
+└──────────────────────────────────────────────┘
+```
+
+### 15.2 Princípios
+
+1. **Núcleo tipado em C#/.NET 8 LTS**; PowerShell apenas como CLI de compatibilidade que chama os mesmos casos de uso, não como segunda implementação.
+2. **Interfaces explícitas** para `IClock`, `IProcessInspector`, `IFileSystem`, `ICipher`, `IUpdateVerifier`, `IUserConsent`. Mocks só em testes.
+3. **Configuração versionada** com schema, migração idempotente, escrita atômica (`tmp` → `fsync` → `rename`) e backup antes de migrar.
+4. **Journal de transação** para backup/restore/update: cada operação sensível grava intenção antes de agir e resultado depois; recuperação no startup lê journal e conclui ou faz rollback.
+5. **Locks por usuário e por perfil**, com ordem global para evitar deadlock; timeout e cancelamento.
+6. **Identidade de processo:** `PID + creationTime + executablePath + packageIdentity`; nunca apenas PID.
+7. **Estado desconhecido é estado de primeira classe:** se a inspeção falha, a UI mostra `UNKNOWN` e bloqueia operações sensíveis, não presume `CLOSED`.
+
+### 15.3 Persistência
+
+- **JSON transacional** para configuração de perfis e manifesto de backup. SQLite só se houver necessidade demonstrada de consultas concorrentes; não adotar por antecipação.
+- **Diretórios separados:** `%LOCALAPPDATA%\DZ23\Program`, `\Profiles`, `\Config`, `\Backups`, `\Logs`, `\Staging`, `\Locks`. ACL por usuário; nenhum diretório global gravável.
+
+---
+
+## 16. ESTRATÉGIA DE SEGURANÇA
+
+### 16.1 Modelo de ameaça STRIDE (resumo executável)
+
+| Ameaça | Cenário | Controle | Teste |
+|---|---|---|---|
+| **S**poofing | Processo falso se passa por Claude | Verificar identidade do pacote MSIX + assinatura Authenticode + caminho canônico | Teste com executável homônimo em pasta diferente; deve ser rejeitado |
+| **T**ampering | Backup adulterado | AEAD + manifesto autenticado + hash final | Teste de bit-flip em chunk; restore deve falhar antes de escrever |
+| **R**epudiation | Usuário nega ação destrutiva | Log de auditoria sanitizado com timestamp e hash de operação | Verificar log de exclusão com confirmação |
+| **I**nformation disclosure | Logs com tokens | Sanitização por allowlist; nunca logar headers/cookies/URLs de callback | Strings canário no teste; grep no log final |
+| **D**enial of service | Disco cheio durante backup | Checar espaço antes e durante; abortar com journal | Fault injection de disco cheio |
+| **E**levation of privilege | Path traversal no restore | Rejeitar `..`, ADS, reparse, nomes reservados, colisões case-insensitive | ZIP adversarial com `../`, `CON`, `file.txt:ads` |
+
+### 16.2 Mesmo usuário como atacante
+
+O plano reconhece “atacante local de mesmo usuário (limites explícitos)”. Isso deve ser **documentado na UI e no manual**: DPAPI CurrentUser protege contra outro usuário e contra acesso casual, **não** contra malware rodando na mesma sessão. Não prometer o contrário.
+
+### 16.3 Processo externo não cooperativo
+
+Formulação correta: **detecção + abortamento seguro + risco residual**, não “impedir abertura externa”. Teste `RACE-01` e `RACE-02` devem provar que o gerenciador aborta, não que o Claude obedece.
+
+---
+
+## 17. ESTRATÉGIA DE CRIPTOGRAFIA
+
+1. **Backup:** AES-256-GCM por chunk com nonce 96 bits `backupId(32) || chunkIndex(64)`; AAD = `version || backupId || chunkIndex || plaintextLength || manifestHash`; marcador final autenticado `FINAL(totalChunks, totalBytes)`.
+2. **Chave de conteúdo:** aleatória por backup (256 bits), envelopada por DPAPI CurrentUser ou por chave derivada de senha no modo portátil.
+3. **KDF portátil:** Argon2id, salt 128 bits, parâmetros mínimos calibrados (~1 s, 256 MiB no hardware de referência); nunca armazenar senha; usar `Konscious` ou fork mantido.
+4. **Biblioteca:** Tink port ou Enigma.DataEncryption; **proibida implementação própria** de AEAD/chunking.
+5. **Manifesto:** autenticado com a mesma chave de conteúdo; contém `backupId`, `profileId`, `formatVersion`, `hashes`, `entryCount`, `totalSize`, `createdUtc`.
+6. **Rejeição de downgrade de formato:** `formatVersion` monotônica; versão mais nova não abre em build antigo sem migração explícita.
+7. **Testes:** KAT por operação; nonce único; bit-flip; truncamento; reordenação de chunks; senha errada; usuário diferente; backup de outro perfil.
+
+---
+
+## 18. ESTRATÉGIA DE BACKUP E RECUPERAÇÃO
+
+### 18.1 Pipeline de backup
+
+```
+1. Validar perfil CLOSED (ou quiescente comprovado)
+2. Criar journal: BACKUP_STARTED(profileId, backupId, manifestTempPath)
+3. Streaming: ler arquivo → chunk → encrypt(AEAD) → escrever em staging
+4. Calcular hashes por arquivo e total
+5. Escrever manifesto autenticado em staging
+6. fsync do staging
+7. Revalidar perfil ainda CLOSED (RACE-01)
+8. Publicação atômica: rename staging → final
+9. Journal: BACKUP_COMMITTED(backupId, finalPath, manifestHash)
+10. Limpar staging; manter journal por N dias
+```
+
+### 18.2 Pipeline de restore
+
+```
+1. Autenticar manifesto integralmente (sem escrever nada antes)
+2. Validar limites: entradas, tamanho expandido, razão, profundidade
+3. Validar caminhos: sem traversal, ADS, reparse, nomes reservados
+4. Journal: RESTORE_STARTED(profileId, backupId, stagingPath)
+5. Extrair para staging no mesmo volume; verificar hash por arquivo
+6. Revalidar perfil destino: ownership marker + não recriado externamente
+7. Swap atômico: mover perfil atual para .old, staging → perfil
+8. Journal: RESTORE_COMMITTED; manter .old até verificação
+9. Health check pós-restore; se falhar, rollback .old
+```
+
+### 18.3 Cenários de falha obrigatórios
+
+- Interrupção após journal `BACKUP_STARTED` e antes do commit → startup deve limpar staging e marcar `ABORTED`.
+- Disco cheio no meio do streaming → abortar, journal `FAILED`, staging removido, original intacto.
+- Arquivo bloqueado durante leitura → retry limitado, depois `FAILED` com caminho do arquivo.
+- Usuário diferente tenta restaurar backup DPAPI → `AUTH_FAILED`, sem escrita.
+- Backup de outro perfil → `PROFILE_MISMATCH`, recusar.
+- Zip bomb / alta razão de compressão → `LIMIT_EXCEEDED`, recusar antes de extrair.
+
+---
+
+## 19. ESTRATÉGIA DE INTERFACE E EXPERIÊNCIA DO USUÁRIO
+
+### 19.1 Princípios
+
+1. **Nunca mostrar sucesso fictício.** Cada estado (`OPEN`, `CLOSED`, `STARTING`, `UNKNOWN`, `ISOLATION_UNPROVEN`) deve vir de evidência verificável.
+2. **Isolamento não comprovado é visível.** Se G0.5 não passou, a UI mostra banner persistente: “Isolamento de múltiplos perfis não comprovado nesta versão do Claude. Backup/restore só com perfis fechados.”
+3. **Ações destrutivas exigem dupla confirmação:** exclusão de dados requer digitar o nome do perfil e, se não houver backup `VALID` recente, confirmação extra.
+4. **Progresso real com cancelamento seguro:** operações longas mostram etapa atual, bytes transferidos e botão Cancelar que só aborta em ponto seguro (entre chunks).
+5. **Acessibilidade:** todos os controles com `AutomationProperties.Name`; navegação por Tab; foco visível; contraste AA; teste com Narrator e teclado no gate de UX.
+
+### 19.2 Critérios de aceite visuais
+
+- Screenshot real em 100%, 150% e 200% DPI, tema claro e escuro.
+- Teste de janela pequena (1024×700) sem clipping de ações primárias.
+- Teste com Narrator: todas as ações principais alcançáveis e anunciadas.
+- Nenhum botão inerte: todo botão visível tem handler ou está desabilitado com tooltip explicando por quê.
+
+---
+
+## 20. ESTRATÉGIA DE PERFORMANCE
+
+| Métrica | Meta | Método | Hardware de referência |
+|---|---|---|---|
+| Startup p95 | ≤ 3 s com 10 perfis | ETW `EventSource` do primeiro evento ao `MainWindow.Loaded`; 30 amostras | 4 vCPU, 8 GB RAM, SSD SATA |
+| Feedback de ação | ≤ 200 ms | Stopwatch do clique ao primeiro frame de feedback | Mesmo |
+| Memória do gerenciador | ≤ 256 MiB incremento durante backup de 10 GB | Contador de working set do processo do gerenciador, separado do Claude | Mesmo |
+| CPU durante backup | ≤ 25% de um núcleo em média | Contador de processo | Mesmo |
+| Cancelamento | ≤ 2 s entre chunks | Tempo do clique em Cancelar até journal `ABORTED` | Mesmo |
+
+**Nota:** medir o gerenciador separadamente do Claude é obrigatório; o plano já diz isso, mas falta o método.
+
+---
+
+## 21. ESTRATÉGIA DE TESTES E HOMOLOGAÇÃO
+
+### 21.1 Pirâmide
+
+- **Unitários (Domain + Application):** invariantes de `ProfileId`, validação de manifesto, cálculo de nonce, política de retenção. Sem I/O.
+- **Integração (Infrastructure):** filesystem atômico, DPAPI, journal, locks, processo real em VM.
+- **Comportamentais (Pester + .NET):** CLI e GUI via UI Automation; não substituir comportamento por teste de string.
+- **E2E:** instalação em VM limpa, criação de dois perfis, abertura simultânea, backup, restore, uninstall, upgrade.
+- **Segurança:** path traversal, ZIP adversarial, command injection, ADS, reparse, bit-flip, truncamento, senha errada, usuário diferente.
+- **Fault injection:** disco cheio, arquivo bloqueado, crash entre chunk e commit, energia simulada por kill.
+- **Concorrência:** abertura externa durante backup (`RACE-01`), dois backups simultâneos, restore enquanto updater roda.
+- **Performance:** conforme §20.
+- **Acessibilidade:** Narrator + teclado + contraste + DPI.
+
+### 21.2 Test oracle para isolamento
+
+Não basta “abrir duas instâncias e ver se funciona”. O critério deve ser:
+1. Perfil A logado na conta A; perfil B logado na conta B.
+2. Fechar ambos; reabrir ambos; cada um mantém sua conta.
+3. Aguardar 10 minutos com ambos abertos; nenhuma troca de conta.
+4. Reiniciar o Claude em um perfil; o outro não é afetado.
+5. Verificar que cookies/tokens de A não aparecem no diretório de B (hash de arquivos sensíveis diferentes).
+
+### 21.3 Homologação mínima
+
+- Windows 11 23H2+ x64 e ARM64 (se disponível).
+- Windows 10 22H2 somente se o Claude oficialmente suportar; registrar build exato.
+- Claude Desktop versão alvo e versão anterior, obtidas legitimamente.
+- VM limpa + upgrade sobre RC5 + perfil importado do upstream.
+- Nenhum `skip` silencioso; `NOT_EXECUTED != PASS`.
+
+---
+
+## 22. ESTRATÉGIA DE INSTALAÇÃO E DISTRIBUIÇÃO
+
+1. **Inno Setup**, instalação por usuário em `%LOCALAPPDATA%\Programs\DZ23\ClaudeAccountManager`.
+2. **Uma única fonte de verdade** para o diretório instalado; evitar duplicação de staging permanente.
+3. **Upgrade:** detectar versão anterior, preservar `%LOCALAPPDATA%\DZ23\Profiles`, `Config`, `Backups`; nunca sobrescrever dados do usuário.
+4. **Uninstall:** preserva `Profiles`, `Config` e `Backups` por padrão; opção explícita “remover todos os dados” com confirmação.
+5. **Códigos de saída documentados:** `0` sucesso, `1603` falha fatal, `3010` reboot necessário, etc.
+6. **Assinatura:** se certificado disponível, assinar EXE e componentes executáveis com timestamp RFC 3161; se não, rotular `UNSIGNED_TEST_BUILD` e não chamar de release assinada.
+7. **SBOM e hashes:** CycloneDX ou SPDX; SHA-256 de cada artefato.
+8. **SmartScreen:** não prometer ausência; documentar que reputação depende de assinatura e histórico.
+
+---
+
+## 23. ESTRATÉGIA DE ATUALIZAÇÃO SEGURA
+
+1. **Manifesto assinado** com `version` monotônica, `channel`, `arch`, `size`, `sha256`, `url`, `validUntil`, `minVersion`, `keyId`.
+2. **Raiz de confiança embutida** no binário; nunca aceitar chave do mesmo download.
+3. **TUF ou TUF-like:** se TUF .NET for adotado, usar root/timestamp/snapshot/targets; se não, implementar freshness e anti-rollback com estado local assinado.
+4. **Anti-downgrade:** `version >= installedVersion`; rollback operacional é permitido apenas para versão **já assinada e conhecida**, com registro de que é rollback, não downgrade remoto.
+5. **Freeze attack:** rejeitar manifesto com `validUntil` no passado.
+6. **Mix-and-match:** verificar que `snapshot` e `targets` pertencem à mesma versão; hash do manifesto no AAD do download.
+7. **Staging protegido:** download em `%LOCALAPPDATA%\DZ23\Staging` com ACL; validar Authenticode com cadeia, EKU `Code Signing`, timestamp e revogação **antes** de executar.
+8. **Health check pós-update:** iniciar app em modo `--health-check`; se falhar, rollback para versão anterior.
+9. **Sem endpoint real:** estado `UPDATE_UNAVAILABLE`, não fingir atualização.
+
+---
+
+## 24. ESTRATÉGIA DE ORQUESTRAÇÃO DE AGENTES
+
+### 24.1 Papéis e handoff artifacts
+
+| Papel | Entrada | Saída | Critério de handoff |
+|---|---|---|---|
+| Arquiteto Windows | Baseline + G0.5 | ADRs, diagrama de camadas | ADRs revisados; G0.5 decidido |
+| Eng. C#/.NET | ADRs | Núcleo + testes unitários | `dotnet test` verde; cobertura de invariantes |
+| Security/Cripto | ADR de criptografia | Módulo de cifra + KAT | KAT passa; nonce único testado |
+| QA/E2E | Build | Matriz de testes executada | Evidência por teste; sem skip silencioso |
+| Revisor independente | Diff + invariantes | Relatório adversarial | Falha reproduzida ou `NO_CRITICAL_FINDING` com justificativa |
+
+### 24.2 Fallback sem subagentes
+
+Se não houver subagentes: executar papéis sequencialmente, mas **a revisão independente usa contexto limpo** — o revisor recebe apenas diff, requisitos e checklist, não o histórico de raciocínio do implementador. Registrar `SELF_REVIEW_LIMITED` se a separação não for possível.
+
+### 24.3 Checkpoint e retomada
+
+`CHECKPOINT.json` após cada fase e antes de bloqueio; validação de hash na retomada; `PROGRESS.md` com tentativas e progresso material.
+
+---
+
+## 25. MATRIZ DE RISCOS
+
+| ID | Risco | P | I | Sev | Mitigação | Dono | Gate |
+|---|---|---|---|---|---|---|---|
+| R-01 | Isolamento não comprovado na versão alvo | A | C | **P0** | G0.5; escopo reduzido se falhar | Arquiteto | G0.5 |
+| R-02 | Nonce reuse em backup | B | C | **P0** | ADR + KAT + rekey | Cripto | G2 |
+| R-03 | Restore sobrescreve perfil externo | M | A | P1 | Journal + ownership marker + RACE-02 | Backend | G2 |
+| R-04 | Updater aceita metadata cruzada | M | A | P1 | TUF/TUF-like + testes | DevSecOps | G4 |
+| R-05 | Uninstall apaga perfis | B | A | P1 | Preservação padrão + teste VM | Instalador | G5 |
+| R-06 | Logs vazam segredos | M | A | P1 | Sanitização + canário | Security | G6 |
+| R-07 | ZIP traversal no restore | M | A | P1 | Rejeição + ZIP adversarial | Security | G2 |
+| R-08 | TOCTOU em caminho | M | M | P2 | Handles + revalidação | Backend | G2 |
+| R-09 | Argon2id fraco | B | M | P2 | Mínimo calibrado | Cripto | G2 |
+| R-10 | MCP/extensões compartilhados | A | M | P1 | Matriz de compatibilidade + UI | Arquiteto | G1/G3 |
+| R-11 | CI não cobre Win10 real | A | M | P1 | Homologação manual | QA | G6 |
+| R-12 | Release não assinada chamada de assinada | B | A | P1 | Gate binário `UNSIGNED_TEST_BUILD` | Release | G7 |
+
+---
+
+## 26. MATRIZ DE PRIORIDADES
+
+| Prioridade | IDs de proposta | Prazo relativo |
+|---|---|---|
+| **P0** | P0-01 (G0.5), P0-02 (Gates), P0-03 (ADR cripto) | Antes de G1 |
+| **P1** | P1-04 (matriz compat), P1-05 (RACE-01), P1-06 (TUF), P1-07 (importador), P1-G01 (checkpoint), P1-G02 (capacidades), P1-G03 (progresso material) | G1–G4 |
+| **P2** | P2-08 (performance), P2-G04 (orçamento), P2-G05 (review mode), importação, retenção | G5–G7 |
+| **P3** | Health check pós-restore, botão reproduzir isolamento, diagnóstico read-only | Pós-release |
+
+---
+
+## 27. MATRIZ DE DEPENDÊNCIAS EXTERNAS
+
+| ID | Dependência | Necessária para | Responsável | Como desbloquear | Se ausente |
+|---|---|---|---|---|---|
+| D-01 | VM Windows 11 + Windows 10 suportado | G0.5, G6, G7 | Proprietário/DevOps | Provisionar VM com snapshots | `BLOCKED_BY_EXTERNAL_DEPENDENCY`; continuar trabalho independente |
+| D-02 | Claude Desktop instalado (MSIX) em versão alvo | G0.5, E2E | Proprietário | Instalar oficialmente; registrar versão/hash | Bloqueia prova de isolamento; escopo reduzido |
+| D-03 | Duas contas Claude autorizadas descartáveis | G0.5, testes de login | Proprietário | Criar contas de teste; nunca usar contas reais | Bloqueia E1/E2; registrar |
+| D-04 | Certificado de code signing | G5/G7 assinatura | Proprietário | Adquirir EV/OV ou usar certificado de teste rotulado | Release `UNSIGNED_TEST_BUILD`; não chamar de assinada |
+| D-05 | Endpoint oficial de update | G4 produção | Proprietário/DevOps | Provisionar storage + CDN + TUF repo | Implementação com fixtures rotuladas; `UPDATE_UNAVAILABLE` |
+| D-06 | Acesso ao upstream GitHub | G0 comparação | Agente (se internet) | Clonar e comparar | Registrar como `VERIFICAÇÃO FUTURA` se offline |
+
+---
+
+## 28. SEQUÊNCIA RECOMENDADA DE IMPLEMENTAÇÃO (REVISADA)
+
+```
+G0   Inventário, baseline, hashes, threat model, ADRs iniciais
+G0.5 PROVA DE ISOLAMENTO (E1/E2/E3) ──► decisão de escopo
+     ├─ Se E1/E2 PASSAM: seguir para G1 com múltiplos perfis
+     └─ Se E1/E2 FALHAM: escopo reduzido formal; G1 sem multi-perfil
+G1   Núcleo: ProfileId, config atômica, locks, journal, processos, CLI/GUI unificadas
+G2   Backup/restore: ADR cripto, streaming AEAD, DPAPI/portátil, RACE-01/02, fault injection
+G3   UX + integração CLI/GUI: estados reais, acessibilidade, isolamento visível
+G4   Updater: TUF/TUF-like, anti-downgrade, freeze/mix-and-match, staging, rollback
+G5   Instalador: Inno Setup, upgrade RC5, uninstall preservando dados, assinatura se D-04
+G6   Homologação: Win10/11 real, E2E, segurança, performance, acessibilidade, SBOM
+G7   Revisão independente, reteste, release notes, hashes, parecer final
+```
+
+**Mudança principal:** G0.5 é um **gate de decisão**, não uma tarefa opcional. Nenhuma linha de backup ou UX multi-perfil deve ser escrita antes da decisão de escopo baseada em evidência.
+
+---
+
+## 29. CRITÉRIOS OBJETIVOS DE APROVAÇÃO 10/10
+
+### 29.1 Gates de veto (todos PASS, sem exceção)
+
+| Gate | Critério | Evidência |
+|---|---|---|
+| **V-01 Isolamento** | E1/E2 passam com sessão independente após reinício; ou escopo reduzido formalmente aprovado | Logs, hashes, versão Claude, captura com timestamp |
+| **V-02 Integridade de backup** | 100% dos arquivos restaurados com hash correspondente em todos os cenários de fault injection | Relatório de teste com contagens; zero perda |
+| **V-03 Autenticação de restore** | Nenhuma escrita antes de autenticar manifesto integralmente; bit-flip/truncamento rejeitados | Teste com backup adulterado; journal mostra `ABORTED` antes de escrita |
+| **V-04 Updater** | Rejeita manifesto expirado, adulterado, downgrade e metadata cruzada | Matriz de testes negativos com resultados |
+| **V-05 Uninstall** | Preserva `Profiles`, `Config`, `Backups` por padrão; remoção explícita confirmada | Teste em VM limpa com hashes antes/depois |
+| **V-06 Segurança** | Zero achado crítico/alto aberto; médio com mitigação e aceite | Relatório de análise estática + revisão manual |
+| **V-07 Windows real** | Testes executados em Win10/11 reais, não apenas CI | Logs com build do SO; screenshots |
+| **V-08 Acessibilidade** | Teclado + Narrator + contraste + DPI 100–200% verificados | Checklist assinado; gravação ou captura |
+| **V-09 Logs sanitizados** | Strings canário ausentes dos logs | Grep no log final; teste automatizado |
+| **V-10 Assinatura** | Release assinada com timestamp **ou** explicitamente `UNSIGNED_TEST_BUILD` | Hashes e status de assinatura no release notes |
+| **V-11 Revisão independente** | Falha reproduzida ou `NO_CRITICAL_FINDING` com contexto separado | Relatório de revisão com `reviewMode` |
+| **V-12 Rollback documentado e testado** | Procedimento de rollback de update/restore executado com sucesso | Log de rollback; estado final verificado |
+
+### 29.2 Camada de qualidade (0–100, só após todos os V passarem)
+
+Manter os pesos do plano (funcionalidade 20, isolamento 20, backup 15, updater 15, UX 10, qualidade 15, docs 5), mas **nota final = mínimo da qualidade entre os gates aprovados**; qualquer gate FAIL força `NOT_RELEASE_READY` independentemente da qualidade.
+
+---
+
+## 30. CHECKLIST DE VERIFICAÇÃO FUTURA DO CÓDIGO-FONTE
+
+Itens que **não podem ser avaliados sem o ZIP/RC5** e devem ser verificados na primeira sessão com código:
+
+1. `VERIFICAÇÃO FUTURA` — O RC5 usa `--user-data-dir`? Se sim, há fallback para versões que ignoram o flag? Onde está o código de detecção?
+2. `VERIFICAÇÃO FUTURA` — O backup RC5 cria ZIP temporário em claro? Onde e por quanto tempo? Há limpeza em falha?
+3. `VERIFICAÇÃO FUTURA` — A verificação Authenticode usa `WinVerifyTrust` com política de revogação ou apenas `Get-AuthenticodeSignature` superficial?
+4. `VERIFICAÇÃO FUTURA` — O limite de 64 MiB está hardcoded? Onde? Há streaming real ou carrega tudo em memória?
+5. `VERIFICAÇÃO FUTURA` — Como o RC5 identifica processo? Apenas PID ou PID+creationTime+path?
+6. `VERIFICAÇÃO FUTURA` — O Inno Setup atual tem desinstalador? A ausência de desinstalador declarada nas RC5-NOTES é real?
+7. `VERIFICAÇÃO FUTURA` — Há duplicação de diretórios de instalação? Onde?
+8. `VERIFICAÇÃO FUTURA` — O `Behavior.Tests.ps1` testa apenas caminhos/capacidade? Há testes de isolamento real?
+9. `VERIFICAÇÃO FUTURA` — Há locks? Qual o escopo? Há journal?
+10. `VERIFICAÇÃO FUTURA` — O CI usa ações fixadas por SHA? Há dependências sem versão?
+11. `VERIFICAÇÃO FUTURA` — Há secrets no repositório ou nos logs de CI?
+12. `VERIFICAÇÃO FUTURA` — A licença MIT e atribuições do upstream estão preservadas?
+13. `VERIFICAÇÃO FUTURA` — Há tratamento de reparse points/junctions no restore?
+14. `VERIFICAÇÃO FUTURA` — Há sanitização de logs? Quais campos são logados?
+15. `VERIFICAÇÃO FUTURA` — O updater existe em RC5? Se sim, verifica assinatura com raiz provisionada ou pin do próprio download?
+
+---
+
+## 31. CONDIÇÕES DE PARADA E CONCLUSÃO
+
+| Estado | Condição | O que entregar |
+|---|---|---|
+| **RELEASE_READY** | Todos os 12 gates V PASS; qualidade ≥ meta; assinatura real; updater real validado; revisão independente; documentação completa | ZIP fonte, EXE assinado, SHA-256, SBOM, manual, rollback |
+| **CODE_COMPLETE** | Implementação de todos os requisitos existe; **todos os testes executáveis disponíveis passam**; gates externos (assinatura, endpoint, Win10) pendentes e documentados | ZIP fonte + relatório de gates pendentes; **não** chamar de release |
+| **READY_FOR_CONTROLLED_TESTING** | Build e checks disponíveis aprovados; homologação real pendente | Pacote de teste rotulado; lista de testes pendentes |
+| **NOT_RELEASE_READY** | Qualquer gate V FAIL ou requisito de implementação ausente | Relatório de falhas e próximo experimento |
+| **BLOCKED_BY_EXTERNAL_DEPENDENCY** | Falta VM, conta, certificado, endpoint ou incompatibilidade externa comprovada; **não há trabalho independente útil restante** | `BLOCKERS.md` com responsável, ação e evidência necessária |
+| **PAUSED_BY_BUDGET** | Limite de sessão/tokens/tempo atingido; checkpoint válido | `CHECKPOINT.json` + próximo passo verificável |
+
+**Regra:** nunca declarar `RELEASE_READY` com qualquer gate V FAIL. Nunca declarar `CODE_COMPLETE` se algum requisito de implementação não existe. Nunca chamar `UNSIGNED_TEST_BUILD` de release assinada.
+
+---
+
+## 32. PARECER FINAL INDEPENDENTE
+
+**Parecer: REVISÃO NECESSÁRIA.**
+
+O PLANO MASTER V1.0 e o GOAL MASTER V1.0 são **acima da média** e demonstram maturidade real em segurança, recuperação e disciplina de evidências. A base conceitual é boa o suficiente para não recomeçar do zero.
+
+Mas **não estão prontos para execução em larga escala** por três razões objetivas:
+
+1. **P0 de isolamento:** o plano constrói multi-perfil, backup por perfil e UX de “abrir todos” sem primeiro **falsificar** a hipótese de que o Claude Desktop na versão alvo permite isolamento efetivo. A evidência pública de que `--user-data-dir` pode ser ignorado em MSIX recente torna isso um risco existencial, não um detalhe. **G0.5 é obrigatório antes de G1.**
+2. **Rubrica não executável:** a metodologia 10/10 permite média compensatória e não lista gates de veto. **Os 12 gates V propostos devem substituir a rubrica atual** como camada de aprovação.
+3. **GOAL sem protocolo de continuidade:** `CHECKPOINT.json`, definição de progresso material, matriz de capacidades e distinção entre revisão independente e auto-revisão limitada são necessários para que o GOAL funcione em projetos de longa duração e em harnesses com contexto limitado.
+
+**Recomendação ao proprietário:** incorporar P0-01, P0-02, P0-03, P1-04 a P1-07 e P1-G01 a P1-G03 ao PLANO V2.0 e ao GOAL V2.0 antes de autorizar G1. Com essas mudanças, o planejamento passa de **7,4/10** e **8,1/10** para uma base plausível de **9,0+/10**; o 10/10 final continua dependendo de execução, testes reais e evidências, e **não pode ser atribuído nesta etapa**.
+
+**Decisão final cabe ao proprietário.** Esta auditoria não executou testes, não inspecionou o ZIP RC5 e não declara nenhuma funcionalidade implementada.
+
+---
+
+**Fim do relatório.**
+**Classificação das informações:** FATOS DOCUMENTADOS (documentos fornecidos e fontes públicas citadas); CONTRADIÇÕES IDENTIFICADAS (6.1, 6.2); LACUNAS DE PLANEJAMENTO (7.x, 8.x); RISCOS TÉCNICOS (§9); HIPÓTESES A VALIDAR (G0.5); RECOMENDAÇÕES (§10–§11); DEPENDÊNCIAS EXTERNAS (§27); VERIFICAÇÃO FUTURA DE IMPLEMENTAÇÃO (§30).

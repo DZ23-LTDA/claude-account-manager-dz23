@@ -1,0 +1,589 @@
+================================================================================
+AUDITORIA INDEPENDENTE E PROPOSTAS DE MELHORIAS
+CLAUDE ACCOUNT MANAGER DZ23 — META 10/10 VERIFICÁVEL
+================================================================================
+Data da auditoria: 11/12/2026
+IA responsável: Grok (xAI)
+Modo: Revisão independente — sem implementação, sem alteração de código
+Materiais analisados:
+  - GOAL_MASTER_CLAUDE_ACCOUNT_MANAGER_DZ23_V1.txt
+  - PLANO_MASTER_CLAUDE_ACCOUNT_MANAGER_DZ23_V1.txt
+  - Claude-Account-Manager-DZ23-2.5.0-RC5.zip (extraído e inspecionado integralmente)
+Ambiente de análise: Linux sandbox (sem Windows, sem Claude Desktop, sem certificado, sem execução de PowerShell 5.1/WPF/DPAPI/Inno Setup). Todos os achados de código são de análise estática + leitura de notas oficiais do RC5. Nenhum teste runtime Windows foi executado nesta auditoria.
+
+================================================================================
+1. RESUMO EXECUTIVO
+================================================================================
+O projeto DZ23 parte de uma base útil (VinguardCP/claude-desktop-multi-account-windows) e adiciona hardening real: identidade GUID, locks de arquivo, validação de reparse points, manifestos SHA-256, configuração atômica e GUI WPF básica. RC5-NOTES.md e SECURITY.md são honestos sobre limitações (ZIP temporário em claro, DPAPI CurrentUser com limite 64 MiB, corrida residual, updater desativado, instalador não compilado/assinado, zero testes Windows executados).
+
+O PLANO MASTER V1.0 é ambicioso, bem estruturado em fases e alinhado a princípios corretos de segurança (streaming autenticado, anti-downgrade, isolamento realista, critérios 10/10 verificáveis). Porém contém contradições, requisitos parcialmente impossíveis contra aplicativo não cooperativo, e ainda trata decisões técnicas como “propostas” sem ADRs formais aprovados.
+
+O GOAL MASTER V1.0 é forte em disciplina de evidência, prevenção de falsos positivos e ciclo AUDITAR→ENTREGAR, mas é excessivamente prescritivo em orquestração de “subagentes” que podem não existir, e não fornece checkpoints de contexto suficientemente portáveis entre sessões/IAs diferentes.
+
+O código RC5 (principalmente claude-contas.ps1 ~2079 linhas + GUI 181 linhas) demonstra maturidade relativa em validação de caminhos e locks, mas ainda apresenta:
+  - Criptografia de backup frágil (DPAPI sobre ZIP completo em memória + limite arbitrário).
+  - Limite rígido de 9 slots.
+  - Updater e instalador Inno Setup incompletos.
+  - Cobertura de testes Pester mínima e não executada em Windows.
+  - Isolamento limitado a “verificar se está fechado + locks cooperativos”, sem garantia contra lançamento externo.
+
+Nota global atual (média ponderada de evidência): PLANO 7,2 | GOAL 7,5 | CÓDIGO RC5 5,8.
+Nenhum componente atinge 10/10. O produto não está RELEASE_READY. Está em estágio CODE_PARTIAL + DOCUMENTATION_STRONG, com bloqueios externos reais (Windows host, certificado Authenticode, canal de update, contas de teste autorizadas).
+
+Parecer: REVISÃO NECESSÁRIA antes de execução autônoma em larga escala. O plano e o goal devem ser consolidados em V2.0 incorporando as correções P0/P1 listadas abaixo.
+
+================================================================================
+2. NOTA ATUAL DO PLANO MASTER (0-10)
+================================================================================
+Nota: 7,2 / 10
+
+Justificativa baseada em evidência:
++ Estrutura de fases F0–F7 coerente e dependências explícitas.
++ Threat model STRIDE mencionado e riscos residuais de isolamento reconhecidos honestamente.
++ Critérios de 10/10 com rubrica ponderada e distinção CODE_COMPLETE / READY_FOR_CONTROLLED_TESTING / RELEASE_READY.
++ Exigência de evidência, hashes, matriz de rastreabilidade e proibição de “RC cosméticas”.
++ Proposta criptográfica (AES-256-GCM streaming + AAD + DPAPI envelope) tecnicamente superior ao RC5.
+- Decisões de arquitetura (manter PowerShell/WPF vs migrar para C#/.NET) ainda são “propostas”, não ADRs aprovados.
+- Requisitos de isolamento absoluto contra Claude externo não cooperativo são formulados de forma ambígua (o plano reconhece a limitação, mas o backlog G3 ainda pede “garantia” implícita em alguns trechos).
+- Metas de performance (p95 ≤ 3s, backup ≤ 256 MiB incremento) não possuem hardware de referência definido nem baseline medido.
+- Instalador e assinatura dependem de certificado externo sem plano de fallback explícito para “CODE_COMPLETE sem assinatura”.
+- Ausência de matriz de rastreabilidade requisito→teste→evidência já preenchida (apenas exigida).
+- Não há inventário completo de divergências entre documentação histórica e RC5 real.
+
+================================================================================
+3. NOTA ATUAL DO GOAL MASTER (0-10)
+================================================================================
+Nota: 7,5 / 10
+
+Justificativa:
++ Ciclo obrigatório AUDITAR→ENTENDER→PLANEJAR→IMPLEMENTAR→TESTAR→INSPECIONAR→CORRIGIR→RETESTAR→ENTREGAR é excelente.
++ Proibição explícita de declarar 10/10 sem gates, de remover testes, de engolir exceções e de criar RCs cosméticas.
++ Estados de tarefa bem definidos (NOT_STARTED … BLOCKED_BY_EXTERNAL_DEPENDENCY).
++ Exigência de STATUS.md, REQUIREMENTS.md, DECISIONS.md, BLOCKERS.md.
++ Tratamento de bloqueios externos e checkpoints quando contexto se esgota.
+- Assume orquestração de “especialistas / subagentes” que a maioria dos harnesses (Cursor, Claude Code, Codex, Gemini CLI) não possui de forma real; o fallback “executar papéis sequencialmente” existe, mas não é operacionalizado com templates de prompt por papel.
+- “Pergunte no início apenas decisões essenciais” é bom, mas a lista de decisões essenciais (ambiente de homologação, autorização para operações sensíveis, certificado) não está formalizada como checklist de entrada.
+- Continuity entre sessões depende de arquivos de status, mas não especifica formato mínimo de checkpoint (hash do tree, última fase, lista de testes falhos, próximo experimento).
+- Não prevê explicitamente “modo somente leitura / revisor” quando o agente recebe apenas documentos (embora o GOAL diga “Se receber apenas documentos, atuar como revisor”).
+- Backlog G0–G7 é útil, mas mistura requisitos de implementação com requisitos de evidência sem IDs estáveis.
+
+================================================================================
+4. NOTA ATUAL DO CÓDIGO RC5 (0-10)
+================================================================================
+Nota: 5,8 / 10
+
+Justificativa (análise estática + notas oficiais):
+Arquivos principais:
+  claude-contas.ps1          2079 linhas (núcleo)
+  claude-contas-gui.ps1       181 linhas (WPF)
+  install.ps1                 145 linhas
+  installer/DZ23.iss           24 linhas (fonte Inno Setup incompleta)
+  tests/Behavior.Tests.ps1     30 linhas
+  tests/Release.Tests.ps1     185 linhas
+  tools/Get-SignedUpdate.ps1   17 linhas
+  .github/workflows/windows-ci.yml
+
+Pontos fortes observados:
+- Identidade GUID em principal e contas extras (migração presente).
+- Escrita atômica de contas.json com lock exclusivo + backup .bak.
+- Validação de reparse points em cadeia de ancestrais (Test-PathChainHasReparsePoint).
+- Manifesto v3 de backup com SHA-256 por arquivo + tamanho + GUID de perfil.
+- Serialização de operações de perfil via locks de arquivo.
+- Verificação de fechamento de perfil antes de backup/restore/remoção.
+- Fail-closed em configuração malformada.
+- RC5-NOTES.md e SECURITY.md documentam honestamente as limitações.
+
+Defeitos e riscos comprovados por código + notas:
+1. Protect-BackupFile / Open-ProtectedBackup (linhas ~815-831):
+   - Lê o ZIP inteiro em memória, aplica DPAPI CurrentUser, grava .dzbackup.
+   - Limite hardcoded 67108864 bytes (64 MiB) compactados.
+   - ZIP temporário em claro no disco durante a criação (RC5-NOTES confirma).
+   - Sem streaming, sem AES-GCM, sem AAD, sem modo portátil com senha.
+   - Restauração também em memória.
+   Severidade: ALTA (perda de dados / exposição / limitação artificial).
+
+2. $MaxNumero = 9 (linha 86) — limite arbitrário de slots ainda presente; plano exige remoção com migração e testes.
+
+3. Updater: $REPO e $REPO_RAW vazios; Get-SignedUpdate.ps1 é apenas download + Authenticode manual; canal automático desativado; sem anti-downgrade, sem manifesto assinado, sem pin de produção provisionado.
+
+4. installer/DZ23.iss: 24 linhas, sem desinstalador completo, não compilado, não assinado. install.ps1 faz instalação por script.
+
+5. Testes: Behavior.Tests.ps1 cobre principalmente caminhos e capacidade de slots; nenhum teste de isolamento real, concorrência, fault-injection de backup, DPAPI, WPF ou Claude Desktop. CI usa windows-latest; RC5-NOTES declara zero testes Windows executados.
+
+6. Isolamento: locks cooperativos + Assert-ProfileClosed. Janela de corrida com lançamento externo do Claude permanece (documentada). Não há monitoração de criação de processos durante a janela crítica além de rechecks.
+
+7. GUI: XAML embutido, estados limitados, sem MVVM claro, sem acessibilidade completa verificada, sem tema escuro, DPI não testado.
+
+8. Ausência de SBOM, de hashes de release assinados, de política de retenção de logs, de journal de transação persistente além dos locks.
+
+Score detalhado aproximado (rubrica do plano):
+  Funcionalidade          12/20
+  Isolamento/Segurança     9/20
+  Backup/Recuperação       7/15
+  Atualização/Distribuição 3/15
+  UX/Acessibilidade        5/10
+  Qualidade/Testes         4/15
+  Docs/Manutenção          4/5
+  Total aproximado        44/100 → 5,8/10 após normalização e penalidade por ausência de evidência runtime.
+
+================================================================================
+5. PONTOS POSITIVOS QUE DEVEM SER PRESERVADOS
+================================================================================
+- Licença MIT e atribuição ao upstream VinguardCP.
+- Uso de --user-data-dir e do alias claude-desktop.exe (resistente a atualizações MSIX).
+- Identidade estável por GUID independente do nome exibido.
+- Validação rigorosa de caminhos (canonicalização, reparse, overlap, reserved names).
+- Configuração atômica com lock e backup.
+- Manifesto de backup com hashes por arquivo (v3).
+- Fail-closed em config corrompida.
+- Documentação de riscos residuais em SECURITY.md e RC5-NOTES.md (honestidade).
+- Suporte bilíngue PT-BR/EN.
+- Skill Claude Code e CLI compatíveis.
+- Proibição explícita de contornar autenticação, capturar tokens ou modificar binários Claude.
+- Distinção clara entre “status inferido de logs” e verificação live de sessão.
+
+================================================================================
+6. ERROS E CONTRADIÇÕES ENCONTRADOS
+================================================================================
+C1. PLANO §5 vs RC5: plano exige “streaming sem ZIP temporário em claro”; RC5 cria ZIP temporário em claro e só depois aplica DPAPI. Documentação antiga (SECURITY.md) ainda fala de “backup ZIPs não criptografados” em trechos, enquanto RC5-NOTES fala de .dzbackup.
+
+C2. PLANO §4 vs GOAL G3: ambos reconhecem que exclusão mútua absoluta contra app não cooperativo é impossível, mas o backlog ainda usa linguagem de “garantia” em alguns itens. Risco de implementação excessiva ou de falsa alegação.
+
+C3. Limite de slots: plano exige remover limite arbitrário de 9; código ainda tem $MaxNumero = 9 e validação correspondente.
+
+C4. Instalador: plano exige EXE profissional com upgrade/repair/uninstall; ISS atual é mínimo e sem desinstalador; install.ps1 é o caminho real.
+
+C5. Testes: plano exige matriz completa incluindo Windows 10 builds suportados; CI só windows-latest; Behavior.Tests cobre quase só capacidade.
+
+C6. GOAL assume subagentes reais; a maioria dos ambientes de execução não os tem. Fallback sequencial existe, mas sem templates.
+
+C7. Metas de performance sem hardware de referência nem baseline medido no RC5.
+
+C8. Documentação histórica (CHANGELOG, BUILD-REPORT, README) descreve versões anteriores; RC5-NOTES avisa para não confiar nelas, mas o inventário de divergências ainda não foi feito formalmente.
+
+================================================================================
+7. LACUNAS DO PLANO MASTER
+================================================================================
+L-P1. Ausência de ADRs formais já redigidos (stack, identidade, criptografia, processo, update, instalação). O plano lista os tópicos, mas não contém os documentos.
+
+L-P2. Matriz de rastreabilidade requisito→ID→teste→evidência→estado não existe como artefato; apenas é exigida.
+
+L-P3. Política de migração de backups legados (v1/v2/ZIP claro → envelope autenticado) não está detalhada com passos de rollback e critérios de aceite.
+
+L-P4. Critérios objetivos de “quiescente verificável” para backup/restore (quais processos, por quanto tempo, como detectar) estão vagos.
+
+L-P5. Estratégia de AppUserModelID / identidade de janela na taskbar (problema real de MSIX) não é tratada; projetos alternativos (GiovanniTrevisan etc.) mostram que isso é um diferencial de UX.
+
+L-P6. Plano de fallback quando certificado Authenticode ou endpoint de update não existem (CODE_COMPLETE vs RELEASE_READY) precisa de checklist explícito de artefatos.
+
+L-P7. Compatibilidade ARM64 e builds específicos de Windows 10 suportados pelo Claude não têm matriz de versão.
+
+L-P8. Observabilidade: formato de log estruturado, níveis, retenção, exportação sanitizada com preview de PII.
+
+L-P9. Acessibilidade: checklist WCAG/UI Automation concreto (não apenas “suportar Narrator”).
+
+L-P10. Decisão de manter PowerShell 5.1+WPF vs migrar núcleo para C#/.NET LTS não tem critérios de decisão mensuráveis (custo de teste, manutenibilidade, performance, distribuição).
+
+================================================================================
+8. LACUNAS DO GOAL MASTER
+================================================================================
+L-G1. Checklist de entrada obrigatório (ambiente Windows disponível? certificado? contas de teste? autorização de assinatura?) não formalizado.
+
+L-G2. Formato mínimo de checkpoint entre sessões (STATUS.md schema, hash do tree, lista de testes falhos com comando de reprodução, próximo experimento) não especificado.
+
+L-G3. Templates de prompt por papel (Arquiteto Windows, Security, QA, etc.) para execução sequencial quando não há subagentes reais.
+
+L-G4. Critério explícito de “progresso material” após três tentativas (o que conta como material).
+
+L-G5. Política de quando o agente deve parar e pedir decisão do proprietário vs continuar trabalho independente.
+
+L-G6. Inventário de ferramentas realmente disponíveis no harness atual (não assumir Git worktree, Pester, ISCC, SignTool, etc.).
+
+L-G7. Regra de “não inventar acesso” precisa de exemplo concreto (ex.: não afirmar que Claude está instalado se o path não foi verificado).
+
+================================================================================
+9. DEFEITOS E RISCOS DO CÓDIGO-FONTE RC5
+================================================================================
+Formato: [ID] Arquivo / Função / Evidência / Causa / Impacto / Severidade / Proposta / Teste / Aceite
+
+D01 — claude-contas.ps1 / Protect-BackupFile (≈815-824)
+  Evidência: ReadAllBytes do ZIP + ProtectedData.Protect + limite 64 MiB; RC5-NOTES confirma ZIP temporário em claro.
+  Causa: implementação de conveniência sem streaming.
+  Impacto: exposição de dados em disco, OOM em perfis grandes, limite artificial, impossibilidade de backup portátil.
+  Severidade: P0 (integridade e confidencialidade).
+  Proposta: substituir por envelope versionado AES-256-GCM por chunks + AAD (versão, backupId, índice, length) + chave envelopada DPAPI; modo portátil opcional com Argon2id/PBKDF2; sem ZIP claro; streaming com limite de memória configurável.
+  Teste: backup de perfil > 100 MiB, interrupção no meio, adulteração de chunk, senha errada, outro usuário, disco cheio.
+  Aceite: zero bytes em claro no disco durante criação; restauração autentica antes de qualquer escrita; memória pico medida < meta.
+
+D02 — claude-contas.ps1 / $MaxNumero = 9 e validações associadas
+  Evidência: linha 86, loops 2..9, throw quando > MaxNumero.
+  Impacto: limite arbitrário; plano exige remoção.
+  Severidade: P1.
+  Proposta: capacidade configurável (default razoável + aviso de recursos); migração de números existentes; ícones gerados dinamicamente.
+  Teste: criar 15 perfis, reiniciar, verificar GUIDs e atalhos.
+  Aceite: nenhum hard-limit de 9; documentação de limites reais de RAM/CPU.
+
+D03 — tools/Get-SignedUpdate.ps1 + $REPO vazio
+  Evidência: canal desativado; script só faz download + Authenticode manual.
+  Impacto: sem atualização automática segura.
+  Severidade: P1 (bloqueia RELEASE_READY).
+  Proposta: manifesto assinado (versão monotônica, canal, hash, URL, validade, chave id); raiz de confiança provisionada na instalação; anti-downgrade; staging + health-check + rollback; fixtures de teste rotuladas quando endpoint ausente.
+  Teste: manifesto expirado, hash errado, certificado não confiável, downgrade, rede offline.
+  Aceite: nenhum update aplicado sem verificação completa; estado “indisponível” explícito quando canal não configurado.
+
+D04 — installer/DZ23.iss (24 linhas) + ausência de desinstalador completo
+  Evidência: fonte mínima; RC5-NOTES: “Sem desinstalador nesta versão”.
+  Impacto: instalação não profissional; dados podem ser perdidos ou sobras.
+  Severidade: P1.
+  Proposta: ISS completo (ou WiX/MSIX justificado) com upgrade, repair, uninstall, preservação de perfis/backups por padrão, códigos de saída, silent mode documentado.
+  Teste: install → upgrade → repair → uninstall em VM limpa; verificar preservação de %LOCALAPPDATA%\ClaudeContas\backups e perfis.
+  Aceite: desinstalador oficial no Painel de Controle / Configurações; zero duplicação de diretórios.
+
+D05 — Isolamento / corrida residual
+  Evidência: RC5-NOTES e SECURITY.md; Assert-ProfileClosed + locks, mas lançamento externo não é bloqueado.
+  Impacto: backup inconsistente ou perda de dados se usuário abre Claude durante operação.
+  Severidade: P0 (integridade).
+  Proposta: monitorar criação de processos Claude durante janela crítica (WMI/ETW ou polling com identidade); abortar e limpar se conflito; documentar risco residual; opcional “modo quiescente estrito” que recusa operação se qualquer Claude estiver rodando.
+  Teste: iniciar Claude manualmente no meio do backup; verificar abort + ausência de arquivo parcial publicado.
+  Aceite: nenhuma publicação de backup quando processo Claude do perfil alvo é detectado após o início.
+
+D06 — Testes insuficientes
+  Evidência: Behavior.Tests.ps1 (30 linhas) focado em caminhos/slots; Release.Tests.ps1 mais amplo mas sem execução Windows comprovada.
+  Impacto: regressões não detectadas.
+  Severidade: P1.
+  Proposta: expandir para unit (funções puras), integração (filesystem/DPAPI/locks), E2E (install/uninstall), fault-injection, concorrência, UI Automation.
+  Teste: suite completa em Windows 10/11 x64 (e ARM64 se disponível) com JUnit output.
+  Aceite: zero falhas obrigatórias; cobertura de todos os requisitos P0/P1.
+
+D07 — GUI limitada
+  Evidência: XAML monolítico, 181 linhas, estados básicos.
+  Impacto: UX não premium; acessibilidade e DPI não verificados.
+  Severidade: P2.
+  Proposta: estados reais (loading/error/empty/success), cancelamento, progresso, teclado completo, contraste, tema claro/escuro, i18n completa.
+  Teste: UI Automation + inspeção visual em 100/125/150/200% DPI.
+  Aceite: nenhuma ação destrutiva sem confirmação; feedback ≤ 200 ms para ações locais.
+
+D08 — Falta de journal de transação persistente além de locks
+  Evidência: locks de arquivo; rollback de restore usa pasta .pre-restore-*, mas não há journal global para crash no meio de swap.
+  Impacto: estado inconsistente após power-loss.
+  Severidade: P1.
+  Proposta: journal append-only autenticado ou staging + rename atômico documentado; recuperação na próxima execução.
+  Teste: kill -9 / desligar no meio do restore; verificar recuperação ou estado seguro.
+
+D09 — Logs podem conter paths e identificadores
+  Evidência: Write-Log; SECURITY.md alerta.
+  Impacto: vazamento em exportação de diagnóstico.
+  Severidade: P2.
+  Proposta: redaction automática de tokens/cookies/URLs de callback; preview + consentimento antes de exportar.
+
+D10 — Dependência de formato de log do Claude para “estado de login”
+  Evidência: Get-ProfileState baseado em logs.
+  Impacto: status incorreto se Anthropic mudar formato.
+  Severidade: P2 (já documentado como inferido).
+  Proposta: manter label explícito “inferido de logs”; nunca tratar como prova de sessão autenticada.
+
+================================================================================
+10. PROPOSTAS COMPLETAS DE MELHORIAS DO PLANO
+================================================================================
+PP01 (P0) — Formalizar ADRs antes de F1
+  Conteúdo mínimo: ADR-001 Stack (PowerShell vs C#), ADR-002 Identidade, ADR-003 Criptografia de backup, ADR-004 Processo e isolamento, ADR-005 Updater, ADR-006 Instalador.
+  Critério: cada ADR com contexto, decisão, consequências, alternativas rejeitadas.
+
+PP02 (P0) — Reformular requisito de isolamento
+  Texto sugerido: “Detectar e abortar operações sensíveis se processo Claude do perfil alvo (ou qualquer Claude se modo estrito) for observado após o início. Não alegar exclusão mútua absoluta. Documentar risco residual e testar a janela de corrida.”
+
+PP03 (P0) — Detalhar formato de backup autenticado
+  Spec: header versionado + chunks AES-256-GCM (nonce único, AAD = version||backupId||index||len) + trailer de autenticação; chave de sessão random; envelope DPAPI CurrentUser ou KDF (Argon2id preferencial) + salt; manifesto autenticado separado ou embutido.
+  Limites configuráveis; checagem de espaço prévia e durante; cancelamento seguro.
+
+PP04 (P1) — Matriz de rastreabilidade como artefato obrigatório de F0
+  Colunas: REQ-ID | Descrição | Fase | Critério de aceite | Comando de teste | Evidência | Estado | Hash.
+
+PP05 (P1) — Política de AppUserModelID / taskbar
+  Avaliar uso de SHGetPropertyStoreForWindow (como em projetos open-source existentes) para identidade visual distinta por perfil, sem modificar binário Claude.
+
+PP06 (P1) — Checklist de fallback de assinatura
+  Se certificado ausente → CODE_COMPLETE + artefatos de teste + instruções de assinatura; nunca marcar RELEASE_READY.
+
+PP07 (P1) — Metas de performance com hardware de referência
+  Definir máquina de referência (ex.: Windows 11, 16 GB, SSD) e medir baseline antes de fixar p95.
+
+PP08 (P2) — Observabilidade e acessibilidade
+  Log estruturado JSON opcional; checklist UI Automation; suporte a alto contraste e teclado completo.
+
+PP09 (P2) — Compatibilidade Claude Code / MCP / Cowork
+  Declarar por recurso e versão o que é suportado; testar que Claude Code não é morto por ações do gerenciador.
+
+================================================================================
+11. PROPOSTAS COMPLETAS DE MELHORIAS DO GOAL
+================================================================================
+PG01 (P0) — Checklist de entrada obrigatório
+  Antes de qualquer implementação:
+  [ ] Ambiente Windows 10/11 disponível? (versão, arch)
+  [ ] Claude Desktop instalado e versão?
+  [ ] Certificado Authenticode autorizado?
+  [ ] Contas de teste descartáveis autorizadas?
+  [ ] Endpoint de update ou fixtures de teste?
+  [ ] Autorização para operações destrutivas em perfis de teste?
+  Registrar respostas em BLOCKERS.md.
+
+PG02 (P0) — Schema mínimo de STATUS.md / checkpoint
+  - Última fase concluída
+  - Hash do tree / commit
+  - Lista de REQ-IDs em cada estado
+  - Últimos 5 testes executados (comando + resultado + artefato)
+  - Próximo experimento
+  - Bloqueios externos com responsável
+
+PG03 (P1) — Templates de papel para execução sequencial
+  Fornecer prompts curtos e autocontidos para: Arquiteto, Security Reviewer, QA, DevSecOps, UX Reviewer. O líder executa um de cada vez e anexa evidência.
+
+PG04 (P1) — Definição operacional de “progresso material”
+  Ex.: novo teste que falha por causa raiz diferente, ou redução de superfície de risco documentada, ou artefato de evidência novo. Após 3 tentativas sem isso → registrar e mudar de tarefa.
+
+PG05 (P1) — Modo revisor explícito
+  Se apenas documentos/ZIP forem fornecidos e não houver autorização de escrita → produzir apenas relatório e propostas; não afirmar que código foi alterado.
+
+PG06 (P2) — Inventário de ferramentas do harness
+  No início: listar o que realmente está disponível (bash, git, pwsh?, ISCC?, SignTool?, Pester?). Não assumir.
+
+================================================================================
+12. PROPOSTAS COMPLETAS DE MELHORIAS DO CÓDIGO
+================================================================================
+(Ver seção 9 para detalhes P0/P1. Resumo de implementação sugerida)
+
+PC01 — Reescrever backup/restore com streaming autenticado (P0).
+PC02 — Remover $MaxNumero hard-coded; capacidade configurável + migração (P1).
+PC03 — Implementar updater com manifesto assinado + fixtures de teste (P1).
+PC04 — Completar ISS ou substituir por instalador profissional com uninstall (P1).
+PC05 — Monitor de processo Claude durante operações sensíveis + abort (P0).
+PC06 — Expandir suite Pester + adicionar testes de fault-injection (P1).
+PC07 — Journal de transação / recuperação pós-crash (P1).
+PC08 — GUI: estados reais, cancelamento, acessibilidade, DPI (P2).
+PC09 — Redaction de logs e exportação com consentimento (P2).
+PC10 — SBOM + hashes SHA-256 de todos os artefatos de release (P1).
+
+Não alterar código nesta etapa de auditoria.
+
+================================================================================
+13. TECNOLOGIAS E PROJETOS OPEN SOURCE RECOMENDADOS
+================================================================================
+R1. Velopack (https://github.com/velopack/velopack) — licença MIT
+  Benefício: atualizações delta, rollback, assinatura, cross-platform. Compatível com apps desktop Windows.
+  Risco: curva de aprendizado; avaliar se justifica vs manifesto próprio.
+  Custo: médio.
+
+R2. Squirrel.Windows (legado) / MSIX + AppInstaller — avaliar se MSIX per-user é viável para o gerenciador.
+
+R3. System.Security.Cryptography (AES-GCM nativo .NET / PowerShell) + BouncyCastle apenas se necessário para Argon2id.
+  Preferir APIs nativas Windows/.NET.
+
+R4. Pester 5.x (já usado) + PSScriptAnalyzer + PSDepend para pins.
+
+R5. Inno Setup 6 (já referenciado) — completar o .iss; ou WiX Toolset se precisar de MSI.
+
+R6. Projetos de referência de multi-instance Claude (apenas para estudo de AppUserModelID e UX, não copiar código sem análise de licença):
+  - GiovanniTrevisan/claude-multi-account
+  - Leonxlnx/claude-desktop-multi-account
+  - sypnose-cloud/claude-desktop-multi
+  - Zoltak-Dev/ai-multi-instance
+  Observar técnicas de identidade de janela e atalhos; respeitar licenças.
+
+R7. Para KDF: usar implementação auditada de Argon2id (ou PBKDF2 com parâmetros altos se Argon2 não estiver disponível em PowerShell 5.1 sem dependência extra).
+
+Não introduzir dependências desnecessárias. Preferir zero-deps ou APIs Windows.
+
+================================================================================
+14. ARQUITETURA RECOMENDADA
+================================================================================
+Manter evolução incremental (não reescrever por estética).
+
+Camadas sugeridas (mesmo em PowerShell):
+  Domain          — ProfileId (GUID), ProfileState, invariantes, erros tipados
+  Application     — Use cases (Create, Open, Backup, Restore, Update…) com interfaces
+  Infrastructure  — FileSystem, DpapiEnvelope, ProcessMonitor, MsixDiscovery, Updater
+  Presentation    — WPF (ou futura C#) + CLI que chamam os mesmos use cases
+  Tests           — Unit (funções puras), Integration, E2E, Security, Fault
+
+Interfaces explícitas para Clock, FileSystem, Process, Crypto, Network → mocks só em testes.
+
+Diretórios:
+  %LOCALAPPDATA%\ClaudeContas\          — config, logs, locks, staging
+  %USERPROFILE%\ClaudeContas\           — perfis de dados
+  backups\                              — envelopes autenticados
+  Nunca elevar privilégio por padrão.
+
+Decisão de stack: permanecer em PowerShell 5.1 + WPF enquanto a superfície de teste e distribuição for gerenciável; migrar núcleo crítico (crypto, locks, process) para C# class library apenas se benefícios de tipagem e performance forem demonstrados por métricas.
+
+================================================================================
+15. FUNCIONALIDADES ADICIONAIS JUSTIFICADAS
+================================================================================
+FA01 (P2) — Identidade visual distinta na taskbar (AppUserModelID por janela) se tecnicamente viável sem modificar Claude.
+FA02 (P2) — Exportação de diagnóstico com preview e redaction.
+FA03 (P3) — Modo “somente leitura / auditoria” da configuração.
+FA04 (P3) — Notificação de nova versão do Claude Desktop detectada (sem auto-update do Claude).
+FA05 (P2) — Contagem e alerta de uso de disco por perfil.
+Não adicionar features que aumentem superfície de ataque ou complexidade sem valor claro de segurança/UX.
+
+================================================================================
+16. MATRIZ DE RISCOS
+================================================================================
+Risco                          | Prob | Impacto | Mitigação                              | Residual
+Corrida com Claude externo     | Alta | Alto    | Monitor + abort + modo estrito         | Sim (documentar)
+Exposição de backup em claro   | Alta | Alto    | Streaming autenticado (P0)             | Baixo após P0
+Limite 64 MiB / OOM            | Média| Médio   | Streaming + limites configuráveis      | Baixo
+Updater comprometido           | Baixa| Crítico | Manifesto assinado + pin + anti-down   | Baixo se canal real
+Perda de dados em restore      | Média| Alto    | Staging + journal + rollback testado   | Baixo
+Mudança de comportamento Claude| Média| Alto    | Smoke por versão + BLOCKED_BY_EXTERNAL  | Sim
+Certificado ausente            | Alta | Médio   | CODE_COMPLETE + instruções             | Aceito
+SmartScreen / reputação        | Alta | Médio   | Assinatura + timestamp + distribuição  | Residual
+Config corrompida              | Baixa| Médio   | Fail-closed + .bak                     | Baixo
+Reparse / junction attack      | Média| Alto    | Já mitigado parcialmente; reforçar     | Baixo
+
+================================================================================
+17. MATRIZ DE PRIORIDADES P0 / P1 / P2 / P3
+================================================================================
+P0 (bloqueadores):
+  - D01 / PC01 — Backup streaming autenticado sem ZIP claro
+  - D05 / PC05 — Monitor + abort de corrida durante operações sensíveis
+  - PP01 — ADRs formais
+  - PP02 — Reformulação do requisito de isolamento
+  - PG01 / PG02 — Checklist de entrada + schema de checkpoint
+
+P1 (obrigatórios para versão profissional):
+  - D02 — Remover limite de 9 slots
+  - D03 — Updater com manifesto e fixtures
+  - D04 — Instalador completo com uninstall
+  - D06 / D08 — Testes + journal
+  - PP03 / PP04 / PP06 — Spec crypto, matriz rastreabilidade, fallback assinatura
+  - PC10 — SBOM + hashes
+
+P2 (qualidade e UX):
+  - GUI estados / acessibilidade / DPI
+  - Redaction de logs
+  - AppUserModelID (se viável)
+  - Observabilidade
+
+P3 (evolução):
+  - Features adicionais listadas
+  - Migração eventual de núcleo para C#
+
+================================================================================
+18. ESTRATÉGIA COMPLETA DE SEGURANÇA
+================================================================================
+Threat model (STRIDE) mantido e expandido:
+  - Spoofing: validação de identidade de processo (PID + start time + path + args)
+  - Tampering: manifesto autenticado, AAD, anti-downgrade, reparse rejection
+  - Repudiation: logs com hash de configuração (sem segredos)
+  - Information disclosure: DPAPI / AES-GCM, redaction, ACL
+  - Denial of service: limites de tamanho, timeout, cancelamento
+  - Elevation of privilege: nunca elevar por padrão; ArgumentList sem interpolação de shell
+
+Controles obrigatórios:
+  - Menor privilégio
+  - Validação de entrada em todas as fronteiras
+  - Fail-closed
+  - Testes de command injection, traversal, archive bomb, PID reuse, config maliciosa
+  - Nenhum achado crítico/alto aberto em release
+  - Privacidade local-first; nenhum envio automático de backups ou telemetria
+
+Criptografia:
+  - Nunca inventar algoritmo
+  - Preferir AES-GCM + DPAPI envelope ou KDF auditado
+  - Nonce único, AAD obrigatório, autenticação de metadados e trailer
+  - Chaves nunca em log ou repositório
+
+================================================================================
+19. ESTRATÉGIA COMPLETA DE TESTES
+================================================================================
+Pirâmide:
+  1. Unit (funções puras de path, GUID, validação) — Pester, rápido
+  2. Integration (filesystem, locks, DPAPI em Windows, process mock)
+  3. Contract (CLI exit codes, GUI commands)
+  4. E2E (install → create → backup → restore → uninstall) em VM limpa
+  5. Security / fault-injection (adulteração, truncamento, disco cheio, concorrência)
+  6. UI Automation + inspeção visual DPI
+  7. Compatibilidade (Windows 10 builds suportados + Windows 11, x64/ARM64)
+  8. Smoke pós-atualização do Claude Desktop
+
+Regras:
+  - Todo teste obrigatório tem comando reproduzível e artefato (log, JUnit, screenshot)
+  - “Não executado” ≠ “passou”
+  - Contas reais nunca usadas em testes destrutivos
+  - CI Windows não substitui testes interativos e Windows 10
+
+================================================================================
+20. ESTRATÉGIA DE DISTRIBUIÇÃO E ATUALIZAÇÕES
+================================================================================
+- Canal estável + beta opt-in
+- Manifesto assinado (versão monotônica, canal, arch, size, SHA-256, URL, validade, min version, key id)
+- Raiz de confiança provisionada na instalação (nunca do mesmo download)
+- Download em staging, verificação completa (manifesto + hash + Authenticode + timestamp + revogação) antes de executar
+- Transação com health-check e rollback para versão conhecida
+- Sem canal real: estado “indisponível” explícito; fixtures de teste rotuladas
+- Instalador: per-user, silent documentado, upgrade/repair/uninstall, preservação de dados
+- Assinatura + timestamp confiável quando autorizado
+- SBOM + checksums + release notes + manual
+- Build reproduzível quanto a entradas; assinatura pode impedir bit-identical
+
+================================================================================
+21. SEQUÊNCIA RECOMENDADA DE IMPLEMENTAÇÃO
+================================================================================
+F0  Inventário + baseline + hashes + matriz rastreabilidade + ADRs + threat model atualizado + reproduzir defeitos RC5
+F1  Núcleo: GUID estável, config atômica, locks, journal, remoção do limite de 9 slots, códigos de saída unificados, testes de concorrência e corrupção
+F2  Backup/restore streaming autenticado + migração de formatos + testes de fault-injection completos
+F3  Isolamento: monitor de processo + abort + GUI estados reais + CLI/GUI unificados
+F4  Updater com manifesto + fixtures + integração GUI/CLI
+F5  Instalador profissional + assinatura (quando autorizada) + uninstall + preservação de dados
+F6  Homologação completa (Win10/11, x64/ARM64, acessibilidade, performance, security)
+F7  Revisão independente, pacote final, hashes, docs, RELEASE_READY ou status inferior documentado
+
+Cada fase termina com gate de evidência e commit/hash. Trabalho independente de certificado continua mesmo com bloqueio externo.
+
+================================================================================
+22. CRITÉRIOS OBJETIVOS PARA APROVAÇÃO 10/10
+================================================================================
+- Todos os requisitos P0 e P1 com evidência de teste passando
+- Zero falhas obrigatórias
+- Zero vulnerabilidades críticas/altas conhecidas abertas
+- Backup: zero bytes em claro, autenticação integral, restauração com hash match 100%, recuperação após crash testada
+- Isolamento: abort comprovado em cenário de corrida; risco residual documentado e aceito
+- Updater: anti-downgrade e verificação completa testados (ou fixtures + estado indisponível)
+- Instalador: upgrade/repair/uninstall testados em VM limpa; dados preservados
+- Assinatura e canal real validados OU status explicitamente CODE_COMPLETE / READY_FOR_CONTROLLED_TESTING com lista de gates pendentes
+- Matriz de testes completa com comandos, ambiente, resultado e artefatos
+- Documentação e SBOM atualizados
+- Nenhuma alegação de garantia impossível contra Claude não cooperativo
+
+Rubrica do plano (100 pontos) só atinge 100 se todos os gates críticos passarem. Qualquer gate crítico falho impede 10/10 independentemente da média.
+
+================================================================================
+23. DEPENDÊNCIAS EXTERNAS E BLOQUEIOS REAIS
+================================================================================
+- Host Windows 10/11 real (x64 e preferencialmente ARM64) para testes
+- Claude Desktop nas versões a serem suportadas (instalação legítima)
+- Contas de teste autorizadas e descartáveis
+- Certificado Authenticode de código + timestamp (ou decisão explícita de CODE_COMPLETE sem assinatura)
+- Endpoint de manifesto de update (ou fixtures de teste)
+- Autorização do proprietário para operações sensíveis e publicação
+- Possível necessidade de ISCC (Inno Setup Compiler) e SignTool
+
+Enquanto esses itens faltarem, o status máximo alcançável é CODE_COMPLETE ou READY_FOR_CONTROLLED_TESTING, nunca RELEASE_READY.
+
+================================================================================
+24. PARECER FINAL INDEPENDENTE
+================================================================================
+APROVADO PARA EXECUÇÃO APENAS APÓS CONSOLIDAÇÃO EM PLANO MASTER V2.0 E GOAL MASTER V2.0 que incorporem:
+  - Correções P0 listadas (especialmente criptografia de backup, reformulação de isolamento, ADRs, checklist de entrada e schema de checkpoint)
+  - Priorização clara P0→P1
+  - Critérios de parada e status (CODE_COMPLETE / READY_FOR_CONTROLLED_TESTING / RELEASE_READY) sem ambiguidade
+
+O código RC5 é uma base útil e honestamente documentada, mas ainda distante de um produto profissional 10/10. O plano e o goal são superiores à média de projetos similares em disciplina de evidência, porém precisam de refinamento para serem executáveis de forma segura e autônoma por diferentes IAs e harnesses.
+
+Não há garantia técnica de impedir todo lançamento externo do Claude. O requisito correto é detecção, abortamento seguro e documentação explícita do risco residual — o plano já caminha nessa direção e deve ser reforçado nessa formulação.
+
+Esta auditoria não modificou nenhum arquivo de código. O arquivo TXT gerado é a entrega completa da revisão independente.
+
+================================================================================
+Fim da auditoria — Grok (xAI) — 11/12/2026
+================================================================================

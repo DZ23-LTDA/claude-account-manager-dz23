@@ -1,0 +1,102 @@
+{
+  "schema": "dz23-checkpoint/v1",
+  "date": "2026-12-11",
+  "agent": "codex",
+  "project": "Claude Account Manager DZ23",
+  "phase": "G0.5",
+  "status": "NOT_RELEASE_READY",
+  "source_of_truth": {
+    "goal": "planning/GOAL_MASTER_CLAUDE_ACCOUNT_MANAGER_DZ23_V2.txt",
+    "plan": "planning/PLANO_MASTER_CLAUDE_ACCOUNT_MANAGER_DZ23_V2.txt",
+    "requirements": "planning/REQUIREMENTS.json",
+    "status": "planning/STATUS.md",
+    "blockers": "planning/BLOCKERS.md"
+  },
+  "verified": [
+    {
+      "id": "syntax.ps1",
+      "command": "pwsh -NoProfile parser over all *.ps1/*.psm1",
+      "environment": "PowerShell 7.7.0 on Windows x64",
+      "result": "PASS",
+      "files": 11,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "id": "behavior-tests",
+      "command": "Invoke-Pester -Path tests/Behavior.Tests.ps1 (Pester 3.4.0, compatibility syntax)",
+      "environment": "Windows PowerShell 5.1-compatible host",
+      "result": "PASS",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "id": "pester-suite",
+      "command": "Invoke-Pester -Path tests -OutputFormat NUnitXml",
+      "environment": "Windows PowerShell host with Pester 3.4.0 compatibility harness",
+      "result": "PASS",
+      "passed": 35,
+      "failed": 0,
+      "skipped": 0,
+      "artifact": "planning/evidence-pester-v3.xml"
+    },
+    {
+      "id": "r03-cooperative-close-static",
+      "command": "rg Stop-Tree/taskkill + Invoke-Pester -Path tests",
+      "environment": "Windows PowerShell/Pester 3.4.0",
+      "result": "PASS_STATIC",
+      "detail": "Stop-Tree requests CloseMainWindow and fails closed; no taskkill /F path remains. Runtime PID-reuse and external-race proof are still pending."
+    },
+    {
+      "id": "source-package",
+      "command": "Compress-Archive + ZipFile inventory + Get-FileHash SHA256",
+      "environment": "PowerShell 7.7.0 on Windows x64",
+      "result": "PASS_SOURCE_ONLY",
+      "detail": "Source ZIP opened successfully with 35 entries; installer/uninstaller/tests/docs present; SHA256SUMS matches. Package is unsigned and has no compiled EXE/MSIX.",
+      "artifact": "release/Claude-Account-Manager-DZ23-2.5.0-source.zip"
+    }
+  ],
+  "not_verified": [
+    {
+      "id": "pester",
+      "command": "Invoke-Pester -Path tests",
+      "result": "RUNTIME_NOT_VERIFIED",
+      "detail": "Static and behavior suite is green at 35/35, including Journal.Tests and FaultInjection.Tests covering persisted PREPARED, STAGED, SWAPPING and COMMITTED recovery; backup ZIP memory cap and restore free-space guard are covered statically. Runtime Claude/Windows integration, true instruction-level fault injection and release gates remain unverified."
+    },
+    {
+      "id": "runtime-windows-claude",
+      "result": "NOT_VERIFIED",
+      "detail": "No authorized Claude installation/accounts or clean VM evidence available."
+    },
+    {
+      "id": "installer-release",
+      "result": "NOT_VERIFIED",
+      "detail": "No compiled installer, trusted signing certificate, release endpoint, or release CI evidence in this product directory."
+    }
+  ],
+  "requirements": {
+    "R01": "NOT_STARTED",
+    "R02": "NOT_STARTED",
+    "R03": "NOT_STARTED",
+    "R04": "NOT_STARTED",
+    "R05": "NOT_STARTED",
+    "R06": "IN_PROGRESS",
+    "R07": "NOT_STARTED",
+    "R08": "IN_PROGRESS",
+    "R09": "IN_PROGRESS",
+    "R10": "IN_PROGRESS",
+    "R11": "NOT_STARTED",
+    "R12": "NOT_STARTED",
+    "R13": "NOT_STARTED"
+  },
+  "next_experiment": "Run Windows install/upgrade/uninstall in a clean VM and add a native handle-safe helper or explicit residual-risk gate for restore/delete TOCTOU; do not mark R05/R06/R09 verified without runtime evidence.",
+  "blocking_dependencies": [
+    "Pester 5-compatible runner",
+    "authorized Claude test installation and accounts",
+    "clean Windows validation environment",
+    "trusted Authenticode certificate and update endpoint for RELEASE_READY",
+    "Windows native runtime harness for reparse/TOCTOU and Claude isolation"
+  ],
+  "secrets_present": false
+}

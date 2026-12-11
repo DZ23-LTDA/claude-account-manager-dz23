@@ -1,0 +1,64 @@
+﻿<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<test-results xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="nunit_schema_2.5.xsd" name="Pester" total="35" errors="0" failures="0" not-run="0" inconclusive="0" ignored="0" skipped="0" invalid="0" date="2026-12-11" time="10:29:09">
+  <environment user="lmpra" machine-name="THINK-M920Q" cwd="C:\Users\lmpra\projetos\Claude Account Manager DZ23\DZ23-V2" user-domain="THINK-M920Q" platform="Microsoft Windows 11 Pro|C:\WINDOWS|\Device\Harddisk0\Partition3" nunit-version="2.5.8.0" os-version="10.0.26300" clr-version="4.0.30319.42000" />
+  <culture-info current-culture="pt-BR" current-uiculture="pt-BR" />
+  <test-suite type="Powershell" name="Pester" executed="True" result="Success" success="True" time="320.2995" asserts="0">
+    <results>
+      <test-suite type="TestFixture" name="Profile path behavior" executed="True" result="Success" success="True" time="29.5532" asserts="0" description="Profile path behavior">
+        <results>
+          <test-case description="detects nested paths in both directions" name="Profile path behavior.detects nested paths in both directions" time="20.2704" asserts="0" success="True" result="Success" executed="True" />
+          <test-case description="does not confuse sibling prefixes" name="Profile path behavior.does not confuse sibling prefixes" time="2.3237" asserts="0" success="True" result="Success" executed="True" />
+          <test-case description="compares paths without case sensitivity" name="Profile path behavior.compares paths without case sensitivity" time="6.9591" asserts="0" success="True" result="Success" executed="True" />
+        </results>
+      </test-suite>
+      <test-suite type="TestFixture" name="Profile capacity" executed="True" result="Success" success="True" time="14.0061" asserts="0" description="Profile capacity">
+        <results>
+          <test-case description="rejects exhausted account slots" name="Profile capacity.rejects exhausted account slots" time="14.0061" asserts="0" success="True" result="Success" executed="True" />
+        </results>
+      </test-suite>
+      <test-suite type="TestFixture" name="Restore journal fault injection and restart recovery" executed="True" result="Success" success="True" time="71.9153" asserts="0" description="Restore journal fault injection and restart recovery">
+        <results>
+          <test-case description="recovers a crash in PREPARED by removing a partial stage" name="Restore journal fault injection and restart recovery.recovers a crash in PREPARED by removing a partial stage" time="7.8049" asserts="0" success="True" result="Success" executed="True" />
+          <test-case description="recovers a crash in STAGED by discarding the staged replacement and retaining the original" name="Restore journal fault injection and restart recovery.recovers a crash in STAGED by discarding the staged replacement and retaining the original" time="15.0416" asserts="0" success="True" result="Success" executed="True" />
+          <test-case description="recovers a crash in SWAPPING by moving the rollback back into the profile path" name="Restore journal fault injection and restart recovery.recovers a crash in SWAPPING by moving the rollback back into the profile path" time="24.246" asserts="0" success="True" result="Success" executed="True" />
+          <test-case description="recovers a crash in COMMITTED by cleaning the leftover stage and preserving both outcomes" name="Restore journal fault injection and restart recovery.recovers a crash in COMMITTED by cleaning the leftover stage and preserving both outcomes" time="24.8227" asserts="0" success="True" result="Success" executed="True" />
+        </results>
+      </test-suite>
+      <test-suite type="TestFixture" name="Restore journal recovery" executed="True" result="Success" success="True" time="24.9563" asserts="0" description="Restore journal recovery">
+        <results>
+          <test-case description="restores the rollback after a crash during swapping" name="Restore journal recovery.restores the rollback after a crash during swapping" time="24.9563" asserts="0" success="True" result="Success" executed="True" />
+        </results>
+      </test-suite>
+      <test-suite type="TestFixture" name="Claude Contas release integrity" executed="True" result="Success" success="True" time="179.8687" asserts="0" description="Claude Contas release integrity">
+        <results>
+          <test-case description="parses every shipped PowerShell entry point" name="Claude Contas release integrity.parses every shipped PowerShell entry point" time="12.9566" asserts="0" success="True" result="Success" executed="True" />
+          <test-case description="uses the expected release version" name="Claude Contas release integrity.uses the expected release version" time="14.0314" asserts="0" success="True" result="Success" executed="True" />
+          <test-case description="does not wrap profile numbers after the maximum is reached" name="Claude Contas release integrity.does not wrap profile numbers after the maximum is reached" time="11.672" asserts="0" success="True" result="Success" executed="True" />
+          <test-case description="writes configuration through a validated temporary file and keeps a backup" name="Claude Contas release integrity.writes configuration through a validated temporary file and keeps a backup" time="12.5949" asserts="0" success="True" result="Success" executed="True" />
+          <test-case description="does not materialize a readable backup ZIP on disk before protection" name="Claude Contas release integrity.does not materialize a readable backup ZIP on disk before protection" time="10.5379" asserts="0" success="True" result="Success" executed="True" />
+          <test-case description="journals restore transitions and recovers them on next launch" name="Claude Contas release integrity.journals restore transitions and recovers them on next launch" time="13.7699" asserts="0" success="True" result="Success" executed="True" />
+          <test-case description="serializes config writes and rejects stale read-modify-write snapshots" name="Claude Contas release integrity.serializes config writes and rejects stale read-modify-write snapshots" time="21.8591" asserts="0" success="True" result="Success" executed="True" />
+          <test-case description="protects configuration storage from reparse-point redirection" name="Claude Contas release integrity.protects configuration storage from reparse-point redirection" time="13.6421" asserts="0" success="True" result="Success" executed="True" />
+          <test-case description="validates account names loaded from configuration" name="Claude Contas release integrity.validates account names loaded from configuration" time="22.1389" asserts="0" success="True" result="Success" executed="True" />
+          <test-case description="normalizes Windows drive roots and detects ancestor/descendant path overlap" name="Claude Contas release integrity.normalizes Windows drive roots and detects ancestor/descendant path overlap" time="7.9764" asserts="0" success="True" result="Success" executed="True" />
+          <test-case description="rejects profile paths that traverse reparse-point ancestors" name="Claude Contas release integrity.rejects profile paths that traverse reparse-point ancestors" time="9.5371" asserts="0" success="True" result="Success" executed="True" />
+          <test-case description="confirms process termination before destructive operations continue" name="Claude Contas release integrity.confirms process termination before destructive operations continue" time="0.3342" asserts="0" success="True" result="Success" executed="True" />
+          <test-case description="fails closed when Windows cannot provide Claude process command lines" name="Claude Contas release integrity.fails closed when Windows cannot provide Claude process command lines" time="3.1355" asserts="0" success="True" result="Success" executed="True" />
+          <test-case description="guards recursive profile deletion to managed locations" name="Claude Contas release integrity.guards recursive profile deletion to managed locations" time="0.7562" asserts="0" success="True" result="Success" executed="True" />
+          <test-case description="creates SHA-256 manifests and verifies restored profile files before swapping" name="Claude Contas release integrity.creates SHA-256 manifests and verifies restored profile files before swapping" time="1.6437" asserts="0" success="True" result="Success" executed="True" />
+          <test-case description="migrates stable GUID identities for principal and extra profiles" name="Claude Contas release integrity.migrates stable GUID identities for principal and extra profiles" time="0.0367" asserts="0" success="True" result="Success" executed="True" />
+          <test-case description="serializes backup and restore operations with a per-profile exclusive lock" name="Claude Contas release integrity.serializes backup and restore operations with a per-profile exclusive lock" time="0.1073" asserts="0" success="True" result="Success" executed="True" />
+          <test-case description="bounds archive extraction and rejects Windows reserved names and collisions" name="Claude Contas release integrity.bounds archive extraction and rejects Windows reserved names and collisions" time="0.0642" asserts="0" success="True" result="Success" executed="True" />
+          <test-case description="preserves legacy v1 restore compatibility" name="Claude Contas release integrity.preserves legacy v1 restore compatibility" time="1.7604" asserts="0" success="True" result="Success" executed="True" />
+          <test-case description="validates installer sources before replacement and preserves rollback copies" name="Claude Contas release integrity.validates installer sources before replacement and preserves rollback copies" time="1.4992" asserts="0" success="True" result="Success" executed="True" />
+          <test-case description="ships a per-user uninstaller that preserves profiles and backups" name="Claude Contas release integrity.ships a per-user uninstaller that preserves profiles and backups" time="2.4283" asserts="0" success="True" result="Success" executed="True" />
+          <test-case description="does not present log-derived authentication as live verified status" name="Claude Contas release integrity.does not present log-derived authentication as live verified status" time="0.0746" asserts="0" success="True" result="Success" executed="True" />
+          <test-case description="reports non-zero GUI operation exit codes instead of displaying success" name="Claude Contas release integrity.reports non-zero GUI operation exit codes instead of displaying success" time="0.2445" asserts="0" success="True" result="Success" executed="True" />
+          <test-case description="opens all registered profiles with per-profile process confirmation" name="Claude Contas release integrity.opens all registered profiles with per-profile process confirmation" time="9.1353" asserts="0" success="True" result="Success" executed="True" />
+          <test-case description="ships a visual dashboard and installer wiring" name="Claude Contas release integrity.ships a visual dashboard and installer wiring" time="7.0805" asserts="0" success="True" result="Success" executed="True" />
+          <test-case description="keeps remote self-update disabled until a trusted DZ23 release channel exists" name="Claude Contas release integrity.keeps remote self-update disabled until a trusted DZ23 release channel exists" time="0.8518" asserts="0" success="True" result="Success" executed="True" />
+        </results>
+      </test-suite>
+    </results>
+  </test-suite>
+</test-results>
