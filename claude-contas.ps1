@@ -62,6 +62,9 @@ param(
     [switch]$SemEntrar,
     [switch]$Sim,
     [switch]$Silencioso,
+    # Optional isolated root for tests and disposable installations. When omitted,
+    # the historical per-user locations below remain unchanged for compatibility.
+    [string]$DataRoot,
     [ValidateSet('', 'pt', 'en')][string]$Idioma = '',
     [switch]$Versao
 )
@@ -72,17 +75,18 @@ $ToolVersion = '2.5.0'
 $REPO     = ''
 $REPO_RAW = ''
 
-$Base        = Join-Path $env:LOCALAPPDATA 'ClaudeContas'
+$UsingDataRoot = -not [string]::IsNullOrWhiteSpace($DataRoot)
+$Base        = if ($UsingDataRoot) { [IO.Path]::GetFullPath($DataRoot) } else { Join-Path $env:LOCALAPPDATA 'ClaudeContas' }
 $ScriptPath  = Join-Path $Base 'claude-contas.ps1'
 $ConfigFile  = Join-Path $Base 'contas.json'
 $LogFile     = Join-Path $Base 'claude-contas.log'
 $IconDir     = Join-Path $Base 'icones'
-$PerfisDir   = Join-Path $env:USERPROFILE 'ClaudeContas'
+$PerfisDir   = if ($UsingDataRoot) { Join-Path $Base 'perfis' } else { Join-Path $env:USERPROFILE 'ClaudeContas' }
 $BackupDir   = Join-Path $Base 'backups'
 $DefaultProfileDir = Join-Path $env:LOCALAPPDATA 'Claude'
 $AliasPath   = Join-Path $env:LOCALAPPDATA 'Microsoft\WindowsApps\claude-desktop.exe'
 $TaskName    = 'Claude Contas - Manutencao'
-$SkillDir    = Join-Path $env:USERPROFILE '.claude\skills\claude-contas'
+$SkillDir    = if ($UsingDataRoot) { Join-Path $Base 'skill' } else { Join-Path $env:USERPROFILE '.claude\skills\claude-contas' }
 $MaxNumero   = 9
 # Account colors by number. 1 = main account (Claude orange).
 $CorNumero   = @{ 1 = '#D97757'; 2 = '#2F6FED'; 3 = '#1E9E5A'; 4 = '#8E44CF'; 5 = '#C0392B'
