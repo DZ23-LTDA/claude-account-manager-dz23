@@ -1,5 +1,6 @@
 # Generated evidence outputs are retained locally and referenced by hash.
 .dz23/evidence-*.txt
+.dz23/evidence.jsonl
 
 # Release archives are generated from a clean commit and are not source history.
 release/*.zip

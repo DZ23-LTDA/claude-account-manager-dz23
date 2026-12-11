@@ -30,7 +30,8 @@
   ],
   "baseline": {
     "git_initialized": true,
-    "initial_commit_pending": true,
+    "initial_commit_pending": false,
+    "commit": "cf1a760724a7bbdd27d7d0cf0d813f35b77f687d",
     "powershell": "7.7.0",
     "pester": "3.4.0 available; Pester 5 not installed",
     "claude": "not detected",
