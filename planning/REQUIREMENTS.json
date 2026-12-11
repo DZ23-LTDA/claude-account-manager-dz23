@@ -357,7 +357,7 @@
         "level":  "N1",
         "type":  "A",
         "area":  "BKP",
-        "status":  "NOT_STARTED"
+        "status":  "VERIFIED"
     },
     {
         "id":  "BKP-08",
