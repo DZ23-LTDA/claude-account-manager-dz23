@@ -1,5 +1,14 @@
 ﻿# 2.4.2 RC4
 
+## 2.5.0 — DZ23 V3 current distribution
+
+- Reconciled current documentation with the 2.5.0 core and marked 2.4.x notes as historical.
+- Added protected `.dzbackup` documentation, troubleshooting, rollback and DPAPI user-boundary guidance.
+- Added formal CI dependency pinning and backup plaintext/DPAPI verification gates.
+- Release readiness remains blocked until the remaining V3 requirements and manual gates are verified.
+
+## Historical 2.4.2 RC4
+
 See RC4-NOTES.md.
 
 # Changelog
