@@ -90,8 +90,8 @@ if ($TestMode) {
     if (-not $candidateRoot.StartsWith($tempRoot, [StringComparison]::OrdinalIgnoreCase)) {
         throw 'TestMode DataRoot must be inside the current user TEMP directory.'
     }
-    if ($Abrir -or $AbrirTodas -or $Entrar -or $Backup -or $Restaurar -or $Reparar -or $Atualizar -or $Instalar -or $Agendar -or $Desagendar -or $Manutencao -or $Testar) {
-        throw 'TestMode blocks operations that interact with the real Claude app, Windows tasks, backups, or user profiles.'
+    if ($Entrar -or $Backup -or $Restaurar -or $Reparar -or $Atualizar -or $Instalar -or $Agendar -or $Desagendar -or $Manutencao -or $Testar) {
+        throw 'TestMode blocks operations that interact with the real Claude app, Windows tasks, backups, or sign-in.'
     }
 }
 $Base        = if ($UsingDataRoot) { [IO.Path]::GetFullPath($DataRoot) } else { Join-Path $env:LOCALAPPDATA 'ClaudeContas' }
@@ -519,16 +519,45 @@ function Test-SameFolder([string]$cmd, [string]$folder) {
 }
 
 function Get-InstanceOf([string]$folder) {
-    # TestMode must never inspect or act on the owner's live process table.
-    if ($TestMode) { return @() }
+    if ($TestMode) {
+        $ledger = Get-TestLaunches
+        $target = [IO.Path]::GetFullPath($folder).TrimEnd('\')
+        return @($ledger | Where-Object { $_.folder -and [IO.Path]::GetFullPath([string]$_.folder).TrimEnd('\').Equals($target, [StringComparison]::OrdinalIgnoreCase) } | ForEach-Object {
+            [pscustomobject]@{ ProcessId = 1; Path = $target; TestFixture = $true }
+        })
+    }
     Get-MainProcesses | Where-Object { Test-SameFolder $_.CommandLine $folder }
 }
 
 function Get-DefaultInstance {
+    if ($TestMode) { return @(Get-TestLaunches | Where-Object { -not $_.folder } | ForEach-Object { [pscustomobject]@{ ProcessId = 1; TestFixture = $true } }) }
     Get-MainProcesses | Where-Object { $_.CommandLine -notmatch '--user-data-dir' }
 }
 
+function Get-TestLaunches {
+    $path = Join-Path $Base 'test-launches.json'
+    if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { return @() }
+    try {
+        $parsed = Get-Content -LiteralPath $path -Raw -Encoding UTF8 | ConvertFrom-Json -ErrorAction Stop
+        if ($parsed -is [Array]) { return $parsed }
+        return @($parsed)
+    }
+    catch { throw 'Ledger de lançamentos de teste inválido; operação bloqueada.' }
+}
+
+function Save-TestLaunches($items) {
+    $path = Join-Path $Base 'test-launches.json'
+    @($items) | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $path -Encoding UTF8
+}
+
 function Start-ClaudeWith([string]$folder, [string]$url, [string[]]$extra = @()) {
+    if ($TestMode) {
+        $ledger = @(Get-TestLaunches)
+        $ledger += [pscustomobject]@{ folder = if ($folder) { [IO.Path]::GetFullPath($folder) } else { $null }; startedAtUtc = [DateTime]::UtcNow.ToString('o') }
+        Save-TestLaunches $ledger
+        Write-Log "test launch folder=$folder"
+        return
+    }
     $l = Get-ClaudeLauncher
     if (-not $l) { throw (T 'O Claude Desktop não está instalado.' 'Claude Desktop is not installed.') }
     $argList = @()
@@ -1405,7 +1434,7 @@ function Invoke-Manutencao {
     if ($missing.Count -gt 0 -or -not (Test-Path (Get-ShortcutPaths $cfg.principal.nome)[0])) { Invoke-Reparar }
 
     $ver = Get-ClaudeVersion
-    if (-not (Get-ClaudeLauncher)) {
+    if (-not $TestMode -and -not (Get-ClaudeLauncher)) {
         Write-Log 'manutencao: Claude Desktop nao encontrado'
         Show-Balloon (T 'O Claude Desktop não foi encontrado. Reinstale em claude.com/download.' 'Claude Desktop was not found. Reinstall it from claude.com/download.') 'Warning'
         return
@@ -1468,7 +1497,7 @@ function Invoke-AbrirTodas {
     $operationLock = Enter-ExclusiveFileLock (Join-Path (Join-Path $Base 'locks') 'open-all.lock') 'abertura de todos os perfis'
     try {
     $cfg = Get-Config
-    if (-not (Get-ClaudeLauncher)) { throw (T 'O Claude Desktop não está instalado.' 'Claude Desktop is not installed.') }
+    if (-not $TestMode -and -not (Get-ClaudeLauncher)) { throw (T 'O Claude Desktop não está instalado.' 'Claude Desktop is not installed.') }
     $targets = [System.Collections.Generic.List[object]]::new()
     if (@(Get-DefaultInstance).Count -eq 0) {
         $targets.Add([pscustomobject]@{ nome = $cfg.principal.nome; pasta = $null })
@@ -2295,7 +2324,7 @@ try {
     if ($Versao)      { $ToolVersion; return }
     if ($TestMode) {
         if ($Diagnostico) { exit (Invoke-TestRootDiagnostics) }
-        if (-not ($Fechar -or $Importar -or $Adicionar -or $Remover -or $Renomear -or $Reordenar -or $ExcluirDados)) {
+        if (-not ($Abrir -or $AbrirTodas -or $Fechar -or $Importar -or $Adicionar -or $Remover -or $Renomear -or $Reordenar -or $ExcluirDados)) {
             throw 'TestMode supports only isolated profile management or -Diagnostico/-Versao.'
         }
     }
