@@ -977,6 +977,16 @@ function Assert-NoProfileReparsePoints([string]$folder) {
     }
 }
 
+$BackupExcludedDirectoryNames = @('Cache', 'Code Cache', 'GPUCache', 'DawnCache', 'Crashpad', 'logs', 'blob_storage', 'CacheStorage')
+function Test-BackupExcludedItem([string]$fullPath, [string]$basePath) {
+    $relative = $fullPath.Substring($basePath.Length).Replace('\','/')
+    $segments = @($relative -split '/')
+    foreach ($segment in $segments) {
+        if ($BackupExcludedDirectoryNames -contains $segment) { return $true }
+    }
+    return $false
+}
+
 function Protect-BackupFile([string]$source, [string]$destination) {
     Add-Type -AssemblyName System.Security
     if ((Get-Item -LiteralPath $source -ErrorAction Stop).Length -gt 67108864) { throw 'Backup criptografado limitado a 64 MiB compactados nesta versão.' }
@@ -1109,7 +1119,8 @@ function Backup-Profile([string]$nome) {
         $fs = $zipMemory
         $archive = [IO.Compression.ZipArchive]::new($fs, [IO.Compression.ZipArchiveMode]::Create, $true)
         $basePath = [IO.Path]::GetFullPath($folder).TrimEnd([char]'\') + '\'
-        $items = @(Get-ChildItem -LiteralPath $folder -Force -Recurse -ErrorAction Stop)
+        $allItems = @(Get-ChildItem -LiteralPath $folder -Force -Recurse -ErrorAction Stop)
+        $items = @($allItems | Where-Object { -not (Test-BackupExcludedItem $_.FullName $basePath) })
         if ($items.Count -gt 50000) { throw 'Backup bloqueado: o perfil contém mais de 50.000 entradas.' }
         $totalBytes = [long]0
         foreach ($candidateItem in $items) { if (-not $candidateItem.PSIsContainer) { $totalBytes += [long]$candidateItem.Length } }
@@ -1195,7 +1206,8 @@ function Backup-Profile([string]$nome) {
         # snapshot. Do not publish a potentially inconsistent archive.
         Assert-ProfileClosed $folder
         Assert-NoProfileReparsePoints $folder
-        $finalItems = @(Get-ChildItem -LiteralPath $folder -Force -Recurse -ErrorAction Stop)
+        $finalAllItems = @(Get-ChildItem -LiteralPath $folder -Force -Recurse -ErrorAction Stop)
+        $finalItems = @($finalAllItems | Where-Object { -not (Test-BackupExcludedItem $_.FullName $basePath) })
         if ($finalItems.Count -ne $seen.Count) { throw 'A estrutura do perfil mudou durante o backup; o backup em memória foi descartado.' }
         foreach ($finalItem in $finalItems) {
             $finalRelative = $finalItem.FullName.Substring($basePath.Length).Replace('\','/')

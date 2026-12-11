@@ -10,6 +10,8 @@ Este procedimento cobre os backups protegidos criados pelo Claude Contas. O arte
 
 O backup é montado em memória, verifica se o perfil continua fechado, registra tamanho e SHA-256 por arquivo, reabre o ZIP interno e verifica o conteúdo contra o manifesto antes de publicar o arquivo final. Antes da publicação, o conteúdo é protegido com DPAPI no escopo `CurrentUser`; o arquivo parcial é removido se a publicação falhar. O formato v3 inclui manifesto por arquivo e ID GUID estável do perfil. O limite de criação é 50.000 entradas, 10 GB descompactados, 64 MiB compactados e profundidade máxima de 64 níveis.
 
+Por padrão, caches e logs dispensáveis não entram no backup: `Cache`, `Code Cache`, `GPUCache`, `DawnCache`, `Crashpad`, `logs`, `blob_storage` e `CacheStorage`. Esses diretórios são recriados pelo aplicativo quando necessário; dados de autenticação, conversas e configurações fora dessa lista continuam incluídos.
+
 Na restauração, o arquivo inteiro é autenticado antes do staging. O fluxo limita 50.000 entradas, 10 GB expandidos, profundidade de 64 níveis e razão de expansão de 1.000:1; verifica espaço livre antes e durante a extração e aborta se o espaço reservado para o staging deixar de estar disponível.
 
 O backup protegido só pode ser aberto pelo mesmo usuário Windows que o criou, no ambiente em que a proteção DPAPI estiver disponível. Não envie o arquivo para outro usuário esperando que ele consiga restaurá-lo. O conteúdo inclui dados locais de autenticação, cookies, histórico e configurações.
