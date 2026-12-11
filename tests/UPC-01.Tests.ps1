@@ -7,6 +7,11 @@ Describe 'UPC-01 Claude version change detection' {
             $shortcut = Join-Path $isolated 'principal.lnk'
             New-Item -ItemType File -Path $shortcut -Force | Out-Null
             . (Join-Path $root 'claude-contas.ps1') -Versao -DataRoot $isolated -Idioma en | Out-Null
+            # Keep the fixture independent of any VIA-01 environment left by
+            # another test file in the shared Pester process.
+            $DefaultProfileDir = Join-Path $isolated 'principal'
+            $PerfisDir = Join-Path $isolated 'perfis'
+            New-Item -ItemType Directory -Path $DefaultProfileDir,$PerfisDir -Force | Out-Null
             $cfg = Get-Config
             $cfg.ultimaVersaoClaude = 'fixture-old'
             Save-Config $cfg
