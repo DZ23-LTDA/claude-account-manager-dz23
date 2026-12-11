@@ -2,7 +2,7 @@
 
 Data: 2026-12-11
 Estado do projeto: NOT_RELEASE_READY
-Gate atual: G0 BASELINE (parcial) + CI público verde + 35 requisitos VERIFIED pelo Test-Gate; gates N1 ainda pendentes
+Gate atual: G0 BASELINE (parcial) + CI público verde + 36 requisitos VERIFIED pelo Test-Gate; gates N1 ainda pendentes
 
 ## Fonte de verdade
 
@@ -69,6 +69,7 @@ Os documentos V3 também estão na raiz da pasta de trabalho. V3 substitui V1/V2
 - RST-02: restauração rejeita traversal, ADS, nomes reservados, colisões de caixa/Unicode e atributos reparse; teste focado passou 1/1 em Windows PowerShell 5.1 e foi promovido pelo Test-Gate em `a06f73e` como `self-verified`.
 - RST-03: staging de restauração recebe ACL privada do usuário atual e verificação explícita; teste focado passou 1/1 em Windows PowerShell 5.1 e foi promovido pelo Test-Gate em `d073186` como `self-verified`.
 - RST-04: journal durável foi exercitado em `SWAPPING`, com rollback e segunda recuperação idempotente até `CLEANED`; teste focado passou 1/1 em Windows PowerShell 5.1 e foi promovido pelo Test-Gate em `a258f84` como `self-verified`.
+- RST-05: verificação pós-extração foi extraída para rotina comum e exercitada com arquivos Unicode, ocultos, aninhados e caminho longo, incluindo adulteração negativa; teste focado passou 1/1 em Windows PowerShell 5.1 e foi promovido pelo Test-Gate em `d747f89` como `self-verified`.
 - QA-01: evidência formal reexecutou parser/Pester/PSScriptAnalyzer localmente e confirmou o run CI `48822827224` com os dois jobs `success`; promovido a `VERIFIED`.
 - Git: baseline local criado em a325d80.
 - As verificações de parser/Pester foram executadas, mas ainda não promovidas a VERIFIED pelo protocolo de evidência e Test-Gate V3.
