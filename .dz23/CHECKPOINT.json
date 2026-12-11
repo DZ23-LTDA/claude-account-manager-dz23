@@ -22,7 +22,7 @@
     "D6": "PowerShell mantido até N1; migração avaliada por ADR medida"
   },
   "baseline": {
-    "commit": "73b5937",
+    "commit": "8313be4",
     "tracked_files": 65,
     "os": "Windows 11 Pro",
     "build": "26300",
@@ -88,13 +88,20 @@
       "runtime_seconds": 55.43,
       "artifact": "tests/NUC-01.Tests.ps1",
       "note": "DataRoot parameter and isolated filesystem boundary verified; no Claude process was started."
+    },
+    {
+      "id": "via-01-structured-installation-inventory",
+      "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\\tools\\Get-InstallationInfo.ps1 -AsJson",
+      "environment": "Windows PowerShell 5.1",
+      "exit_code": 0,
+      "artifact": "planning/installation-info.json",
+      "note": "Read-only inventory detected legacy installation and launcher; credential_values_read=false and process_started=false."
     }
   ],
   "verified": [],
   "not_verified": [
     "PSScriptAnalyzer local run",
     "PowerShell 7 parser and Pester",
-    "VIA-01 complete structured diagnostic",
     "VIA-02/E1 isolated Claude launch",
     "VIA-03/VIA-04 manual account isolation",
     "E2 quiescence probe",
