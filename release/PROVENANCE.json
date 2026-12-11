@@ -1,8 +1,8 @@
 ﻿{
     "schema":  "dz23/provenance/v1",
-    "generated_utc":  "2026-12-11T22:07:09.4757128Z",
-    "source_commit":  "b0b5223d009f4746ee3ad9f48b81270c7db593b7",
-    "source_tree":  "3c866f8877e3919dfccd539cb9953140d5893b12",
+    "generated_utc":  "2026-12-11T22:13:56.4379433Z",
+    "source_commit":  "bdea84601c1c9851480dedc13fca55f5bce129b1",
+    "source_tree":  "8b1420d0d564e19f766f7ab9441cb91706403e19",
     "version":  "2.5.0",
     "package":  "Claude-Account-Manager-DZ23-2.5.0-source.zip",
     "builder":  "tools/New-ReleaseArtifacts.ps1",
