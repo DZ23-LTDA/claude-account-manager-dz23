@@ -1,938 +1,938 @@
 [
-    {
-        "id":  "VIA-01",
-        "description":  "Detecta tipo de pacote (MSIX/Store/legado), versão, arquitetura, executável, alias e diretório de dados principal efetivo",
-        "acceptanceTest":  "Saída estruturada do diagnóstico traz os seis campos; conferência contra `Get-AppxPackage` registrada",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "VIA",
-        "status":  "VERIFIED"
-    },
-    {
-        "id":  "VIA-02",
-        "description":  "Instância aberta com `--user-data-dir` grava só na pasta indicada",
-        "acceptanceTest":  "E1: listagem com hash dos demais perfis gerenciados idêntica antes e depois",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "VIA",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "VIA-03",
-        "description":  "Dois perfis com contas distintas mantêm cada um a sua conta após reinício do app e do Windows; sentinela não sensível criada em um não aparece no outro",
-        "acceptanceTest":  "Roteiro manual assinado pelo dono, com versão do Claude e data",
-        "level":  "N1",
-        "type":  "M",
-        "area":  "VIA",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "VIA-04",
-        "description":  "O mesmo com a quantidade de perfis que o dono usa de fato (mínimo dois); quatro perfis para N2",
-        "acceptanceTest":  "Roteiro manual",
-        "level":  "N1/N2",
-        "type":  "M",
-        "area":  "VIA",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "VIA-05",
-        "description":  "Mudança de versão do Claude exige novo smoke (VIA-02); versão reprovada ou desconhecida bloqueia abrir múltiplos e operações destrutivas",
-        "acceptanceTest":  "Fixture com versão alterada: comandos devolvem o código de bloqueio",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "VIA",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "VIA-06",
-        "description":  "Matriz de recursos compartilhados por versão (callback, MCP, Cowork, Claude Code, extensões, notificações): isolado, compartilhado, não suportado ou não testado",
-        "acceptanceTest":  "Matriz preenchida para os recursos que o dono usa; o restante marcado \"não testado\" (N2: todos testados)",
-        "level":  "N1/N2",
-        "type":  "M",
-        "area":  "VIA",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "VIA-07",
-        "description":  "Termos de uso da Anthropic sobre múltiplas contas verificados",
-        "acceptanceTest":  "Nota com link, data e trecho resumido; conclusão em ADR",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "VIA",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "LOG-01",
-        "description":  "Login assistido é serializado globalmente",
-        "acceptanceTest":  "Segundo login simultâneo é recusado com código específico",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "LOG",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "LOG-02",
-        "description":  "Quando o callback exige, o gerenciador pede o fechamento normal das outras instâncias e nunca força",
-        "acceptanceTest":  "Regra definida por E4; teste com processo-fantoche que recusa fechar: operação aborta",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "LOG",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "LOG-03",
-        "description":  "Não registra handler de protocolo, não lê token, cookie ou URL de callback",
-        "acceptanceTest":  "Teste estático sobre registro de handlers; teste de log com fixture contendo padrões sensíveis",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "LOG",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "LOG-04",
-        "description":  "Identidade do perfil é confirmada pelo usuário e revalidada após reinício; sem confirmação o estado é DESCONHECIDA; log antigo não conta",
-        "acceptanceTest":  "Teste unitário do estado e roteiro manual",
-        "level":  "N1",
-        "type":  "A+M",
-        "area":  "LOG",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "LOG-05",
-        "description":  "Google, magic link e SSO testados ou marcados \"não testado\"",
-        "acceptanceTest":  "Método usado pelo dono testado (N2: os três)",
-        "level":  "N1/N2",
-        "type":  "M",
-        "area":  "LOG",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "QUI-01",
-        "description":  "Processo identificado por PID + hora de criação + executável + argumentos parseados",
-        "acceptanceTest":  "Fixture de reuso de PID não é confundida com a instância original",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "QUI",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "QUI-02",
-        "description":  "Falha de inspeção resulta em estado desconhecido e recusa de operação mutável",
-        "acceptanceTest":  "Inspeção simulada com erro: backup, restore e exclusão devolvem código de bloqueio",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "QUI",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "QUI-03",
-        "description":  "Rechecagem imediatamente antes de cada mutação e antes do commit; conflito aborta com journal",
-        "acceptanceTest":  "Processo-fantoche abre o perfil no meio da operação: aborto limpo, original intacto",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "QUI",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "QUI-04",
-        "description":  "Nenhum encerramento forçado. `taskkill /F` (hoje em `claude-contas.ps1:530`) removido; fechar é pedido cooperativo com timeout e relato",
-        "acceptanceTest":  "Teste estático falha se houver `/F` ou `-Force` em encerramento; teste com fantoche que ignora o pedido",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "QUI",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "QUI-05",
-        "description":  "Nunca atua sobre Claude Code, processos de outro usuário ou não relacionados",
-        "acceptanceTest":  "Fixtures de listas de processos mistos",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "QUI",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "QUI-06",
-        "description":  "CPU e mtime não são usados como prova de ociosidade",
-        "acceptanceTest":  "Revisão de código registrada",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "QUI",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "QUI-07",
-        "description":  "Restart Manager como sinal adicional",
-        "acceptanceTest":  "Teste de integração com arquivo em uso",
-        "level":  "N2",
-        "type":  "A",
-        "area":  "QUI",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "QUI-08",
-        "description":  "Limite documentado: sem garantia de exclusão mútua contra aplicativo externo",
-        "acceptanceTest":  "Texto presente no manual e na tela de backup/restore",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "QUI",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "NUC-01",
-        "description":  "Raiz única configurável: todo caminho deriva dela e pode ser redirecionado para teste",
-        "acceptanceTest":  "Suíte inteira roda com raiz temporária; listagem com hash da raiz real idêntica antes e depois",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "NUC",
-        "status":  "VERIFIED"
-    },
-    {
-        "id":  "NUC-02",
-        "description":  "Identidade GUID estável por perfil, independente de nome e slot; migração idempotente",
-        "acceptanceTest":  "Fixtures de config das RCs anteriores: migrar duas vezes dá o mesmo resultado, sem perda",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "NUC",
-        "status":  "VERIFIED"
-    },
-    {
-        "id":  "NUC-03",
-        "description":  "Sem teto arbitrário de perfis",
-        "acceptanceTest":  "Doze perfis de fixture criados, listados e abertos em simulação; limites reais documentados",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "NUC",
-        "status":  "VERIFIED"
-    },
-    {
-        "id":  "NUC-04",
-        "description":  "Config JSON versionada, validação estrita, escrita atômica, cópia anterior; corrupção leva a recuperação explícita, nunca a reset silencioso",
-        "acceptanceTest":  "Arquivo truncado, JSON inválido e interrupção no meio da escrita",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "NUC",
-        "status":  "VERIFIED"
-    },
-    {
-        "id":  "NUC-05",
-        "description":  "Locks por usuário e por perfil, ordem global, timeout e cancelamento",
-        "acceptanceTest":  "Dois processos concorrentes: um vence, o outro recebe código de ocupado",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "NUC",
-        "status":  "VERIFIED"
-    },
-    {
-        "id":  "NUC-06",
-        "description":  "Journal para operações de vários passos, com recuperação idempotente após crash",
-        "acceptanceTest":  "Interrupção injetada em cada passo e retomada",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "NUC",
-        "status":  "VERIFIED"
-    },
-    {
-        "id":  "NUC-07",
-        "description":  "Canonicalização: rejeita UNC, dispositivo, ADS, nome reservado, reparse em qualquer ancestral e sobreposição com área crítica; exclusão só com marcador de propriedade e GUID",
-        "acceptanceTest":  "Testes em NTFS real com junction, symlink e nome 8.3",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "NUC",
-        "status":  "VERIFIED"
-    },
-    {
-        "id":  "NUC-08",
-        "description":  "GUI e CLI usam os mesmos casos de uso; códigos de saída documentados; argumentos por lista",
-        "acceptanceTest":  "Tabela de códigos testada; teste estático contra interpolação em linha de comando",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "NUC",
-        "status":  "VERIFIED"
-    },
-    {
-        "id":  "NUC-09",
-        "description":  "Diretório principal do Claude descoberto por VIA-01, não presumido",
-        "acceptanceTest":  "Fixture com diretório principal fora do padrão",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "NUC",
-        "status":  "VERIFIED"
-    },
-    {
-        "id":  "NUC-10",
-        "description":  "Testes de caracterização do comportamento atual rodando em Windows real",
-        "acceptanceTest":  "Suíte verde no código atual antes de qualquer refatoração grande",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "NUC",
-        "status":  "VERIFIED"
-    },
-    {
-        "id":  "NUC-11",
-        "description":  "Gestão de perfis completa: criar, importar, abrir, abrir todos, fechar seletivo, renomear, reordenar, remover cadastro, excluir dados com confirmação e backup",
-        "acceptanceTest":  "Um teste comportamental por operação na raiz de teste",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "NUC",
-        "status":  "VERIFIED"
-    },
-    {
-        "id":  "NUC-12",
-        "description":  "`-ExecutionPolicy Bypass` em atalhos e tarefas: justificado em ADR com alternativa (N1); eliminado (N2)",
-        "acceptanceTest":  "ADR (N1); teste estático sem ocorrências (N2)",
-        "level":  "N1/N2",
-        "type":  "A",
-        "area":  "NUC",
-        "status":  "VERIFIED"
-    },
-    {
-        "id":  "NUC-13",
-        "description":  "Stack decidida por ADR com critério medido; se aprovada, migração incremental para C#/WPF em .NET LTS com suporte confirmado, paridade pela suíte de NUC-10 e legado preservado até a paridade",
-        "acceptanceTest":  "ADR aprovada pelo dono; suíte de paridade verde nas duas implementações",
-        "level":  "N2",
-        "type":  "A",
-        "area":  "NUC",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "BKP-01",
-        "description":  "Nenhum artefato em claro em disco durante a criação",
-        "acceptanceTest":  "Perfil de fixture com marcador conhecido; varredura de todo arquivo escrito durante o backup não encontra o marcador",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "BKP",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "BKP-02",
-        "description":  "Envelope versionado, cabeçalho autenticado, chave aleatória por backup, AEAD por blocos de biblioteca mantida (preferência: libsodium secretstream, validada por ADR), marcador final obrigatório",
-        "acceptanceTest":  "Vetores oficiais da biblioteca; roundtrip",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "BKP",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "BKP-03",
-        "description":  "Adulteração de um byte (cabeçalho, bloco, final), truncamento, reordenação e backup de outro perfil falham antes de tocar no perfil vivo",
-        "acceptanceTest":  "Um teste negativo por caso",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "BKP",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "BKP-04",
-        "description":  "Streaming com memória limitada",
-        "acceptanceTest":  "Fixture de 1 GiB com incremento de memória ≤ 256 MiB (N2: 5 GiB)",
-        "level":  "N1/N2",
-        "type":  "A",
-        "area":  "BKP",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "BKP-05",
-        "description":  "Chave protegida por DPAPI CurrentUser",
-        "acceptanceTest":  "Roundtrip no mesmo usuário (N1); outro usuário falha de forma limpa (N2)",
-        "level":  "N1/N2",
-        "type":  "A+M",
-        "area":  "BKP",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "BKP-06",
-        "description":  "Limites de entradas, tamanho expandido, razão de expansão e profundidade; espaço checado antes e durante",
-        "acceptanceTest":  "Fixtures acima do limite; volume pequeno cheio: falha limpa, sem resíduo",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "BKP",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "BKP-07",
-        "description":  "Cache e logs dispensáveis excluídos por padrão, com lista documentada",
-        "acceptanceTest":  "Backup de fixture não contém os diretórios listados",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "BKP",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "BKP-08",
-        "description":  "Importação explícita dos formatos antigos (`.dzbackup` RC5 e ZIP v1–v3) sem apagar o original",
-        "acceptanceTest":  "Fixture de cada formato importada; hash do original inalterado",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "BKP",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "BKP-09",
-        "description":  "Modo portátil: senha, Argon2id calibrado e chave de recuperação exportável sob consentimento",
-        "acceptanceTest":  "Condicionado a E3; senha errada, perda de DPAPI",
-        "level":  "N2",
-        "type":  "A",
-        "area":  "BKP",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "BKP-10",
-        "description":  "Manual e tela dizem exatamente o que o backup recupera, conforme E3",
-        "acceptanceTest":  "Texto conferido contra o resultado de E3",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "BKP",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "BKP-11",
-        "description":  "Publicação atômica, ACL restritiva, cancelamento limpa parciais, retenção configurável e inventário",
-        "acceptanceTest":  "Cancelamento no meio: nenhum arquivo parcial publicado",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "BKP",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "RST-01",
-        "description":  "Restaura só depois de autenticar o arquivo inteiro",
-        "acceptanceTest":  "Arquivo com último bloco adulterado: nenhum arquivo extraído para o destino",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "RST",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "RST-02",
-        "description":  "Rejeita traversal, ADS, reparse, dispositivo, nome reservado, colisão de caixa ou Unicode, duplicata e bomba",
-        "acceptanceTest":  "Um teste por caso",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "RST",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "RST-03",
-        "description":  "Staging privado no mesmo volume, com ACL do usuário",
-        "acceptanceTest":  "Inspeção de ACL e de volume no teste",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "RST",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "RST-04",
-        "description":  "Journal durável PREPARED, STAGED, SWAPPING, COMMITTED, CLEANED; retomada idempotente",
-        "acceptanceTest":  "Falha injetada em cada transição; original preservado em todas",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "RST",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "RST-05",
-        "description":  "Todos os arquivos restaurados conferem por hash (Unicode, ocultos, aninhados, caminho longo)",
-        "acceptanceTest":  "Comparação completa de hashes",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "RST",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "RST-06",
-        "description":  "Não sobrescreve pasta recriada externamente; abertura externa durante o restore aborta",
-        "acceptanceTest":  "Fantoche recria a pasta e abre o perfil no meio",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "RST",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "RST-07",
-        "description":  "Disco cheio durante o restore mantém o original intacto",
-        "acceptanceTest":  "Volume pequeno cheio",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "RST",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "UPC-01",
-        "description":  "Detecta a versão instalada e a mudança desde a última execução; avisa; não instala nada",
-        "acceptanceTest":  "Fixture de versão anterior gravada",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "UPC",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "UPC-02",
-        "description":  "Mudança de versão dispara VIA-05 antes de liberar múltiplos perfis",
-        "acceptanceTest":  "Encadeamento testado",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "UPC",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "UPC-03",
-        "description":  "Política oficial de atualização de cada canal documentada com fonte e data; se o atualizador não é controlável, o usuário é avisado com clareza",
-        "acceptanceTest":  "Documento e texto na tela",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "UPC",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "UPC-04",
-        "description":  "Nunca força encerramento, altera binário, firewall ou segurança por causa de atualização",
-        "acceptanceTest":  "Teste estático e revisão",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "UPC",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "UPC-05",
-        "description":  "Estados na tela: DISPONÍVEL, ADIADO, DESCONHECIDO, CONTROLE_EXTERNO",
-        "acceptanceTest":  "Teste de cada estado",
-        "level":  "N2",
-        "type":  "A",
-        "area":  "UPC",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "UPC-06",
-        "description":  "Opção opt-in de verificar na inicialização antes de abrir perfis",
-        "acceptanceTest":  "Teste da opção ligada e desligada",
-        "level":  "N2",
-        "type":  "A",
-        "area":  "UPC",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "UPC-07",
-        "description":  "Supervisor registra perfis gerenciados interrompidos por atualização externa e oferece reabertura com consentimento; não afirma retomada de tarefa",
-        "acceptanceTest":  "Simulação de interrupção",
-        "level":  "N2",
-        "type":  "A",
-        "area":  "UPC",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "UPC-08",
-        "description":  "Atualização observada durante conversa, agente, MCP, backup e múltiplas contas",
-        "acceptanceTest":  "Roteiro manual conforme E5",
-        "level":  "N2",
-        "type":  "M",
-        "area":  "UPC",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "UPD-01",
-        "description":  "Nenhum caminho de script remoto bruto no código, nos atalhos ou na documentação",
-        "acceptanceTest":  "Teste estático",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "UPD",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "UPD-02",
-        "description":  "Sem canal real, a tela e a CLI dizem \"atualização indisponível\"; atualizar é baixar o novo pacote e conferir o hash publicado",
-        "acceptanceTest":  "Teste do estado; procedimento no manual",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "UPD",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "UPD-03",
-        "description":  "Um único mecanismo de distribuição escolhido por ADR (Velopack, MSIX ou outro)",
-        "acceptanceTest":  "ADR aprovada",
-        "level":  "N2",
-        "type":  "A",
-        "area":  "UPD",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "UPD-04",
-        "description":  "Metadados assinados: raiz provisionada na instalação, expiração, versão monotônica, proteção contra freeze e mix-and-match, rotação e revogação",
-        "acceptanceTest":  "Um teste negativo por propriedade, com chaves de teste rotuladas",
-        "level":  "N2",
-        "type":  "A",
-        "area":  "UPD",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "UPD-05",
-        "description":  "Hash, tamanho e Authenticode (cadeia, EKU, timestamp) verificados antes de executar; falha de rede não desliga verificação",
-        "acceptanceTest":  "Testes negativos",
-        "level":  "N2",
-        "type":  "A",
-        "area":  "UPD",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "UPD-06",
-        "description":  "Atualização transacional com verificação de saúde e rollback",
-        "acceptanceTest":  "Falha injetada após a troca",
-        "level":  "N2",
-        "type":  "A",
-        "area":  "UPD",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "UPD-07",
-        "description":  "Build de produção falha se contiver chave de teste",
-        "acceptanceTest":  "Teste de build",
-        "level":  "N2",
-        "type":  "A",
-        "area":  "UPD",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "UPD-08",
-        "description":  "Endpoint e certificado reais validados",
-        "acceptanceTest":  "Atualização real de ponta a ponta",
-        "level":  "N2",
-        "type":  "X",
-        "area":  "UPD",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "INS-01",
-        "description":  "Instalação por um comando documentado; upgrade sobre a versão anterior preserva config, perfis e backups",
-        "acceptanceTest":  "Hash de dados antes e depois, na raiz de teste",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "INS",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "INS-02",
-        "description":  "Desinstalação remove programa, atalhos e tarefas; preserva perfis e backups por padrão",
-        "acceptanceTest":  "Inventário antes e depois",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "INS",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "INS-03",
-        "description":  "Falha no meio da instalação restaura o estado anterior",
-        "acceptanceTest":  "Falha injetada em cada etapa",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "INS",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "INS-04",
-        "description":  "Licença MIT, atribuições do upstream e aviso de produto não oficial incluídos",
-        "acceptanceTest":  "Presença no pacote e na tela \"Sobre\"",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "INS",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "INS-05",
-        "description":  "EXE por usuário, com todos os recursos numa única árvore, desinstalador, reparo, modo silencioso e códigos de saída; ferramenta escolhida por ADR com licença verificada",
-        "acceptanceTest":  "Arquivos instalados = manifesto; teste de cada modo",
-        "level":  "N2",
-        "type":  "A",
-        "area":  "INS",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "INS-06",
-        "description":  "VM limpa, conta padrão, upgrade da RC5 e migração a partir do upstream",
-        "acceptanceTest":  "Roteiro em VM",
-        "level":  "N2",
-        "type":  "X",
-        "area":  "INS",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "INS-07",
-        "description":  "EXE e componentes assinados com timestamp; documentação não promete ausência de SmartScreen",
-        "acceptanceTest":  "Verificação de assinatura em máquina limpa",
-        "level":  "N2",
-        "type":  "X",
-        "area":  "INS",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "UI-01",
-        "description":  "Estados reais (aberto, fechado, iniciando, erro, desconhecido) derivados de QUI; nenhum \"autenticado\" por log antigo",
-        "acceptanceTest":  "Teste unitário do mapeamento",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "UI",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "UI-02",
-        "description":  "Nenhum botão inerte ou sucesso fictício",
-        "acceptanceTest":  "Para cada ação da GUI, um teste que verifica o efeito ou o erro",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "UI",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "UI-03",
-        "description":  "Operações longas assíncronas, com progresso real e cancelamento seguro",
-        "acceptanceTest":  "Backup de fixture grande cancelado pela GUI",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "UI",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "UI-04",
-        "description":  "Confirmação específica para ações destrutivas",
-        "acceptanceTest":  "Teste de cada ação destrutiva",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "UI",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "UI-05",
-        "description":  "Uso completo por teclado e foco visível",
-        "acceptanceTest":  "Checklist manual (N1); UI Automation (N2)",
-        "level":  "N1/N2",
-        "type":  "M+A",
-        "area":  "UI",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "UI-06",
-        "description":  "PT-BR e EN",
-        "acceptanceTest":  "Nenhuma string sem tradução",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "UI",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "UI-07",
-        "description":  "DPI 100% e 150% (N1); 125%, 200%, janela pequena e vários monitores (N2)",
-        "acceptanceTest":  "Capturas de tela reais anexadas à evidência",
-        "level":  "N1/N2",
-        "type":  "M",
-        "area":  "UI",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "UI-08",
-        "description":  "Narrator, contraste, alto contraste, tema claro e escuro",
-        "acceptanceTest":  "Checklist e capturas",
-        "level":  "N2",
-        "type":  "M",
-        "area":  "UI",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "UI-09",
-        "description":  "Navegação Perfis, Backups, Diagnóstico, Configurações, Atualizações, Ajuda; onboarding; pesquisa",
-        "acceptanceTest":  "Teste de navegação",
-        "level":  "N2",
-        "type":  "A",
-        "area":  "UI",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "UI-10",
-        "description":  "CPU e RAM por perfil só com identidade comprovada (QUI-01); nunca valor inventado",
-        "acceptanceTest":  "Sem identidade, o campo mostra \"indisponível\"",
-        "level":  "N2",
-        "type":  "A",
-        "area":  "UI",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "UI-11",
-        "description":  "Diagnóstico exportável sanitizado, com pré-visualização e consentimento",
-        "acceptanceTest":  "Fixture com dado sensível não aparece no export",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "UI",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "SEG-01",
-        "description":  "Threat model STRIDE (mesmo usuário, outro usuário, arquivo malicioso, rede hostil, atualização comprometida, corrida, crash); cada ameaça ligada a requisito ou risco aceito",
-        "acceptanceTest":  "Documento revisado",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "SEG",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "SEG-02",
-        "description":  "Logs sem tokens, cookies ou URLs de callback; retenção e rotação",
-        "acceptanceTest":  "Fixtures com padrões sensíveis",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "SEG",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "SEG-03",
-        "description":  "Nomes de perfil e caminhos resistem a injeção de comando",
-        "acceptanceTest":  "Aspas, `\u0026`, `;`, quebra de linha, caracteres de controle",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "SEG",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "SEG-04",
-        "description":  "Sem elevação; ACL por usuário nos diretórios de dados",
-        "acceptanceTest":  "Inspeção de ACL no teste",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "SEG",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "SEG-05",
-        "description":  "Zero achado crítico ou alto aberto; médio só com mitigação e aceite do dono",
-        "acceptanceTest":  "Registro de achados",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "SEG",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "SEG-06",
-        "description":  "Varredura de segredos no repositório e no pacote",
-        "acceptanceTest":  "Resultado da ferramenta",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "SEG",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "QA-01",
-        "description":  "Parser, Pester e PSScriptAnalyzer rodam localmente (PowerShell 5.1 e 7) e no CI, com resultado em arquivo",
-        "acceptanceTest":  "Arquivos de resultado",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "QA",
-        "status":  "VERIFIED"
-    },
-    {
-        "id":  "QA-02",
-        "description":  "Cada requisito N1 tem ao menos um teste de comportamento; teste de texto do código-fonte não conta",
-        "acceptanceTest":  "Script cruza IDs com testes",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "QA",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "QA-03",
-        "description":  "Skip de teste obrigatório reprova o gate",
-        "acceptanceTest":  "Script de gate",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "QA",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "QA-04",
-        "description":  "Toda evidência registra build do Windows, PowerShell, versão do Claude e commit",
-        "acceptanceTest":  "Validação do esquema",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "QA",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "QA-05",
-        "description":  "VM limpa, conta padrão, Windows 10 com suporte aplicável, ARM64, Unicode, caminho longo, KFM, proxy, EDR, WDAC, CLM",
-        "acceptanceTest":  "Matriz com build exata e limitações",
-        "level":  "N2",
-        "type":  "X",
-        "area":  "QA",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "QA-06",
-        "description":  "Desempenho: painel p95 ≤ 3 s com dez perfis, resposta ≤ 200 ms, 30 amostras frias e quentes, hardware registrado",
-        "acceptanceTest":  "Medido como baseline sem gate (N1); gate (N2)",
-        "level":  "N1/N2",
-        "type":  "A",
-        "area":  "QA",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "QA-07",
-        "description":  "Soak de 24 h e testes de UI Automation",
-        "acceptanceTest":  "Relatório",
-        "level":  "N2",
-        "type":  "A",
-        "area":  "QA",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "QA-08",
-        "description":  "Revisão independente, somente leitura, por outro modelo ou pessoa, que tenta quebrar invariantes",
-        "acceptanceTest":  "Relatório com achados e reteste",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "QA",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "SUP-01",
-        "description":  "Repositório git com histórico, licença, SemVer e changelog verdadeiro; documentos antigos reconciliados ou arquivados",
-        "acceptanceTest":  "Revisão do G0",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "SUP",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "SUP-02",
-        "description":  "Actions fixadas por SHA; versões de módulos e SDK fixadas",
-        "acceptanceTest":  "Teste estático do workflow",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "SUP",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "SUP-03",
-        "description":  "Hashes do pacote (N1); SBOM CycloneDX e proveniência (N2)",
-        "acceptanceTest":  "Arquivos gerados pelo build",
-        "level":  "N1/N2",
-        "type":  "A",
-        "area":  "SUP",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "SUP-04",
-        "description":  "Política de suporte e de vulnerabilidades (triagem crítica em 24 h, mitigação alvo em 72 h); compatibilidade reavaliada a cada release do Claude",
-        "acceptanceTest":  "Documento publicado",
-        "level":  "N2",
-        "type":  "A",
-        "area":  "SUP",
-        "status":  "NOT_STARTED"
-    },
-    {
-        "id":  "SUP-05",
-        "description":  "Manual do usuário, solução de problemas, backup e restauração, rollback e limitações conhecidas",
-        "acceptanceTest":  "Revisão contra o comportamento testado",
-        "level":  "N1",
-        "type":  "A",
-        "area":  "SUP",
-        "status":  "NOT_STARTED"
-    }
+  {
+    "id": "VIA-01",
+    "description": "Detecta tipo de pacote (MSIX/Store/legado), versão, arquitetura, executável, alias e diretório de dados principal efetivo",
+    "acceptanceTest": "Saída estruturada do diagnóstico traz os seis campos; conferência contra `Get-AppxPackage` registrada",
+    "level": "N1",
+    "type": "A",
+    "area": "VIA",
+    "status": "VERIFIED"
+  },
+  {
+    "id": "VIA-02",
+    "description": "Instância aberta com `--user-data-dir` grava só na pasta indicada",
+    "acceptanceTest": "E1: listagem com hash dos demais perfis gerenciados idêntica antes e depois",
+    "level": "N1",
+    "type": "A",
+    "area": "VIA",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "VIA-03",
+    "description": "Dois perfis com contas distintas mantêm cada um a sua conta após reinício do app e do Windows; sentinela não sensível criada em um não aparece no outro",
+    "acceptanceTest": "Roteiro manual assinado pelo dono, com versão do Claude e data",
+    "level": "N1",
+    "type": "M",
+    "area": "VIA",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "VIA-04",
+    "description": "O mesmo com a quantidade de perfis que o dono usa de fato (mínimo dois); quatro perfis para N2",
+    "acceptanceTest": "Roteiro manual",
+    "level": "N1/N2",
+    "type": "M",
+    "area": "VIA",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "VIA-05",
+    "description": "Mudança de versão do Claude exige novo smoke (VIA-02); versão reprovada ou desconhecida bloqueia abrir múltiplos e operações destrutivas",
+    "acceptanceTest": "Fixture com versão alterada: comandos devolvem o código de bloqueio",
+    "level": "N1",
+    "type": "A",
+    "area": "VIA",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "VIA-06",
+    "description": "Matriz de recursos compartilhados por versão (callback, MCP, Cowork, Claude Code, extensões, notificações): isolado, compartilhado, não suportado ou não testado",
+    "acceptanceTest": "Matriz preenchida para os recursos que o dono usa; o restante marcado \"não testado\" (N2: todos testados)",
+    "level": "N1/N2",
+    "type": "M",
+    "area": "VIA",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "VIA-07",
+    "description": "Termos de uso da Anthropic sobre múltiplas contas verificados",
+    "acceptanceTest": "Nota com link, data e trecho resumido; conclusão em ADR",
+    "level": "N1",
+    "type": "A",
+    "area": "VIA",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "LOG-01",
+    "description": "Login assistido é serializado globalmente",
+    "acceptanceTest": "Segundo login simultâneo é recusado com código específico",
+    "level": "N1",
+    "type": "A",
+    "area": "LOG",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "LOG-02",
+    "description": "Quando o callback exige, o gerenciador pede o fechamento normal das outras instâncias e nunca força",
+    "acceptanceTest": "Regra definida por E4; teste com processo-fantoche que recusa fechar: operação aborta",
+    "level": "N1",
+    "type": "A",
+    "area": "LOG",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "LOG-03",
+    "description": "Não registra handler de protocolo, não lê token, cookie ou URL de callback",
+    "acceptanceTest": "Teste estático sobre registro de handlers; teste de log com fixture contendo padrões sensíveis",
+    "level": "N1",
+    "type": "A",
+    "area": "LOG",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "LOG-04",
+    "description": "Identidade do perfil é confirmada pelo usuário e revalidada após reinício; sem confirmação o estado é DESCONHECIDA; log antigo não conta",
+    "acceptanceTest": "Teste unitário do estado e roteiro manual",
+    "level": "N1",
+    "type": "A+M",
+    "area": "LOG",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "LOG-05",
+    "description": "Google, magic link e SSO testados ou marcados \"não testado\"",
+    "acceptanceTest": "Método usado pelo dono testado (N2: os três)",
+    "level": "N1/N2",
+    "type": "M",
+    "area": "LOG",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "QUI-01",
+    "description": "Processo identificado por PID + hora de criação + executável + argumentos parseados",
+    "acceptanceTest": "Fixture de reuso de PID não é confundida com a instância original",
+    "level": "N1",
+    "type": "A",
+    "area": "QUI",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "QUI-02",
+    "description": "Falha de inspeção resulta em estado desconhecido e recusa de operação mutável",
+    "acceptanceTest": "Inspeção simulada com erro: backup, restore e exclusão devolvem código de bloqueio",
+    "level": "N1",
+    "type": "A",
+    "area": "QUI",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "QUI-03",
+    "description": "Rechecagem imediatamente antes de cada mutação e antes do commit; conflito aborta com journal",
+    "acceptanceTest": "Processo-fantoche abre o perfil no meio da operação: aborto limpo, original intacto",
+    "level": "N1",
+    "type": "A",
+    "area": "QUI",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "QUI-04",
+    "description": "Nenhum encerramento forçado. `taskkill /F` (hoje em `claude-contas.ps1:530`) removido; fechar é pedido cooperativo com timeout e relato",
+    "acceptanceTest": "Teste estático falha se houver `/F` ou `-Force` em encerramento; teste com fantoche que ignora o pedido",
+    "level": "N1",
+    "type": "A",
+    "area": "QUI",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "QUI-05",
+    "description": "Nunca atua sobre Claude Code, processos de outro usuário ou não relacionados",
+    "acceptanceTest": "Fixtures de listas de processos mistos",
+    "level": "N1",
+    "type": "A",
+    "area": "QUI",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "QUI-06",
+    "description": "CPU e mtime não são usados como prova de ociosidade",
+    "acceptanceTest": "Revisão de código registrada",
+    "level": "N1",
+    "type": "A",
+    "area": "QUI",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "QUI-07",
+    "description": "Restart Manager como sinal adicional",
+    "acceptanceTest": "Teste de integração com arquivo em uso",
+    "level": "N2",
+    "type": "A",
+    "area": "QUI",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "QUI-08",
+    "description": "Limite documentado: sem garantia de exclusão mútua contra aplicativo externo",
+    "acceptanceTest": "Texto presente no manual e na tela de backup/restore",
+    "level": "N1",
+    "type": "A",
+    "area": "QUI",
+    "status": "VERIFIED"
+  },
+  {
+    "id": "NUC-01",
+    "description": "Raiz única configurável: todo caminho deriva dela e pode ser redirecionado para teste",
+    "acceptanceTest": "Suíte inteira roda com raiz temporária; listagem com hash da raiz real idêntica antes e depois",
+    "level": "N1",
+    "type": "A",
+    "area": "NUC",
+    "status": "VERIFIED"
+  },
+  {
+    "id": "NUC-02",
+    "description": "Identidade GUID estável por perfil, independente de nome e slot; migração idempotente",
+    "acceptanceTest": "Fixtures de config das RCs anteriores: migrar duas vezes dá o mesmo resultado, sem perda",
+    "level": "N1",
+    "type": "A",
+    "area": "NUC",
+    "status": "VERIFIED"
+  },
+  {
+    "id": "NUC-03",
+    "description": "Sem teto arbitrário de perfis",
+    "acceptanceTest": "Doze perfis de fixture criados, listados e abertos em simulação; limites reais documentados",
+    "level": "N1",
+    "type": "A",
+    "area": "NUC",
+    "status": "VERIFIED"
+  },
+  {
+    "id": "NUC-04",
+    "description": "Config JSON versionada, validação estrita, escrita atômica, cópia anterior; corrupção leva a recuperação explícita, nunca a reset silencioso",
+    "acceptanceTest": "Arquivo truncado, JSON inválido e interrupção no meio da escrita",
+    "level": "N1",
+    "type": "A",
+    "area": "NUC",
+    "status": "VERIFIED"
+  },
+  {
+    "id": "NUC-05",
+    "description": "Locks por usuário e por perfil, ordem global, timeout e cancelamento",
+    "acceptanceTest": "Dois processos concorrentes: um vence, o outro recebe código de ocupado",
+    "level": "N1",
+    "type": "A",
+    "area": "NUC",
+    "status": "VERIFIED"
+  },
+  {
+    "id": "NUC-06",
+    "description": "Journal para operações de vários passos, com recuperação idempotente após crash",
+    "acceptanceTest": "Interrupção injetada em cada passo e retomada",
+    "level": "N1",
+    "type": "A",
+    "area": "NUC",
+    "status": "VERIFIED"
+  },
+  {
+    "id": "NUC-07",
+    "description": "Canonicalização: rejeita UNC, dispositivo, ADS, nome reservado, reparse em qualquer ancestral e sobreposição com área crítica; exclusão só com marcador de propriedade e GUID",
+    "acceptanceTest": "Testes em NTFS real com junction, symlink e nome 8.3",
+    "level": "N1",
+    "type": "A",
+    "area": "NUC",
+    "status": "VERIFIED"
+  },
+  {
+    "id": "NUC-08",
+    "description": "GUI e CLI usam os mesmos casos de uso; códigos de saída documentados; argumentos por lista",
+    "acceptanceTest": "Tabela de códigos testada; teste estático contra interpolação em linha de comando",
+    "level": "N1",
+    "type": "A",
+    "area": "NUC",
+    "status": "VERIFIED"
+  },
+  {
+    "id": "NUC-09",
+    "description": "Diretório principal do Claude descoberto por VIA-01, não presumido",
+    "acceptanceTest": "Fixture com diretório principal fora do padrão",
+    "level": "N1",
+    "type": "A",
+    "area": "NUC",
+    "status": "VERIFIED"
+  },
+  {
+    "id": "NUC-10",
+    "description": "Testes de caracterização do comportamento atual rodando em Windows real",
+    "acceptanceTest": "Suíte verde no código atual antes de qualquer refatoração grande",
+    "level": "N1",
+    "type": "A",
+    "area": "NUC",
+    "status": "VERIFIED"
+  },
+  {
+    "id": "NUC-11",
+    "description": "Gestão de perfis completa: criar, importar, abrir, abrir todos, fechar seletivo, renomear, reordenar, remover cadastro, excluir dados com confirmação e backup",
+    "acceptanceTest": "Um teste comportamental por operação na raiz de teste",
+    "level": "N1",
+    "type": "A",
+    "area": "NUC",
+    "status": "VERIFIED"
+  },
+  {
+    "id": "NUC-12",
+    "description": "`-ExecutionPolicy Bypass` em atalhos e tarefas: justificado em ADR com alternativa (N1); eliminado (N2)",
+    "acceptanceTest": "ADR (N1); teste estático sem ocorrências (N2)",
+    "level": "N1/N2",
+    "type": "A",
+    "area": "NUC",
+    "status": "VERIFIED"
+  },
+  {
+    "id": "NUC-13",
+    "description": "Stack decidida por ADR com critério medido; se aprovada, migração incremental para C#/WPF em .NET LTS com suporte confirmado, paridade pela suíte de NUC-10 e legado preservado até a paridade",
+    "acceptanceTest": "ADR aprovada pelo dono; suíte de paridade verde nas duas implementações",
+    "level": "N2",
+    "type": "A",
+    "area": "NUC",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "BKP-01",
+    "description": "Nenhum artefato em claro em disco durante a criação",
+    "acceptanceTest": "Perfil de fixture com marcador conhecido; varredura de todo arquivo escrito durante o backup não encontra o marcador",
+    "level": "N1",
+    "type": "A",
+    "area": "BKP",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "BKP-02",
+    "description": "Envelope versionado, cabeçalho autenticado, chave aleatória por backup, AEAD por blocos de biblioteca mantida (preferência: libsodium secretstream, validada por ADR), marcador final obrigatório",
+    "acceptanceTest": "Vetores oficiais da biblioteca; roundtrip",
+    "level": "N1",
+    "type": "A",
+    "area": "BKP",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "BKP-03",
+    "description": "Adulteração de um byte (cabeçalho, bloco, final), truncamento, reordenação e backup de outro perfil falham antes de tocar no perfil vivo",
+    "acceptanceTest": "Um teste negativo por caso",
+    "level": "N1",
+    "type": "A",
+    "area": "BKP",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "BKP-04",
+    "description": "Streaming com memória limitada",
+    "acceptanceTest": "Fixture de 1 GiB com incremento de memória ≤ 256 MiB (N2: 5 GiB)",
+    "level": "N1/N2",
+    "type": "A",
+    "area": "BKP",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "BKP-05",
+    "description": "Chave protegida por DPAPI CurrentUser",
+    "acceptanceTest": "Roundtrip no mesmo usuário (N1); outro usuário falha de forma limpa (N2)",
+    "level": "N1/N2",
+    "type": "A+M",
+    "area": "BKP",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "BKP-06",
+    "description": "Limites de entradas, tamanho expandido, razão de expansão e profundidade; espaço checado antes e durante",
+    "acceptanceTest": "Fixtures acima do limite; volume pequeno cheio: falha limpa, sem resíduo",
+    "level": "N1",
+    "type": "A",
+    "area": "BKP",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "BKP-07",
+    "description": "Cache e logs dispensáveis excluídos por padrão, com lista documentada",
+    "acceptanceTest": "Backup de fixture não contém os diretórios listados",
+    "level": "N1",
+    "type": "A",
+    "area": "BKP",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "BKP-08",
+    "description": "Importação explícita dos formatos antigos (`.dzbackup` RC5 e ZIP v1–v3) sem apagar o original",
+    "acceptanceTest": "Fixture de cada formato importada; hash do original inalterado",
+    "level": "N1",
+    "type": "A",
+    "area": "BKP",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "BKP-09",
+    "description": "Modo portátil: senha, Argon2id calibrado e chave de recuperação exportável sob consentimento",
+    "acceptanceTest": "Condicionado a E3; senha errada, perda de DPAPI",
+    "level": "N2",
+    "type": "A",
+    "area": "BKP",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "BKP-10",
+    "description": "Manual e tela dizem exatamente o que o backup recupera, conforme E3",
+    "acceptanceTest": "Texto conferido contra o resultado de E3",
+    "level": "N1",
+    "type": "A",
+    "area": "BKP",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "BKP-11",
+    "description": "Publicação atômica, ACL restritiva, cancelamento limpa parciais, retenção configurável e inventário",
+    "acceptanceTest": "Cancelamento no meio: nenhum arquivo parcial publicado",
+    "level": "N1",
+    "type": "A",
+    "area": "BKP",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "RST-01",
+    "description": "Restaura só depois de autenticar o arquivo inteiro",
+    "acceptanceTest": "Arquivo com último bloco adulterado: nenhum arquivo extraído para o destino",
+    "level": "N1",
+    "type": "A",
+    "area": "RST",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "RST-02",
+    "description": "Rejeita traversal, ADS, reparse, dispositivo, nome reservado, colisão de caixa ou Unicode, duplicata e bomba",
+    "acceptanceTest": "Um teste por caso",
+    "level": "N1",
+    "type": "A",
+    "area": "RST",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "RST-03",
+    "description": "Staging privado no mesmo volume, com ACL do usuário",
+    "acceptanceTest": "Inspeção de ACL e de volume no teste",
+    "level": "N1",
+    "type": "A",
+    "area": "RST",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "RST-04",
+    "description": "Journal durável PREPARED, STAGED, SWAPPING, COMMITTED, CLEANED; retomada idempotente",
+    "acceptanceTest": "Falha injetada em cada transição; original preservado em todas",
+    "level": "N1",
+    "type": "A",
+    "area": "RST",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "RST-05",
+    "description": "Todos os arquivos restaurados conferem por hash (Unicode, ocultos, aninhados, caminho longo)",
+    "acceptanceTest": "Comparação completa de hashes",
+    "level": "N1",
+    "type": "A",
+    "area": "RST",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "RST-06",
+    "description": "Não sobrescreve pasta recriada externamente; abertura externa durante o restore aborta",
+    "acceptanceTest": "Fantoche recria a pasta e abre o perfil no meio",
+    "level": "N1",
+    "type": "A",
+    "area": "RST",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "RST-07",
+    "description": "Disco cheio durante o restore mantém o original intacto",
+    "acceptanceTest": "Volume pequeno cheio",
+    "level": "N1",
+    "type": "A",
+    "area": "RST",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "UPC-01",
+    "description": "Detecta a versão instalada e a mudança desde a última execução; avisa; não instala nada",
+    "acceptanceTest": "Fixture de versão anterior gravada",
+    "level": "N1",
+    "type": "A",
+    "area": "UPC",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "UPC-02",
+    "description": "Mudança de versão dispara VIA-05 antes de liberar múltiplos perfis",
+    "acceptanceTest": "Encadeamento testado",
+    "level": "N1",
+    "type": "A",
+    "area": "UPC",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "UPC-03",
+    "description": "Política oficial de atualização de cada canal documentada com fonte e data; se o atualizador não é controlável, o usuário é avisado com clareza",
+    "acceptanceTest": "Documento e texto na tela",
+    "level": "N1",
+    "type": "A",
+    "area": "UPC",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "UPC-04",
+    "description": "Nunca força encerramento, altera binário, firewall ou segurança por causa de atualização",
+    "acceptanceTest": "Teste estático e revisão",
+    "level": "N1",
+    "type": "A",
+    "area": "UPC",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "UPC-05",
+    "description": "Estados na tela: DISPONÍVEL, ADIADO, DESCONHECIDO, CONTROLE_EXTERNO",
+    "acceptanceTest": "Teste de cada estado",
+    "level": "N2",
+    "type": "A",
+    "area": "UPC",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "UPC-06",
+    "description": "Opção opt-in de verificar na inicialização antes de abrir perfis",
+    "acceptanceTest": "Teste da opção ligada e desligada",
+    "level": "N2",
+    "type": "A",
+    "area": "UPC",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "UPC-07",
+    "description": "Supervisor registra perfis gerenciados interrompidos por atualização externa e oferece reabertura com consentimento; não afirma retomada de tarefa",
+    "acceptanceTest": "Simulação de interrupção",
+    "level": "N2",
+    "type": "A",
+    "area": "UPC",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "UPC-08",
+    "description": "Atualização observada durante conversa, agente, MCP, backup e múltiplas contas",
+    "acceptanceTest": "Roteiro manual conforme E5",
+    "level": "N2",
+    "type": "M",
+    "area": "UPC",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "UPD-01",
+    "description": "Nenhum caminho de script remoto bruto no código, nos atalhos ou na documentação",
+    "acceptanceTest": "Teste estático",
+    "level": "N1",
+    "type": "A",
+    "area": "UPD",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "UPD-02",
+    "description": "Sem canal real, a tela e a CLI dizem \"atualização indisponível\"; atualizar é baixar o novo pacote e conferir o hash publicado",
+    "acceptanceTest": "Teste do estado; procedimento no manual",
+    "level": "N1",
+    "type": "A",
+    "area": "UPD",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "UPD-03",
+    "description": "Um único mecanismo de distribuição escolhido por ADR (Velopack, MSIX ou outro)",
+    "acceptanceTest": "ADR aprovada",
+    "level": "N2",
+    "type": "A",
+    "area": "UPD",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "UPD-04",
+    "description": "Metadados assinados: raiz provisionada na instalação, expiração, versão monotônica, proteção contra freeze e mix-and-match, rotação e revogação",
+    "acceptanceTest": "Um teste negativo por propriedade, com chaves de teste rotuladas",
+    "level": "N2",
+    "type": "A",
+    "area": "UPD",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "UPD-05",
+    "description": "Hash, tamanho e Authenticode (cadeia, EKU, timestamp) verificados antes de executar; falha de rede não desliga verificação",
+    "acceptanceTest": "Testes negativos",
+    "level": "N2",
+    "type": "A",
+    "area": "UPD",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "UPD-06",
+    "description": "Atualização transacional com verificação de saúde e rollback",
+    "acceptanceTest": "Falha injetada após a troca",
+    "level": "N2",
+    "type": "A",
+    "area": "UPD",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "UPD-07",
+    "description": "Build de produção falha se contiver chave de teste",
+    "acceptanceTest": "Teste de build",
+    "level": "N2",
+    "type": "A",
+    "area": "UPD",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "UPD-08",
+    "description": "Endpoint e certificado reais validados",
+    "acceptanceTest": "Atualização real de ponta a ponta",
+    "level": "N2",
+    "type": "X",
+    "area": "UPD",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "INS-01",
+    "description": "Instalação por um comando documentado; upgrade sobre a versão anterior preserva config, perfis e backups",
+    "acceptanceTest": "Hash de dados antes e depois, na raiz de teste",
+    "level": "N1",
+    "type": "A",
+    "area": "INS",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "INS-02",
+    "description": "Desinstalação remove programa, atalhos e tarefas; preserva perfis e backups por padrão",
+    "acceptanceTest": "Inventário antes e depois",
+    "level": "N1",
+    "type": "A",
+    "area": "INS",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "INS-03",
+    "description": "Falha no meio da instalação restaura o estado anterior",
+    "acceptanceTest": "Falha injetada em cada etapa",
+    "level": "N1",
+    "type": "A",
+    "area": "INS",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "INS-04",
+    "description": "Licença MIT, atribuições do upstream e aviso de produto não oficial incluídos",
+    "acceptanceTest": "Presença no pacote e na tela \"Sobre\"",
+    "level": "N1",
+    "type": "A",
+    "area": "INS",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "INS-05",
+    "description": "EXE por usuário, com todos os recursos numa única árvore, desinstalador, reparo, modo silencioso e códigos de saída; ferramenta escolhida por ADR com licença verificada",
+    "acceptanceTest": "Arquivos instalados = manifesto; teste de cada modo",
+    "level": "N2",
+    "type": "A",
+    "area": "INS",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "INS-06",
+    "description": "VM limpa, conta padrão, upgrade da RC5 e migração a partir do upstream",
+    "acceptanceTest": "Roteiro em VM",
+    "level": "N2",
+    "type": "X",
+    "area": "INS",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "INS-07",
+    "description": "EXE e componentes assinados com timestamp; documentação não promete ausência de SmartScreen",
+    "acceptanceTest": "Verificação de assinatura em máquina limpa",
+    "level": "N2",
+    "type": "X",
+    "area": "INS",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "UI-01",
+    "description": "Estados reais (aberto, fechado, iniciando, erro, desconhecido) derivados de QUI; nenhum \"autenticado\" por log antigo",
+    "acceptanceTest": "Teste unitário do mapeamento",
+    "level": "N1",
+    "type": "A",
+    "area": "UI",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "UI-02",
+    "description": "Nenhum botão inerte ou sucesso fictício",
+    "acceptanceTest": "Para cada ação da GUI, um teste que verifica o efeito ou o erro",
+    "level": "N1",
+    "type": "A",
+    "area": "UI",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "UI-03",
+    "description": "Operações longas assíncronas, com progresso real e cancelamento seguro",
+    "acceptanceTest": "Backup de fixture grande cancelado pela GUI",
+    "level": "N1",
+    "type": "A",
+    "area": "UI",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "UI-04",
+    "description": "Confirmação específica para ações destrutivas",
+    "acceptanceTest": "Teste de cada ação destrutiva",
+    "level": "N1",
+    "type": "A",
+    "area": "UI",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "UI-05",
+    "description": "Uso completo por teclado e foco visível",
+    "acceptanceTest": "Checklist manual (N1); UI Automation (N2)",
+    "level": "N1/N2",
+    "type": "M+A",
+    "area": "UI",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "UI-06",
+    "description": "PT-BR e EN",
+    "acceptanceTest": "Nenhuma string sem tradução",
+    "level": "N1",
+    "type": "A",
+    "area": "UI",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "UI-07",
+    "description": "DPI 100% e 150% (N1); 125%, 200%, janela pequena e vários monitores (N2)",
+    "acceptanceTest": "Capturas de tela reais anexadas à evidência",
+    "level": "N1/N2",
+    "type": "M",
+    "area": "UI",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "UI-08",
+    "description": "Narrator, contraste, alto contraste, tema claro e escuro",
+    "acceptanceTest": "Checklist e capturas",
+    "level": "N2",
+    "type": "M",
+    "area": "UI",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "UI-09",
+    "description": "Navegação Perfis, Backups, Diagnóstico, Configurações, Atualizações, Ajuda; onboarding; pesquisa",
+    "acceptanceTest": "Teste de navegação",
+    "level": "N2",
+    "type": "A",
+    "area": "UI",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "UI-10",
+    "description": "CPU e RAM por perfil só com identidade comprovada (QUI-01); nunca valor inventado",
+    "acceptanceTest": "Sem identidade, o campo mostra \"indisponível\"",
+    "level": "N2",
+    "type": "A",
+    "area": "UI",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "UI-11",
+    "description": "Diagnóstico exportável sanitizado, com pré-visualização e consentimento",
+    "acceptanceTest": "Fixture com dado sensível não aparece no export",
+    "level": "N1",
+    "type": "A",
+    "area": "UI",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "SEG-01",
+    "description": "Threat model STRIDE (mesmo usuário, outro usuário, arquivo malicioso, rede hostil, atualização comprometida, corrida, crash); cada ameaça ligada a requisito ou risco aceito",
+    "acceptanceTest": "Documento revisado",
+    "level": "N1",
+    "type": "A",
+    "area": "SEG",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "SEG-02",
+    "description": "Logs sem tokens, cookies ou URLs de callback; retenção e rotação",
+    "acceptanceTest": "Fixtures com padrões sensíveis",
+    "level": "N1",
+    "type": "A",
+    "area": "SEG",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "SEG-03",
+    "description": "Nomes de perfil e caminhos resistem a injeção de comando",
+    "acceptanceTest": "Aspas, `&`, `;`, quebra de linha, caracteres de controle",
+    "level": "N1",
+    "type": "A",
+    "area": "SEG",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "SEG-04",
+    "description": "Sem elevação; ACL por usuário nos diretórios de dados",
+    "acceptanceTest": "Inspeção de ACL no teste",
+    "level": "N1",
+    "type": "A",
+    "area": "SEG",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "SEG-05",
+    "description": "Zero achado crítico ou alto aberto; médio só com mitigação e aceite do dono",
+    "acceptanceTest": "Registro de achados",
+    "level": "N1",
+    "type": "A",
+    "area": "SEG",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "SEG-06",
+    "description": "Varredura de segredos no repositório e no pacote",
+    "acceptanceTest": "Resultado da ferramenta",
+    "level": "N1",
+    "type": "A",
+    "area": "SEG",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "QA-01",
+    "description": "Parser, Pester e PSScriptAnalyzer rodam localmente (PowerShell 5.1 e 7) e no CI, com resultado em arquivo",
+    "acceptanceTest": "Arquivos de resultado",
+    "level": "N1",
+    "type": "A",
+    "area": "QA",
+    "status": "VERIFIED"
+  },
+  {
+    "id": "QA-02",
+    "description": "Cada requisito N1 tem ao menos um teste de comportamento; teste de texto do código-fonte não conta",
+    "acceptanceTest": "Script cruza IDs com testes",
+    "level": "N1",
+    "type": "A",
+    "area": "QA",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "QA-03",
+    "description": "Skip de teste obrigatório reprova o gate",
+    "acceptanceTest": "Script de gate",
+    "level": "N1",
+    "type": "A",
+    "area": "QA",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "QA-04",
+    "description": "Toda evidência registra build do Windows, PowerShell, versão do Claude e commit",
+    "acceptanceTest": "Validação do esquema",
+    "level": "N1",
+    "type": "A",
+    "area": "QA",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "QA-05",
+    "description": "VM limpa, conta padrão, Windows 10 com suporte aplicável, ARM64, Unicode, caminho longo, KFM, proxy, EDR, WDAC, CLM",
+    "acceptanceTest": "Matriz com build exata e limitações",
+    "level": "N2",
+    "type": "X",
+    "area": "QA",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "QA-06",
+    "description": "Desempenho: painel p95 ≤ 3 s com dez perfis, resposta ≤ 200 ms, 30 amostras frias e quentes, hardware registrado",
+    "acceptanceTest": "Medido como baseline sem gate (N1); gate (N2)",
+    "level": "N1/N2",
+    "type": "A",
+    "area": "QA",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "QA-07",
+    "description": "Soak de 24 h e testes de UI Automation",
+    "acceptanceTest": "Relatório",
+    "level": "N2",
+    "type": "A",
+    "area": "QA",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "QA-08",
+    "description": "Revisão independente, somente leitura, por outro modelo ou pessoa, que tenta quebrar invariantes",
+    "acceptanceTest": "Relatório com achados e reteste",
+    "level": "N1",
+    "type": "A",
+    "area": "QA",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "SUP-01",
+    "description": "Repositório git com histórico, licença, SemVer e changelog verdadeiro; documentos antigos reconciliados ou arquivados",
+    "acceptanceTest": "Revisão do G0",
+    "level": "N1",
+    "type": "A",
+    "area": "SUP",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "SUP-02",
+    "description": "Actions fixadas por SHA; versões de módulos e SDK fixadas",
+    "acceptanceTest": "Teste estático do workflow",
+    "level": "N1",
+    "type": "A",
+    "area": "SUP",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "SUP-03",
+    "description": "Hashes do pacote (N1); SBOM CycloneDX e proveniência (N2)",
+    "acceptanceTest": "Arquivos gerados pelo build",
+    "level": "N1/N2",
+    "type": "A",
+    "area": "SUP",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "SUP-04",
+    "description": "Política de suporte e de vulnerabilidades (triagem crítica em 24 h, mitigação alvo em 72 h); compatibilidade reavaliada a cada release do Claude",
+    "acceptanceTest": "Documento publicado",
+    "level": "N2",
+    "type": "A",
+    "area": "SUP",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "SUP-05",
+    "description": "Manual do usuário, solução de problemas, backup e restauração, rollback e limitações conhecidas",
+    "acceptanceTest": "Revisão contra o comportamento testado",
+    "level": "N1",
+    "type": "A",
+    "area": "SUP",
+    "status": "NOT_STARTED"
+  }
 ]
