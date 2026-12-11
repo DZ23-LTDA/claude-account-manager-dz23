@@ -1,0 +1,158 @@
+{
+  "schema": "dz23-checkpoint/v3",
+  "date": "2026-12-11",
+  "project": "Claude Account Manager DZ23",
+  "phase": "G0",
+  "status": "NOT_RELEASE_READY",
+  "source_of_truth": {
+    "plan": "planning/PLANO_MASTER_CLAUDE_ACCOUNT_MANAGER_DZ23_V3.md",
+    "goal": "planning/GOAL_MASTER_CLAUDE_ACCOUNT_MANAGER_DZ23_V3.md",
+    "independent_review_prompt": "planning/REVISAO_INDEPENDENTE_CLAUDE_ACCOUNT_MANAGER_DZ23_V3.md",
+    "requirements": "planning/REQUIREMENTS.json",
+    "status": "planning/STATUS.md",
+    "blockers": "planning/BLOCKERS.md",
+    "decisions": "planning/DECISIONS.md"
+  },
+  "decisions": {
+    "D1": "N1 USO_PROPRIO_VALIDADO primeiro; N2 depois",
+    "D2": "Windows 11 desta máquina, com raiz de dados de teste isolada",
+    "D3": "login e confirmação de identidade manuais pelo proprietário; agente não lê credenciais",
+    "D4": "agente pode abrir somente instâncias de teste identificadas; nunca fecha ou toca processos do proprietário",
+    "D5": "sem compra, publicação, certificado real ou endpoint real",
+    "D6": "PowerShell mantido até N1; migração avaliada por ADR medida"
+  },
+  "baseline": {
+    "commit": "7050d6a",
+    "tracked_files": 65,
+    "os": "Windows 11 Pro",
+    "build": "26300",
+    "architecture": "x64",
+    "powershell": "5.1.26100.10248",
+    "git": "installed",
+    "dotnet_runtime": "8.0.34",
+    "dotnet_sdk": "not installed",
+    "pester": "3.4.0",
+    "psscriptanalyzer": "not installed",
+    "claude_install_kind": "legacy",
+    "claude_appx": false,
+    "claude_alias": false,
+    "claude_launcher": "%LOCALAPPDATA%\\AnthropicClaude\\claude.exe",
+    "claude_detected_installed_version": "19.9903.1",
+    "claude_running_version": "18.57950.2",
+    "claude_desktop_processes_observed": 22,
+    "claude_process_grouping": "not asserted from the snapshot"
+  },
+  "requirements": {
+    "count": 104,
+    "areas": ["VIA", "LOG", "QUI", "NUC", "BKP", "RST", "UPC", "UPD", "INS", "UI", "SEG", "QA", "SUP"],
+    "duplicate_ids": 0,
+    "all_status": "MIXED",
+    "verified_count": 12,
+    "not_started_count": 92
+  },
+  "observations": [
+    {
+      "id": "parser-powershell-5.1",
+      "command": "Parser.ParseFile over all *.ps1/*.psm1/*.psd1",
+      "files": 14,
+      "errors": 0,
+      "exit_code": 0,
+      "artifact": "planning/evidence-v3-current.xml",
+      "note": "Parser result is recorded as an observation; requirement is not VERIFIED until Test-Gate accepts formal evidence."
+    },
+    {
+      "id": "pester-current",
+      "command": "Invoke-Pester -Path .\\tests -OutputFormat NUnitXml -OutputFile .\\planning\\evidence-v3-current.xml",
+      "environment": "Windows PowerShell 5.1.26100.10248; Pester 3.4.0",
+      "passed": 35,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "runtime_seconds": 345.62,
+      "artifact": "planning/evidence-v3-current.xml",
+      "note": "Behavioral/static/fault-journal tests; not a Claude Desktop runtime or account-isolation test."
+    },
+    {
+      "id": "claude-version-skew-snapshot",
+      "installed_detected": "19.9903.1",
+      "running_process_version": "18.57950.2",
+      "desktop_processes_observed": 22,
+      "note": "Snapshot only. Does not prove when an update happened or whether any task was interrupted."
+    },
+    {
+      "id": "nuc-01-isolated-root",
+      "command": "Invoke-Pester -Path .\\tests\\NUC-01.Tests.ps1",
+      "environment": "Windows PowerShell; Pester local",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "runtime_seconds": 26.3,
+      "artifact": "tests/NUC-01.Tests.ps1",
+      "note": "DataRoot/TestMode boundary and GUI propagation verified; no Claude process was started."
+    },
+    {
+      "id": "via-01-structured-installation-inventory",
+      "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\\tools\\Get-InstallationInfo.ps1 -AsJson",
+      "environment": "Windows PowerShell 5.1",
+      "exit_code": 0,
+      "artifact": "planning/installation-info.json",
+      "note": "Read-only inventory detected legacy installation and launcher; credential_values_read=false and process_started=false."
+    },
+    {
+      "id": "seg-01-threat-model-structure",
+      "command": "git show --stat --oneline 0cca80d",
+      "environment": "Repository review",
+      "exit_code": 0,
+      "artifact": "planning/THREAT-MODEL.md",
+      "note": "Atomic STRIDE IDs, trust boundaries, residual risks and owner decisions are documented; runtime controls and independent sign-off remain pending."
+    },
+    {
+      "id": "nuc-03-profile-capacity",
+      "command": "Invoke-Pester -Path .\\tests\\Behavior.Tests.ps1",
+      "environment": "Windows PowerShell; Pester local",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "artifact": "tests/Behavior.Tests.ps1",
+      "note": "First free profile number after fixture slots 2..13 is 14 and color 14 is deterministic; no fixed maximum remains in runtime."
+    },
+    {
+      "id": "nuc-04-config-corruption",
+      "command": "Invoke-Pester -Path .\\tests\\NUC-04.Tests.ps1",
+      "environment": "Windows PowerShell; Pester local",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "runtime_seconds": 52.95,
+      "artifact": "tests/NUC-04.Tests.ps1",
+      "note": "Invalid JSON is preserved, copied to a corruption backup, and rejected without silent reset."
+    }
+  ],
+  "verified": ["NUC-01", "NUC-02", "NUC-03", "NUC-04", "NUC-05", "NUC-06", "NUC-07", "NUC-08", "NUC-09", "NUC-10", "NUC-11", "QA-01"],
+  "not_verified": [
+    "PSScriptAnalyzer local run",
+    "PowerShell 7 parser and Pester",
+    "VIA-02/E1 isolated Claude launch",
+    "VIA-03/VIA-04 manual account isolation",
+    "E2 quiescence probe",
+    "E3 backup portability and session preservation",
+    "E4 login callback routing",
+    "VIA-07 Anthropic terms review",
+    "SEG-01 completed STRIDE review",
+    "remaining N1 requirements",
+    "remaining NUC/NUC-11 dependent requirements outside the verified IDs",
+    "independent review report (the V3 file is a prompt only)"
+  ],
+  "blocking_dependencies": [
+    "Claude processes are active; E1/E2 must not risk routing into owner sessions",
+    "PSScriptAnalyzer installation requires a verified and reachable PSGallery package source",
+    "manual owner login/account confirmation for VIA-03/VIA-04/E3/E4",
+    "N2 certificate, endpoint, clean VM, Windows 10 and ARM64"
+  ],
+  "next_experiment": "Continue bounded N1 slices for remaining process/backup/UX/security requirements. Do not run E1 until an isolated test launch cannot affect the owner's active Claude sessions.",
+  "secrets_scan": "PASS_NAME_ONLY_SCAN_NO_VALUES_RECORDED",
+  "tree_state": "CLEAN_AFTER_7050D6A"
+}
