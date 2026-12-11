@@ -151,7 +151,7 @@
     "manual owner login/account confirmation for VIA-03/VIA-04/E3/E4",
     "N2 certificate, endpoint, clean VM, Windows 10 and ARM64"
   ],
-  "next_experiment": "Complete G0 evidence and PSScriptAnalyzer; then extend NUC-01 coverage to the GUI and proceed to QA-01. Do not run E1 until an isolated test launch cannot affect the owner's active Claude sessions.",
+  "next_experiment": "Complete G0 evidence and remaining N1 formal promotions; then extend NUC-01 coverage to the GUI and proceed to QA-01. Do not run E1 until an isolated test launch cannot affect the owner's active Claude sessions.",
   "secrets_scan": "PASS_NAME_ONLY_SCAN_NO_VALUES_RECORDED",
   "tree_state": "CLEAN_AFTER_NUC05_COMMIT_EXPECTED"
 }

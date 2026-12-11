@@ -43,7 +43,7 @@ Os documentos V3 também estão na raiz da pasta de trabalho. V3 substitui V1/V2
 - As verificações de parser/Pester foram executadas, mas ainda não promovidas a VERIFIED pelo protocolo de evidência e Test-Gate V3.
 - QA-01 self-verified em 11/12/2026: Windows PowerShell 5.1 e PowerShell 7, ambos com Pester 6.3.0 e PSScriptAnalyzer 1.25.0, parser 20 arquivos sem erros, Pester 41/41 sem falhas/skip e PSScriptAnalyzer 0 erros (warnings registrados nos artefatos locais ignorados).
 - QA-01 atualizado self-verified após NUC-02/NUC-05/governança: parser 23 arquivos sem erros, Pester 48/48 sem falhas/skip e PSScriptAnalyzer 0 erros nos dois hosts; warnings permanecem registrados e não foram ocultados.
-- CI público self-verified: run `48810191912`, commit público `29eb819`, jobs `powershell` e `pwsh` concluídos com sucesso; artefatos de qualidade publicados. Isso não autoriza release sem os demais gates.
+- CI público self-verified: run `48820668748`, commit público `7d3e9d8`, jobs `powershell` e `pwsh` concluídos com sucesso; artefatos de qualidade publicados. Isso não autoriza release sem os demais gates.
 
 ## Observação de atualização do Claude
 
