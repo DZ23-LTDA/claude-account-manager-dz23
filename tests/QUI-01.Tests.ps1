@@ -7,6 +7,7 @@ Describe 'QUI-01 process identity record' {
             . (Join-Path $root 'claude-contas.ps1') -Versao -DataRoot $isolated -Idioma en | Out-Null
             $fixture = [pscustomobject]@{
                 ProcessId = 4242
+                OwnerSid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
                 CreationDate = [DateTime]::Parse('2026-12-11T20:00:00Z').ToLocalTime()
                 ExecutablePath = 'C:\Program Files\Claude\claude.exe'
                 CommandLine = '"C:\Program Files\Claude\claude.exe" --user-data-dir="C:\Temp\Profile A" --type=browser'
