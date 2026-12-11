@@ -99,10 +99,14 @@ $DefaultProfileDir = if ($TestMode) { Join-Path $Base 'principal' } else { Join-
 $AliasPath   = if ($TestMode) { Join-Path $Base 'bin\claude-desktop.exe' } else { Join-Path $env:LOCALAPPDATA 'Microsoft\WindowsApps\claude-desktop.exe' }
 $TaskName    = 'Claude Contas - Manutencao'
 $SkillDir    = if ($UsingDataRoot) { Join-Path $Base 'skill' } else { Join-Path $env:USERPROFILE '.claude\skills\claude-contas' }
-$MaxNumero   = 9
 # Account colors by number. 1 = main account (Claude orange).
 $CorNumero   = @{ 1 = '#D97757'; 2 = '#2F6FED'; 3 = '#1E9E5A'; 4 = '#8E44CF'; 5 = '#C0392B'
                   6 = '#0E8C8C'; 7 = '#B7950B'; 8 = '#5D6D7E'; 9 = '#D63384' }
+function Get-CorNumero([int]$numero) {
+    if ($CorNumero.ContainsKey($numero)) { return $CorNumero[$numero] }
+    $palette = @('#2F6FED','#1E9E5A','#8E44CF','#C0392B','#0E8C8C','#B7950B','#5D6D7E','#D63384')
+    return $palette[(($numero - 2) % $palette.Count)]
+}
 $NoQuestions = [bool]($Sim -or $Silencioso)
 
 # ---------------------------------------------------------------- text / log
@@ -331,13 +335,12 @@ function Get-Config {
         if ($ids.ContainsKey($accountId)) { throw "Configuração inválida: ID duplicado no perfil '$($c.nome)'." }
         $ids[$accountId] = $true
         if (-not ($c.PSObject.Properties.Name -contains 'numero') -or -not $c.numero) {
-            $n = 2; while ($used -contains $n -and $n -le $MaxNumero) { $n++ }
-            if ($n -gt $MaxNumero) { throw 'Configuração contém mais perfis do que o limite suportado.' }
+            $n = 2; while ($used -contains $n) { $n++ }
             $c | Add-Member -NotePropertyName numero -NotePropertyValue $n -Force
             $c | Add-Member -NotePropertyName cor -NotePropertyValue $CorNumero[$n] -Force
         }
         if ($used -contains [int]$c.numero) { throw "Configuração inválida: número de perfil duplicado ($($c.numero))." }
-        if ([int]$c.numero -lt 2 -or [int]$c.numero -gt $MaxNumero) { throw "Configuração inválida: número de perfil fora do intervalo ($($c.numero))." }
+        if ([int]$c.numero -lt 2) { throw "Configuração inválida: número de perfil fora do intervalo ($($c.numero))." }
         $used += [int]$c.numero
     }
 
@@ -426,8 +429,7 @@ function Test-IsPrincipal($cfg, [string]$nome) {
 
 function Get-NextNumero($cfg) {
     $used = @(1) + @($cfg.contas | ForEach-Object { [int]$_.numero })
-    for ($n = 2; $n -le $MaxNumero; $n++) { if ($used -notcontains $n) { return $n } }
-    throw (T 'Limite atingido: são permitidos até 8 perfis extras nesta versão. Nenhum perfil foi criado.' 'Limit reached: up to 8 extra profiles are supported in this version. No profile was created.')
+    for ($n = 2; ; $n++) { if ($used -notcontains $n) { return $n } }
 }
 
 function Get-Slug([string]$nome) {
@@ -694,7 +696,7 @@ function Get-NumberedIcon([int]$numero) {
         return $dest
     } catch {
         Write-Log "icone numerado $numero indisponivel: $($_.Exception.Message)"
-        return (New-BadgeIcon "numerado-$numero" $CorNumero[$numero] ([string]$numero))
+        return (New-BadgeIcon "numerado-$numero" (Get-CorNumero $numero) ([string]$numero))
     }
 }
 
@@ -1625,7 +1627,6 @@ function Invoke-Adicionar([string]$nome, [string]$pastaExistente) {
     $cfg = Get-Config
     if (Test-IsPrincipal $cfg $nome) { throw (T "'$nome' é o nome da conta principal. Escolha outro." "'$nome' is the main account's name. Pick another.") }
     if (Find-Conta $cfg $nome) { Warn (T "A conta '$nome' já existe." "Account '$nome' already exists."); return (Find-Conta $cfg $nome) }
-    if (@($cfg.contas).Count -ge ($MaxNumero - 1)) { throw (T 'Limite de 8 contas extras atingido.' 'The limit of 8 extra accounts has been reached.') }
     $num = Get-NextNumero $cfg
     if ($pastaExistente) { $pasta = [IO.Path]::GetFullPath($pastaExistente) }
     else {
@@ -1668,7 +1669,7 @@ function Invoke-Adicionar([string]$nome, [string]$pastaExistente) {
         New-Item -ItemType Directory -Path $pasta -Force | Out-Null
         $createdFolder = $true
     }
-    $conta = [pscustomobject]@{ id = ([guid]::NewGuid().ToString('D')); nome = $nome; pasta = $pasta; numero = $num; cor = $CorNumero[$num]; criadaEm = (Get-Date).ToString('s') }
+    $conta = [pscustomobject]@{ id = ([guid]::NewGuid().ToString('D')); nome = $nome; pasta = $pasta; numero = $num; cor = (Get-CorNumero $num); criadaEm = (Get-Date).ToString('s') }
     $cfg.contas = @($cfg.contas) + $conta
     try { Save-Config $cfg }
     catch {

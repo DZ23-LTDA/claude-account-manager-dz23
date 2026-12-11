@@ -7,7 +7,6 @@ BeforeAll {
             if (-not $node) { throw "Missing function $name" }
             . ([scriptblock]::Create($node.Extent.Text))
         }
-        $MaxNumero = 9
         $UsePT = $false
 }
 
@@ -24,8 +23,8 @@ Describe 'Profile path behavior' {
     }
 }
 Describe 'Profile capacity' {
-    It 'rejects exhausted account slots' {
-        $cfg = [pscustomobject]@{contas = @(2..9 | ForEach-Object { [pscustomobject]@{numero=$_} })}
-        { Get-NextNumero $cfg } | Should -Throw
+    It 'allocates the first free slot after twelve existing profiles' {
+        $cfg = [pscustomobject]@{contas = @(2..13 | ForEach-Object { [pscustomobject]@{numero=$_} })}
+        Get-NextNumero $cfg | Should -Be 14
     }
 }
