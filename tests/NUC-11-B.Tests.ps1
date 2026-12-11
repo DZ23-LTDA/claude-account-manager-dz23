@@ -72,4 +72,24 @@ AfterEach {
         Test-Path -LiteralPath $account.pasta -PathType Container | Should -BeTrue
         @((Read-TestConfig).contas | Where-Object nome -eq 'FalhaBackup').Count | Should -Be 1
     }
+
+    It 'opens one selected profile through the real CLI flow using the isolated launcher ledger' {
+        Invoke-Core @('-Adicionar', 'AbrirUm') | Out-Null
+        Invoke-Core @('-Abrir', 'AbrirUm') | Out-Null
+
+        $ledger = @(Get-Content -LiteralPath (Join-Path $script:Workspace.Root 'test-launches.json') -Raw -Encoding UTF8 | ConvertFrom-Json)
+        @($ledger | Where-Object { $_.folder -like '*AbrirUm*' }).Count | Should -Be 1
+    }
+
+    It 'opens all registered profiles and confirms each isolated launch' {
+        Invoke-Core @('-Adicionar', 'AbrirA') | Out-Null
+        Invoke-Core @('-Adicionar', 'AbrirB') | Out-Null
+        Invoke-Core @('-AbrirTodas') | Out-Null
+
+        $ledger = @(Get-Content -LiteralPath (Join-Path $script:Workspace.Root 'test-launches.json') -Raw -Encoding UTF8 | ConvertFrom-Json)
+        $ledger.Count | Should -Be 3
+        @($ledger | Where-Object { $_.folder -like '*AbrirA*' }).Count | Should -Be 1
+        @($ledger | Where-Object { $_.folder -like '*AbrirB*' }).Count | Should -Be 1
+        @($ledger | Where-Object { -not $_.folder }).Count | Should -Be 1
+    }
 }
