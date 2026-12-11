@@ -337,7 +337,7 @@ function Get-Config {
         if (-not ($c.PSObject.Properties.Name -contains 'numero') -or -not $c.numero) {
             $n = 2; while ($used -contains $n) { $n++ }
             $c | Add-Member -NotePropertyName numero -NotePropertyValue $n -Force
-            $c | Add-Member -NotePropertyName cor -NotePropertyValue $CorNumero[$n] -Force
+            $c | Add-Member -NotePropertyName cor -NotePropertyValue (Get-CorNumero $n) -Force
         }
         if ($used -contains [int]$c.numero) { throw "Configuração inválida: número de perfil duplicado ($($c.numero))." }
         if ([int]$c.numero -lt 2) { throw "Configuração inválida: número de perfil fora do intervalo ($($c.numero))." }
