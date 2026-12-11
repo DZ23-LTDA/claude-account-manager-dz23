@@ -596,7 +596,34 @@ function Get-DesktopProcesses {
             throw (T 'O Windows não forneceu a linha de comando de um processo Claude Desktop. Operação bloqueada para proteger os perfis.' 'Windows did not provide the command line for a Claude Desktop process. Operation blocked to protect profiles.')
         }
     }
-    return $desktop
+    return @($desktop | ForEach-Object { ConvertTo-DesktopProcessRecord $_ })
+}
+
+function ConvertTo-DesktopProcessRecord($process) {
+    $creationRaw = $process.CreationDate
+    if ($null -eq $creationRaw -or [string]::IsNullOrWhiteSpace([string]$creationRaw)) {
+        throw (T 'O Windows não forneceu a hora de criação do processo Claude Desktop. Operação bloqueada.' 'Windows did not provide the Claude Desktop process creation time. Operation blocked.')
+    }
+    try {
+        $creation = if ($creationRaw -is [DateTime]) { [DateTime]$creationRaw } else { [DateTime]::Parse([string]$creationRaw, [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::AssumeLocal) }
+        $creationUtc = $creation.ToUniversalTime().ToString('o')
+    } catch {
+        throw (T 'A hora de criação do processo Claude Desktop é inválida. Operação bloqueada.' 'The Claude Desktop process creation time is invalid. Operation blocked.')
+    }
+    $commandLine = [string]$process.CommandLine
+    $arguments = @([regex]::Matches($commandLine, '"(?:[^"]|"")*"|\S+') | ForEach-Object { $_.Value.Trim('"') })
+    $userDataDir = $null
+    if ($commandLine -match '(?i)--user-data-dir=(?:"([^"]+)"|(\S+))') {
+        $userDataDir = if ($Matches[1]) { $Matches[1] } else { $Matches[2] }
+    }
+    return [pscustomobject]@{
+        ProcessId = [int]$process.ProcessId
+        CreationTimeUtc = $creationUtc
+        ExecutablePath = [string]$process.ExecutablePath
+        CommandLine = $commandLine
+        Arguments = $arguments
+        UserDataDir = $userDataDir
+    }
 }
 
 function Get-MainProcesses { Get-DesktopProcesses | Where-Object { $_.CommandLine -notmatch '--type=' } }
