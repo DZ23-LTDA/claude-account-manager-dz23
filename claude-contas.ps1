@@ -408,7 +408,7 @@ function Save-Config($cfg) {
         [void](Get-Content -LiteralPath $tmp -Raw -Encoding UTF8 | ConvertFrom-Json -ErrorAction Stop)
         if (Test-Path -LiteralPath $ConfigFile) {
             Copy-Item -LiteralPath $ConfigFile -Destination $bak -Force
-            [IO.File]::Replace($tmp, $ConfigFile, $null, $true)
+            [IO.File]::Replace($tmp, $ConfigFile, $bak, $true)
         } else { Move-Item -LiteralPath $tmp -Destination $ConfigFile -Force -ErrorAction Stop }
         $script:ConfigSnapshotHash = Get-Sha256File $ConfigFile
     } finally {
