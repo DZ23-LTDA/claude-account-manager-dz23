@@ -199,6 +199,8 @@ In Claude Code, type `/claude-contas`. It:
 
 ## 🩺 Troubleshooting
 
+The detailed diagnostic, backup/restore and rollback procedure is in [`docs/BACKUP-RESTORE.md`](docs/BACKUP-RESTORE.md). Current backups use a `.dzbackup` file protected for the Windows user; do not treat it as an ordinary ZIP.
+
 | Symptom | What to do |
 | --- | --- |
 | I signed in, closed it, and it asked to sign in again | Claude was force-closed seconds after signing in. Sign in again from the menu → **E** and wait for the countdown; to close, use the icon near the clock → **Quit** |
