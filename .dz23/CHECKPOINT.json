@@ -47,8 +47,8 @@
     "areas": ["VIA", "LOG", "QUI", "NUC", "BKP", "RST", "UPC", "UPD", "INS", "UI", "SEG", "QA", "SUP"],
     "duplicate_ids": 0,
     "all_status": "MIXED",
-    "verified_count": 12,
-    "not_started_count": 92
+    "verified_count": 13,
+    "not_started_count": 91
   },
   "observations": [
     {
@@ -131,7 +131,7 @@
       "note": "Invalid JSON is preserved, copied to a corruption backup, and rejected without silent reset."
     }
   ],
-  "verified": ["NUC-01", "NUC-02", "NUC-03", "NUC-04", "NUC-05", "NUC-06", "NUC-07", "NUC-08", "NUC-09", "NUC-10", "NUC-11", "QA-01"],
+  "verified": ["NUC-01", "NUC-02", "NUC-03", "NUC-04", "NUC-05", "NUC-06", "NUC-07", "NUC-08", "NUC-09", "NUC-10", "NUC-11", "QA-01", "VIA-01"],
   "not_verified": [
     "PSScriptAnalyzer local run",
     "PowerShell 7 parser and Pester",
@@ -154,5 +154,5 @@
   ],
   "next_experiment": "Continue bounded N1 slices for remaining process/backup/UX/security requirements. Do not run E1 until an isolated test launch cannot affect the owner's active Claude sessions.",
   "secrets_scan": "PASS_NAME_ONLY_SCAN_NO_VALUES_RECORDED",
-  "tree_state": "CLEAN_AFTER_7050D6A"
+  "tree_state": "CLEAN_AFTER_14167F5"
 }

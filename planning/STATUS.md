@@ -2,7 +2,7 @@
 
 Data: 2026-12-11
 Estado do projeto: NOT_RELEASE_READY
-Gate atual: G0 BASELINE (parcial) + CI público verde + 12 requisitos VERIFIED pelo Test-Gate; gates N1 ainda pendentes
+Gate atual: G0 BASELINE (parcial) + CI público verde + 13 requisitos VERIFIED pelo Test-Gate; gates N1 ainda pendentes
 
 ## Fonte de verdade
 
@@ -46,6 +46,7 @@ Os documentos V3 também estão na raiz da pasta de trabalho. V3 substitui V1/V2
 - NUC-08: GUI e CLI continuam usando o mesmo núcleo; a GUI agora expõe fechar, importar, reordenar e exclusão protegida, encaminha argumentos por `ArgumentList` e observa códigos não zero. Contrato binário `0/1` documentado em `docs/EXIT-CODES.md`; suíte dedicada passou 4/4 nos dois hosts e o requisito foi promovido pelo Test-Gate em `3589d15`.
 - NUC-07: canonicalização rejeita UNC, dispositivo, ADS, nomes reservados, aliases 8.3 e reparse points; testes focados passaram 3/3, incluindo fixture NTFS real com junction, symlink e nome curto 8.3; promovido pelo Test-Gate em `59b14ae`.
 - NUC-09: VIA-01 descobre raiz efetiva por fixture fora do caminho padrão, processo ou marcadores de instalação; diagnóstico e inventário publicam raiz, origem e marcadores sem credenciais; 3 testes focados passaram e foi promovido pelo Test-Gate em `7050d6a`.
+- VIA-01: inventário estruturado publica tipo (`MSIX/Store`, legado, alias ou não detectado), versão, arquitetura, executável, alias e diretório de dados efetivo; 1 teste focado passou em PowerShell 5.1 e 7 e foi promovido pelo Test-Gate em `14167f5`.
 - QA-01: evidência formal reexecutou parser/Pester/PSScriptAnalyzer localmente e confirmou o run CI `48822827224` com os dois jobs `success`; promovido a `VERIFIED`.
 - Git: baseline local criado em a325d80.
 - As verificações de parser/Pester foram executadas, mas ainda não promovidas a VERIFIED pelo protocolo de evidência e Test-Gate V3.
