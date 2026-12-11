@@ -184,10 +184,18 @@ $lang = if ($Idioma) { $Idioma } elseif ($env:CLAUDE_CONTAS_IDIOMA) { $env:CLAUD
 $UsePT = if ($lang) { $lang -like 'pt*' } else { ((Get-UICulture).Name -like 'pt*') -or ((Get-Culture).Name -like 'pt*') }
 function T([string]$textPt, [string]$textEn) { if ($UsePT) { $textPt } else { $textEn } }
 
+function ConvertTo-SafeLogMessage([string]$text) {
+    if ($null -eq $text) { return '' }
+    $safe = [string]$text
+    $safe = [regex]::Replace($safe, '(?i)(authorization\s*:\s*bearer\s+|access[_-]?token\s*[=:]\s*|refresh[_-]?token\s*[=:]\s*|token\s*[=:]\s*|cookie\s*[=:]\s*|set-cookie\s*:\s*)[^\s;,]+', '$1[REDACTED]')
+    $safe = [regex]::Replace($safe, '(?i)\bhttps?://[^\s<>"'']+', '[URL_REDACTED]')
+    return $safe
+}
+
 function Write-Log([string]$msg) {
     try {
         if (-not (Test-Path $Base)) { New-Item -ItemType Directory -Path $Base -Force | Out-Null }
-        $line = '{0} [v{1}] {2}' -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $ToolVersion, $msg
+        $line = '{0} [v{1}] {2}' -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $ToolVersion, (ConvertTo-SafeLogMessage $msg)
         Add-Content -Path $LogFile -Value $line -Encoding UTF8
         if ((Get-Item $LogFile).Length -gt 1MB) {
             $keep = Get-Content $LogFile -Tail 2000
