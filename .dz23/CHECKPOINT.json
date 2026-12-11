@@ -22,7 +22,7 @@
     "D6": "PowerShell mantido até N1; migração avaliada por ADR medida"
   },
   "baseline": {
-    "commit": "7a032c6",
+    "commit": "0cd3dd7",
     "tracked_files": 65,
     "os": "Windows 11 Pro",
     "build": "26300",
@@ -104,6 +104,17 @@
       "exit_code": 0,
       "artifact": "planning/THREAT-MODEL.md",
       "note": "Atomic STRIDE IDs, trust boundaries, residual risks and owner decisions are documented; runtime controls and independent sign-off remain pending."
+    },
+    {
+      "id": "nuc-03-profile-capacity",
+      "command": "Invoke-Pester -Path .\\tests\\Behavior.Tests.ps1",
+      "environment": "Windows PowerShell; Pester local",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "artifact": "tests/Behavior.Tests.ps1",
+      "note": "First free profile number after fixture slots 2..13 is 14; no fixed maximum remains in runtime."
     }
   ],
   "verified": [],
