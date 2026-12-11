@@ -1,10 +1,10 @@
 ﻿{
     "bomFormat":  "CycloneDX",
     "specVersion":  "1.5",
-    "serialNumber":  "urn:uuid:8da723bf-c5a5-420d-92dc-fdf8156720f8",
+    "serialNumber":  "urn:uuid:0d4b2ec0-6368-4a76-bb24-61e0b8b9a873",
     "version":  1,
     "metadata":  {
-                     "timestamp":  "2026-12-11T21:59:52.8233896Z",
+                     "timestamp":  "2026-12-11T22:07:09.4757128Z",
                      "component":  {
                                        "type":  "application",
                                        "name":  "Claude Account Manager DZ23",
@@ -33,11 +33,11 @@
                        },
                        {
                            "name":  "dz23.source.commit",
-                           "value":  "c0cae246c1bf755e298a40343e1c7a8980a542b2"
+                           "value":  "b0b5223d009f4746ee3ad9f48b81270c7db593b7"
                        },
                        {
                            "name":  "dz23.source.tree",
-                           "value":  "2f26513a95f6b4f6b00503d68ec32982e33ac6dd"
+                           "value":  "3c866f8877e3919dfccd539cb9953140d5893b12"
                        },
                        {
                            "name":  "dz23.dependencies",
