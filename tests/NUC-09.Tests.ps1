@@ -25,7 +25,7 @@ Describe 'NUC-09 VIA-01 effective Claude data root' {
             $env:CLAUDE_CONTAS_VIA_DATA_ROOT = $fixture
             $output = & $script:PowerShellPath -NoProfile -ExecutionPolicy Bypass -File $script:CorePath -TestMode -Diagnostico -DataRoot $manager 2>&1
             $LASTEXITCODE | Should -Be 0
-            ($output -join "`n") | Should -Match ([regex]::Escape($fixture))
+            ($output -join "`n") | Should -Match ([regex]::Escape([IO.Path]::GetFullPath($fixture)))
             ($output -join "`n") | Should -Match 'source: test-fixture'
             (Test-Path -LiteralPath (Join-Path $manager 'contas.json')) | Should -BeTrue
         } finally {
