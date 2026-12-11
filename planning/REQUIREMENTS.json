@@ -915,7 +915,7 @@
         "level":  "N1/N2",
         "type":  "A",
         "area":  "SUP",
-        "status":  "NOT_STARTED"
+        "status":  "VERIFIED"
     },
     {
         "id":  "SUP-04",
