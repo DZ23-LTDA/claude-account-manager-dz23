@@ -25,6 +25,34 @@ $appx = @(Get-AppxPackage -Name '*Claude*' -ErrorAction SilentlyContinue | ForEa
 })
 $launcher = if (Test-Path -LiteralPath $alias) { $alias } elseif (Test-Path -LiteralPath $legacyLauncher) { $legacyLauncher } else { $null }
 $kind = if ($appx.Count -gt 0) { 'appx' } elseif (Test-Path -LiteralPath $legacyLauncher) { 'legacy' } elseif (Test-Path -LiteralPath $alias) { 'alias-only' } else { 'not-detected' }
+function Get-ExecutableArchitecture([string]$Path) {
+    if (-not $Path -or -not (Test-Path -LiteralPath $Path -PathType Leaf)) { return $null }
+    try {
+        $bytes = [IO.File]::ReadAllBytes($Path)
+        if ($bytes.Length -lt 64 -or $bytes[0] -ne 0x4d -or $bytes[1] -ne 0x5a) { return $null }
+        $peOffset = [BitConverter]::ToInt32($bytes, 0x3c)
+        if ($peOffset -lt 0 -or $peOffset + 6 -gt $bytes.Length) { return $null }
+        if ($bytes[$peOffset] -ne 0x50 -or $bytes[$peOffset + 1] -ne 0x45 -or
+            $bytes[$peOffset + 2] -ne 0 -or $bytes[$peOffset + 3] -ne 0) { return $null }
+        switch ([BitConverter]::ToUInt16($bytes, $peOffset + 4)) {
+            0x014c { 'x86'; break }
+            0x8664 { 'x64'; break }
+            0x01c4 { 'arm'; break }
+            0xaa64 { 'arm64'; break }
+            default { $null }
+        }
+    } catch { $null }
+}
+
+$primaryAppx = @($appx | Select-Object -First 1)
+$detectedVersion = if ($primaryAppx.Count -gt 0) { $primaryAppx[0].Version } elseif (@($legacyVersions).Count -gt 0) { $legacyVersions[0] } else { $null }
+$detectedArchitecture = if ($primaryAppx.Count -gt 0) { $primaryAppx[0].Architecture } else { Get-ExecutableArchitecture $launcher }
+$packageType = switch ($kind) {
+    'appx' { 'MSIX/Store'; break }
+    'legacy' { 'legado'; break }
+    'alias-only' { 'alias'; break }
+    default { 'não-detectado' }
+}
 $dataCandidates = @(
     [pscustomobject]@{ path = (Join-Path $roaming 'Claude'); source = 'appdata-roaming'; priority = 20 },
     [pscustomobject]@{ path = (Join-Path $localAppData 'Claude'); source = 'localappdata'; priority = 10 }
@@ -46,6 +74,12 @@ $effectiveData = @($dataEvidence | Sort-Object score -Descending | Select-Object
 
 $result = [pscustomobject]@{
     observed_at_utc = [DateTime]::UtcNow.ToString('o')
+    type = $packageType
+    version = $detectedVersion
+    architecture = $detectedArchitecture
+    executable = $launcher
+    alias = if (Test-Path -LiteralPath $alias -PathType Leaf) { $alias } else { $null }
+    effective_data_directory = if ($effectiveData) { $effectiveData.path } else { $null }
     install_kind = $kind
     launcher_path = $launcher
     legacy_root_exists = Test-Path -LiteralPath $legacyRoot
