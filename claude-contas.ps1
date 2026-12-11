@@ -766,6 +766,17 @@ function Stop-Tree([int]$procId) {
     throw (T "Não consegui confirmar o encerramento cooperativo do processo PID $procId. Nenhuma operação destrutiva continuará." "Could not confirm cooperative termination of process PID $procId. No destructive operation will continue.")
 }
 
+function Close-OtherInstancesForCallback([object[]]$processes, [switch]$CallbackRequired, [scriptblock]$ConfirmAction, [scriptblock]$CloseAction) {
+    if (-not $CallbackRequired -or @($processes).Count -eq 0) { return $true }
+    if (-not $ConfirmAction) { $ConfirmAction = ${function:AskYes} }
+    if (-not $CloseAction) { $CloseAction = ${function:Stop-Tree} }
+    if (-not (& $ConfirmAction (T 'Vou fechar cooperativamente as outras janelas do Claude porque o callback de login exige isso. Continuar?' 'The sign-in callback requires the other Claude windows to close cooperatively. Continue?'))) { return $false }
+    foreach ($process in @($processes)) {
+        & $CloseAction ([int]$process.ProcessId)
+    }
+    return $true
+}
+
 # ---------------------------------------------------------------- logs of a profile
 function Get-ProfileLog([string]$folder) {
     foreach ($c in 'logs\main.log', 'Logs\main.log') {
@@ -1958,8 +1969,7 @@ it to the '$nome' window.
     $running = @(Get-MainProcesses)
     $hadDefault = @(Get-DefaultInstance).Count -gt 0
     if ($running.Count -gt 0) {
-        if (-not (AskYes (T 'Vou fechar todas as janelas do Claude agora. Continuar?' 'All Claude windows will be closed now. Continue?'))) { return }
-        foreach ($p in $running) { Stop-Tree $p.ProcessId }
+        if (-not (Close-OtherInstancesForCallback $running -CallbackRequired)) { return }
         Start-Sleep -Seconds 1
         if (@(Get-MainProcesses).Count -gt 0) {
             throw (T 'Não consegui fechar todas as janelas do Claude. O login assistido foi cancelado para evitar direcionar a sessão à conta errada.' 'Could not close all Claude windows. Guided sign-in was cancelled to avoid routing the session to the wrong account.')
