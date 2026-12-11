@@ -43,9 +43,12 @@ if (-not $commit) { $commit = $null }
 $tree = (git -C $project status --porcelain 2>$null | Out-String).Trim()
 $treeClean = [string]::IsNullOrWhiteSpace($tree)
 $os = Get-CimInstance Win32_OperatingSystem
+$legacyClaude = Test-Path -LiteralPath (Join-Path $env:LOCALAPPDATA 'AnthropicClaude\claude.exe')
+$claudeProcesses = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object { $_.Name -ieq 'claude.exe' }).Count
+$claudeState = if ($legacyClaude -and $claudeProcesses -gt 0) { 'legacy-installed-and-running' } elseif ($legacyClaude) { 'legacy-installed-not-running' } else { 'not-detected' }
 $record = [ordered]@{
     req_id=$ReqId; commit=$commit; tree_clean=$treeClean; command=$Command
-    environment=[ordered]@{ windows=$os.Caption; build=$os.BuildNumber; powershell=$PSVersionTable.PSVersion.ToString(); claude='not detected in G0' }
+    environment=[ordered]@{ windows=$os.Caption; build=$os.BuildNumber; powershell=$PSVersionTable.PSVersion.ToString(); claude=$claudeState; claude_process_count=$claudeProcesses }
     utc=$started.ToString('o'); exit_code=$exitCode; test_count=$TestCount; failed=$Failed; skipped=$Skipped
     result_path=$resultFull; result_sha256=$resultHash; reviewer=$Reviewer
 }
