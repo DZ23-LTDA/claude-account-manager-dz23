@@ -22,7 +22,7 @@
     "D6": "PowerShell mantido até N1; migração avaliada por ADR medida"
   },
   "baseline": {
-    "commit": "e8fb215",
+    "commit": "db51e64",
     "tracked_files": 65,
     "os": "Windows 11 Pro",
     "build": "26300",
@@ -46,7 +46,9 @@
     "count": 104,
     "areas": ["VIA", "LOG", "QUI", "NUC", "BKP", "RST", "UPC", "UPD", "INS", "UI", "SEG", "QA", "SUP"],
     "duplicate_ids": 0,
-    "all_status": "NOT_STARTED"
+    "all_status": "MIXED",
+    "verified_count": 8,
+    "not_started_count": 96
   },
   "observations": [
     {
@@ -129,7 +131,7 @@
       "note": "Invalid JSON is preserved, copied to a corruption backup, and rejected without silent reset."
     }
   ],
-  "verified": [],
+  "verified": ["NUC-01", "NUC-02", "NUC-03", "NUC-04", "NUC-05", "NUC-06", "NUC-10", "QA-01"],
   "not_verified": [
     "PSScriptAnalyzer local run",
     "PowerShell 7 parser and Pester",
@@ -140,9 +142,8 @@
     "E4 login callback routing",
     "VIA-07 Anthropic terms review",
     "SEG-01 completed STRIDE review",
-    "NUC-01 configurable data root and guarded TestMode",
-    "NUC-02 formal Test-Gate evidence promotion",
-    "NUC-05 formal Test-Gate evidence promotion",
+    "remaining N1 requirements",
+    "NUC-11 full lifecycle (NUC-11-A only partially implemented)",
     "independent review report (the V3 file is a prompt only)"
   ],
   "blocking_dependencies": [
@@ -151,7 +152,7 @@
     "manual owner login/account confirmation for VIA-03/VIA-04/E3/E4",
     "N2 certificate, endpoint, clean VM, Windows 10 and ARM64"
   ],
-  "next_experiment": "Complete G0 evidence and remaining N1 formal promotions; then extend NUC-01 coverage to the GUI and proceed to QA-01. Do not run E1 until an isolated test launch cannot affect the owner's active Claude sessions.",
+  "next_experiment": "Continue bounded N1 slices, starting with NUC-11 close-selective/delete-with-backup and NUC-08 contract/codes. Do not run E1 until an isolated test launch cannot affect the owner's active Claude sessions.",
   "secrets_scan": "PASS_NAME_ONLY_SCAN_NO_VALUES_RECORDED",
-  "tree_state": "CLEAN_AFTER_NUC05_COMMIT_EXPECTED"
+  "tree_state": "CLEAN_AFTER_DB51E64"
 }
