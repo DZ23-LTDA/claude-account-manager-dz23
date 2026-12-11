@@ -20,6 +20,15 @@ Nothing in this checklist is claimed as executed or passed. Run on a disposable 
 - [ ] Launch simultaneous backup/restore operations for the same profile; second operation must fail clearly.
 - [ ] Verify separate profile operations do not block unrelated profiles.
 
+## Per-user data ACL (SEG-04)
+- [ ] Run `Invoke-Pester ./tests/SEG-04.Tests.ps1` from Windows PowerShell 5.1 and PowerShell 7.
+- [ ] Use only a disposable directory under `%TEMP%`; the test must inspect the root, profiles,
+  backups, locks, journals, skill and principal directories.
+- [ ] Every inspected directory must grant `FullControl` to the current Windows user and have
+  no other access identity; failure to apply or verify the ACL must abort the operation.
+- [ ] Confirm the core contains no administrator elevation request (`RunAs` or
+  `#Requires -RunAsAdministrator`) and that no Claude process is started by the focused test.
+
 ## Account isolation
 - [ ] Create two extra profiles and verify unique canonical directories.
 - [ ] Try duplicate names with different casing and reserved names; ensure rejection.
