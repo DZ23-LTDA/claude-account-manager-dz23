@@ -22,7 +22,7 @@
     "D6": "PowerShell mantido até N1; migração avaliada por ADR medida"
   },
   "baseline": {
-    "commit": "193303a",
+    "commit": "e0f587d",
     "tracked_files": 98,
     "os": "Windows 11 Pro",
     "build": "26300",
@@ -47,8 +47,8 @@
     "areas": ["VIA", "LOG", "QUI", "NUC", "BKP", "RST", "UPC", "UPD", "INS", "UI", "SEG", "QA", "SUP"],
     "duplicate_ids": 0,
     "all_status": "MIXED",
-    "verified_count": 31,
-    "not_started_count": 73
+    "verified_count": 32,
+    "not_started_count": 72
   },
   "observations": [
     {
@@ -131,7 +131,7 @@
       "note": "Invalid JSON is preserved, copied to a corruption backup, and rejected without silent reset."
     }
   ],
-  "verified": ["BKP-01", "BKP-05", "BKP-06", "BKP-07", "NUC-01", "NUC-02", "NUC-03", "NUC-04", "NUC-05", "NUC-06", "NUC-07", "NUC-08", "NUC-09", "NUC-10", "NUC-11", "NUC-12", "QA-01", "QUI-01", "QUI-02", "QUI-03", "QUI-04", "QUI-06", "QUI-08", "SEG-01", "SUP-01", "SUP-02", "SUP-03", "SUP-05", "UPC-04", "VIA-01", "VIA-07"],
+  "verified": ["BKP-01", "BKP-05", "BKP-06", "BKP-07", "NUC-01", "NUC-02", "NUC-03", "NUC-04", "NUC-05", "NUC-06", "NUC-07", "NUC-08", "NUC-09", "NUC-10", "NUC-11", "NUC-12", "QA-01", "QUI-01", "QUI-02", "QUI-03", "QUI-04", "QUI-05", "QUI-06", "QUI-08", "SEG-01", "SUP-01", "SUP-02", "SUP-03", "SUP-05", "UPC-04", "VIA-01", "VIA-07"],
   "not_verified": [
     "PSScriptAnalyzer local run",
     "PowerShell 7 parser and Pester",
@@ -152,5 +152,5 @@
   ],
   "next_experiment": "Continue bounded N1 slices for remaining process/backup/UX/security requirements. Do not run E1 until an isolated test launch cannot affect the owner's active Claude sessions.",
   "secrets_scan": "PASS_NAME_ONLY_SCAN_NO_VALUES_RECORDED",
-  "tree_state": "CLEAN_AFTER_193303A"
+  "tree_state": "CLEAN_AFTER_E0F587D"
 }
