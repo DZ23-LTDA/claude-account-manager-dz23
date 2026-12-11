@@ -36,6 +36,7 @@
 param(
     [string]$Abrir,
     [switch]$AbrirTodas,
+    [string]$Fechar,
     [string]$Entrar,
     [string]$Adicionar,
     [string]$Importar,
@@ -1516,6 +1517,32 @@ function Invoke-AbrirTodas {
     }
     } finally { $lifecycleLock.Dispose() }
 }
+
+function Invoke-Fechar([string]$nome) {
+    $lifecycleLock = Enter-ExclusiveFileLock (Join-Path (Join-Path $Base 'locks') 'lifecycle.lock') 'operação de perfil'
+    try {
+        $cfg = Get-Config
+        $conta = if (Test-IsPrincipal $cfg $nome) { $cfg.principal } else { Find-Conta $cfg $nome }
+        if (-not $conta) { throw (T "Perfil '$nome' não encontrado." "Profile '$nome' was not found.") }
+        $operationLock = Enter-ProfileOperationLock $conta.pasta
+        try {
+            $running = @(Get-InstanceOf $conta.pasta)
+            if ($running.Count -eq 0) {
+                Write-Log "fechar '$nome': nenhuma instância encontrada"
+                Ok (T "Nenhuma instância aberta para '$nome'." "No open instance found for '$nome'.")
+                return
+            }
+            foreach ($process in $running) { Stop-Tree ([int]$process.ProcessId) }
+            if (@(Get-InstanceOf $conta.pasta).Count -gt 0) {
+                throw (T "A instância de '$nome' não confirmou encerramento; nada mais foi alterado." "The '$nome' instance did not confirm shutdown; nothing else was changed.")
+            }
+            Write-Log "fechar '$nome': encerramento cooperativo confirmado"
+            Ok (T "Perfil '$nome' fechado cooperativamente." "Profile '$nome' closed cooperatively.")
+        } finally {
+            if ($operationLock) { $operationLock.Dispose() }
+        }
+    } finally { $lifecycleLock.Dispose() }
+}
 function Invoke-Entrar([string]$nome) {
     $lifecycleLock = Enter-ExclusiveFileLock (Join-Path (Join-Path $Base 'locks') 'lifecycle.lock') 'operação de perfil'
     try {
@@ -2220,12 +2247,13 @@ try {
     if ($Versao)      { $ToolVersion; return }
     if ($TestMode) {
         if ($Diagnostico) { exit (Invoke-TestRootDiagnostics) }
-        if (-not ($Importar -or $Adicionar -or $Remover -or $Renomear -or $Reordenar)) {
+        if (-not ($Fechar -or $Importar -or $Adicionar -or $Remover -or $Renomear -or $Reordenar)) {
             throw 'TestMode supports only isolated profile management or -Diagnostico/-Versao.'
         }
     }
     if ($Abrir)       { Invoke-Abrir $Abrir; return }
     if ($AbrirTodas)  { if (-not (Invoke-AbrirTodas)) { exit 1 }; return }
+    if ($Fechar)      { Invoke-Fechar $Fechar; return }
     if ($Backup)      { [void](Backup-Profile $Backup); return }
     if ($Restaurar)   { if (-not $De) { throw (T 'Use -Restaurar <perfil> -De <arquivo.zip>.' 'Use -Restaurar <profile> -De <backup.zip>.') }; Restore-Profile $Restaurar $De; return }
     if ($Entrar)      { Invoke-Entrar $Entrar; return }
