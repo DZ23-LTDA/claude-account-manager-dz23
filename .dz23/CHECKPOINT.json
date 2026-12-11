@@ -22,7 +22,7 @@
     "D6": "PowerShell mantido até N1; migração avaliada por ADR medida"
   },
   "baseline": {
-    "commit": "f12f890",
+    "commit": "959313d",
     "tracked_files": 65,
     "os": "Windows 11 Pro",
     "build": "26300",
@@ -142,6 +142,7 @@
     "SEG-01 completed STRIDE review",
     "NUC-01 configurable data root and guarded TestMode",
     "NUC-02 formal Test-Gate evidence promotion",
+    "NUC-05 formal Test-Gate evidence promotion",
     "independent review report (the V3 file is a prompt only)"
   ],
   "blocking_dependencies": [
@@ -152,5 +153,5 @@
   ],
   "next_experiment": "Complete G0 evidence and PSScriptAnalyzer; then extend NUC-01 coverage to the GUI and proceed to QA-01. Do not run E1 until an isolated test launch cannot affect the owner's active Claude sessions.",
   "secrets_scan": "PASS_NAME_ONLY_SCAN_NO_VALUES_RECORDED",
-  "tree_state": "CLEAN_AFTER_NUC02_AND_QA_COMMITS_EXPECTED"
+  "tree_state": "CLEAN_AFTER_NUC05_COMMIT_EXPECTED"
 }
