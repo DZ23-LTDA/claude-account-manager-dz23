@@ -20,6 +20,8 @@ release/*.zip
 *.dzbackup
 *.tmp
 TestResults/
+TestResults-local-*/
+testResults.xml
 bin/
 obj/
 .vs/

@@ -361,6 +361,10 @@ function Enter-ProfileOperationLock([string]$Folder) {
 
 # ---------------------------------------------------------------- config
 function Get-Config {
+    # Every managed data operation starts by enforcing the current user's ACL on
+    # the application root. Child directories inherit this rule; explicit profile
+    # imports are protected again at their own boundary below.
+    Ensure-PrivateDataDirectoryAcl $Base
     if (Test-PathChainHasReparsePoint $Base) {
         throw 'Armazenamento de configuração contém link/junction/reparse point. Operação bloqueada.'
     }
@@ -1138,10 +1142,18 @@ function Recover-RestoreJournals {
     }
 }
 
-function Set-PrivateStagingAcl([string]$path) {
-    if (-not (Test-Path -LiteralPath $path -PathType Container)) { throw 'Staging directory does not exist.' }
+function Ensure-PrivateDataDirectoryAcl([string]$path) {
+    if (-not (Test-Path -LiteralPath $path -PathType Container)) { throw 'Data directory does not exist.' }
+    if (Test-PathChainHasReparsePoint $path) { throw 'Data directory contains a reparse point.' }
     $identity = [Security.Principal.WindowsIdentity]::GetCurrent().Name
     $acl = Get-Acl -LiteralPath $path -ErrorAction Stop
+    $existingCurrent = @($acl.Access | Where-Object {
+        $_.IdentityReference.Value -eq $identity -and
+        $_.AccessControlType -eq [System.Security.AccessControl.AccessControlType]::Allow -and
+        $_.FileSystemRights -match 'FullControl'
+    })
+    $existingOther = @($acl.Access | Where-Object { $_.IdentityReference.Value -ne $identity })
+    if ($existingCurrent.Count -gt 0 -and $existingOther.Count -eq 0) { return }
     $acl.SetAccessRuleProtection($true, $false)
     foreach ($rule in @($acl.Access)) { [void]$acl.RemoveAccessRule($rule) }
     $inheritance = [System.Security.AccessControl.InheritanceFlags]([int][System.Security.AccessControl.InheritanceFlags]::ContainerInherit -bor [int][System.Security.AccessControl.InheritanceFlags]::ObjectInherit)
@@ -1155,9 +1167,19 @@ function Set-PrivateStagingAcl([string]$path) {
     $acl.AddAccessRule($rule)
     Set-Acl -LiteralPath $path -AclObject $acl -ErrorAction Stop
     $verified = Get-Acl -LiteralPath $path -ErrorAction Stop
-    if (@($verified.Access | Where-Object { $_.IdentityReference.Value -eq $identity -and $_.FileSystemRights -match 'FullControl' }).Count -eq 0) {
-        throw 'Staging directory ACL could not be verified.'
+    $currentRules = @($verified.Access | Where-Object {
+        $_.IdentityReference.Value -eq $identity -and
+        $_.AccessControlType -eq [System.Security.AccessControl.AccessControlType]::Allow -and
+        $_.FileSystemRights -match 'FullControl'
+    })
+    $otherRules = @($verified.Access | Where-Object { $_.IdentityReference.Value -ne $identity })
+    if ($currentRules.Count -eq 0 -or $otherRules.Count -gt 0) {
+        throw 'Data directory ACL could not be verified as current-user-only.'
     }
+}
+
+function Set-PrivateStagingAcl([string]$path) {
+    Ensure-PrivateDataDirectoryAcl $path
 }
 
 function Set-PrivateBackupFileAcl([string]$path) {
@@ -2064,6 +2086,7 @@ function Invoke-Adicionar([string]$nome, [string]$pastaExistente) {
         New-Item -ItemType Directory -Path $pasta -Force | Out-Null
         $createdFolder = $true
     }
+    Ensure-PrivateDataDirectoryAcl $pasta
     $conta = [pscustomobject]@{ id = ([guid]::NewGuid().ToString('D')); nome = $nome; pasta = $pasta; numero = $num; cor = (Get-CorNumero $num); criadaEm = (Get-Date).ToString('s') }
     $cfg.contas = @($cfg.contas) + $conta
     try { Save-Config $cfg }
