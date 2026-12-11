@@ -6,6 +6,7 @@ BeforeAll {
     function New-GateFixture {
         param(
             [int]$ExitCode = 0,
+            [int]$Skipped = 0,
             [switch]$OmitEnvironment
         )
 
@@ -46,7 +47,7 @@ BeforeAll {
             exit_code = $ExitCode
             test_count = 1
             failed = 0
-            skipped = 0
+            skipped = $Skipped
             result_path = 'result.txt'
             result_sha256 = (Get-FileHash -LiteralPath $resultPath -Algorithm SHA256).Hash
             reviewer = 'self'
@@ -103,6 +104,19 @@ Describe 'V3 evidence and requirement promotion gates' {
         try {
             $run = Invoke-GateFixture $fixture
             $run.ExitCode | Should -Not -Be 0
+            $requirement = @(Get-Content -LiteralPath $fixture.Requirements -Raw | ConvertFrom-Json)[0]
+            $requirement.status | Should -Be 'NOT_STARTED'
+        } finally {
+            if (Test-Path -LiteralPath $fixture.Root) { Remove-Item -LiteralPath $fixture.Root -Recurse -Force -ErrorAction SilentlyContinue }
+        }
+    }
+
+    It 'rejects evidence with skipped tests even when the command exit is zero' {
+        $fixture = New-GateFixture -Skipped 1
+        try {
+            $run = Invoke-GateFixture $fixture
+            $run.ExitCode | Should -Not -Be 0
+            $run.Output | Should -Match 'skipped=0'
             $requirement = @(Get-Content -LiteralPath $fixture.Requirements -Raw | ConvertFrom-Json)[0]
             $requirement.status | Should -Be 'NOT_STARTED'
         } finally {

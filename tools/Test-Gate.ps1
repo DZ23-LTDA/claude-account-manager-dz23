@@ -147,7 +147,10 @@ function Test-EvidenceSchema($Record, $Requirement, [string]$RequirementId, [str
     if ($exitCode -ne 0) { Fail-Gate "Evidência de $RequirementId tem exit_code diferente de zero." }
     [void](ConvertTo-NonNegativeInt (Require-Property $Record 'test_count' $RequirementId) 'test_count' $RequirementId)
     [void](ConvertTo-NonNegativeInt (Require-Property $Record 'failed' $RequirementId) 'failed' $RequirementId)
-    [void](ConvertTo-NonNegativeInt (Require-Property $Record 'skipped' $RequirementId) 'skipped' $RequirementId)
+    $skipped = ConvertTo-NonNegativeInt (Require-Property $Record 'skipped' $RequirementId) 'skipped' $RequirementId
+    if ($skipped -ne 0) {
+        Fail-Gate "Evidência de $RequirementId contém testes skipped; o gate exige skipped=0."
+    }
 
     $reviewer = [string](Require-Property $Record 'reviewer' $RequirementId)
     if ($reviewer -notin @('self','independent')) {
