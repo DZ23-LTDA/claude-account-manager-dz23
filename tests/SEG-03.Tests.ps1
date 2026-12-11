@@ -5,7 +5,7 @@ Describe 'SEG-03 profile name and path input boundaries' {
         $literalPath = Join-Path $env:TEMP ('dz23-seg03-profile & literal-' + [guid]::NewGuid().ToString('N'))
         try {
             New-Item -ItemType Directory -Path $isolated -Force | Out-Null
-            . (Join-Path $root 'claude-contas.ps1') -Versao -DataRoot $isolated -Idioma en | Out-Null
+            . (Join-Path $root 'claude-contas.ps1') -Versao -DataRoot $isolated -TestMode -Idioma en | Out-Null
             foreach ($name in @('bad&name', 'bad;name', ("bad" + [char]0x000A + 'name'), ("bad" + [char]0x0001 + 'name'), 'bad|name')) {
                 $rejected = $false
                 try { $null = Invoke-Adicionar $name $null } catch { $rejected = $true }
