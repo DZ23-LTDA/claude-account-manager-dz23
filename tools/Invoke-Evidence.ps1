@@ -1,7 +1,7 @@
 #requires -Version 5.1
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory)][ValidatePattern('^[A-Z]{2,8}-[0-9]{2}$')][string]$ReqId,
+    [Parameter(Mandatory)][ValidatePattern('^(?:[A-Z]{2,8}|G[0-7])-[0-9]{2}$')][string]$ReqId,
     [Parameter(Mandatory)][string]$Command,
     [string]$ResultPath,
     [ValidateSet('self','independent')][string]$Reviewer = 'self',
