@@ -2,7 +2,7 @@
 
 Data da revisão: 2026-12-11  
 Revisor: Codex (self-verified; não é aprovação independente)  
-Revisão do código: `9224166` (`claude-contas.ps1`)
+Revisão do código: `eeb6e2411885e3da8bf57cb9a503667ba2930151` (`claude-contas.ps1`)
 
 ## Escopo auditado
 
@@ -24,6 +24,12 @@ As ocorrências de `LastWriteTime` observadas têm escopo diferente e não são 
 3. detecção de uma linha de login mais nova que o instante inicial em `Invoke-Entrar`.
 
 O teste dedicado `tests/QUI-06.Tests.ps1` delimita essas funções e rejeita regressão de métricas de CPU ou tempo nas decisões de processo/operação. Ele não afirma que o produto possui uma sonda de ociosidade; registra apenas que essas métricas não são usadas como prova.
+
+## Evidência reproduzível
+
+- `rg -n "LastWriteTime|ProcessorTime|WorkingSet|StartTime|CreationTime" claude-contas.ps1` foi conferido contra os limites funcionais acima; as três ocorrências de `LastWriteTime` permanecem nos usos não relacionados à prova de ociosidade.
+- `tests/QUI-06.Tests.ps1` executado com Pester no PowerShell 7: 3 testes passaram, 0 falharam.
+- O Windows PowerShell 5.1 não foi considerado evidência nesta máquina porque o módulo Pester compatível não está instalado.
 
 ## Conclusão limitada
 
