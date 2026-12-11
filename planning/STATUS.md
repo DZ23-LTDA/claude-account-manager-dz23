@@ -2,7 +2,7 @@
 
 Data: 2026-12-11
 Estado do projeto: NOT_RELEASE_READY
-Gate atual: G0 BASELINE (parcial) + CI público verde + 24 requisitos VERIFIED pelo Test-Gate; gates N1 ainda pendentes
+Gate atual: G0 BASELINE (parcial) + CI público verde + 25 requisitos VERIFIED pelo Test-Gate; gates N1 ainda pendentes
 
 ## Fonte de verdade
 
@@ -58,6 +58,7 @@ Os documentos V3 também estão na raiz da pasta de trabalho. V3 substitui V1/V2
 - BKP-05: roundtrip do caminho real `Protect-BackupBytes`/`Open-ProtectedBackup` passou no mesmo usuário e rejeitou adulteração; teste focado passou 2/2 em Windows PowerShell 5.1 e PowerShell 7 e foi promovido pelo Test-Gate em `7173ff9` como `self-verified`.
 - BKP-01: fixture com marcador conhecido não deixou ZIP legível, parcial ou marcador em nenhum arquivo; teste focado passou 2/2 em Windows PowerShell 5.1 e PowerShell 7 e foi promovido pelo Test-Gate em `1ada3a6` como `self-verified`.
 - SUP-02: teste estático confirmou SHA completo para cada Action e versões fixas de Pester/PSScriptAnalyzer; 2 testes passaram em Windows PowerShell 5.1 e PowerShell 7 e o requisito foi promovido pelo Test-Gate em `cc55905` como `self-verified`.
+- SUP-01: revisão do repositório reconciliou a versão corrente 2.5.0, documentação histórica, licença MIT e limitações de release; 2 testes passaram em Windows PowerShell 5.1 e PowerShell 7 e o requisito foi promovido pelo Test-Gate em `6f19fff` como `self-verified`.
 - QA-01: evidência formal reexecutou parser/Pester/PSScriptAnalyzer localmente e confirmou o run CI `48822827224` com os dois jobs `success`; promovido a `VERIFIED`.
 - Git: baseline local criado em a325d80.
 - As verificações de parser/Pester foram executadas, mas ainda não promovidas a VERIFIED pelo protocolo de evidência e Test-Gate V3.
