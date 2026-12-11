@@ -41,13 +41,14 @@ Os documentos V3 também estão na raiz da pasta de trabalho. V3 substitui V1/V2
 - NUC-05: concorrência de lock global e por perfil verificada com processos auxiliares e raiz temporária; mesmo perfil é recusado enquanto outro perfil prossegue, 2 testes aprovados em cada host.
 - NUC-02/03/04/05: evidências geradas por `Invoke-Evidence.ps1`, hashes e commits conferidos por `Test-Gate.ps1`; quatro requisitos promovidos a `VERIFIED` sem corrupção de UTF-8 no catálogo.
 - NUC-06: journal de restauração exercitado nos estados PREPARED, STAGED, SWAPPING e COMMITTED; cada recuperação foi repetida para verificar idempotência; 5 testes focados aprovados e promoção formal pelo Test-Gate em `2dcb05d`.
-- NUC-11-A: fatia isolada de gestão cadastral implementada em `2bb6edf`: criar, importar, renomear, reordenar e remover cadastro preservando dados; 5 testes comportamentais aprovados em raiz temporária. NUC-11 completo permanece aberto por falta de abrir, fechar seletivo e exclusão com backup obrigatório.
+- NUC-11-A: fatia isolada de gestão cadastral implementada em `2bb6edf`: criar, importar, renomear, reordenar e remover cadastro preservando dados; 5 testes comportamentais aprovados em raiz temporária.
+- NUC-11-B parcial: `-Fechar <perfil>` implementado em `65c7084`, com lock por perfil, rechecagem e encerramento cooperativo; 2 testes isolados e suíte completa aprovados. NUC-11 completo permanece aberto até existir exclusão de dados com backup obrigatório e testes de falha do backup.
 - QA-01: evidência formal reexecutou parser/Pester/PSScriptAnalyzer localmente e confirmou o run CI `48822827224` com os dois jobs `success`; promovido a `VERIFIED`.
 - Git: baseline local criado em a325d80.
 - As verificações de parser/Pester foram executadas, mas ainda não promovidas a VERIFIED pelo protocolo de evidência e Test-Gate V3.
 - QA-01 self-verified em 11/12/2026: Windows PowerShell 5.1 e PowerShell 7, ambos com Pester 6.3.0 e PSScriptAnalyzer 1.25.0, parser 20 arquivos sem erros, Pester 41/41 sem falhas/skip e PSScriptAnalyzer 0 erros (warnings registrados nos artefatos locais ignorados).
 - QA-01 atualizado self-verified após NUC-02/NUC-05/governança: parser 23 arquivos sem erros, Pester 48/48 sem falhas/skip e PSScriptAnalyzer 0 erros nos dois hosts; warnings permanecem registrados e não foram ocultados.
-- CI público self-verified: run `48830499322`, commit público `f742ca1`, jobs `powershell` e `pwsh` concluídos com sucesso; 53 testes, parser sem erros e PSScriptAnalyzer sem erros nos dois jobs. Avisos do analyzer e de Node.js permanecem registrados; isso não autoriza release sem os demais gates.
+- CI público self-verified: run `48833490536`, commit público `3fc0c99`, jobs `powershell` e `pwsh` concluídos com sucesso; 55 testes, parser sem erros e PSScriptAnalyzer sem erros nos dois jobs. Avisos do analyzer e de Node.js permanecem registrados; isso não autoriza release sem os demais gates.
 
 ## Observação de atualização do Claude
 
