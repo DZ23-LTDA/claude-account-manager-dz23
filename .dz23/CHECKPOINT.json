@@ -22,7 +22,7 @@
     "D6": "PowerShell mantido até N1; migração avaliada por ADR medida"
   },
   "baseline": {
-    "commit": "4ec47d1",
+    "commit": "c4fb76765f1cb785f6a07d94c9d9cb5ca74d864b",
     "tracked_files": 65,
     "os": "Windows 11 Pro",
     "build": "26300",
