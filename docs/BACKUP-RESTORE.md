@@ -33,7 +33,7 @@ Os arquivos de backup contêm dados locais de autenticação, cookies, históric
 ### Limite de exclusão mútua
 O lock do gerenciador coordena as operações iniciadas por esta distribuição. **Não há garantia de exclusão mútua contra o Claude ou qualquer aplicativo externo** que escreva no perfil ao mesmo tempo. Por isso, feche o Claude e outros aplicativos que possam usar o perfil antes de criar ou restaurar um backup; se uma alteração externa for detectada durante a operação, ela será bloqueada ou a operação abortará sem publicar o resultado parcial.
 
-A restauração rejeita caminhos absolutos, `..`, caminhos com unidade, nomes reservados do Windows, caracteres inválidos, colisões de maiúsculas/minúsculas e links simbólicos.
+A restauração rejeita caminhos absolutos, `..`, caminhos com unidade, ADS, nomes reservados do Windows, caracteres inválidos, colisões de maiúsculas/minúsculas ou Unicode normalizado, links simbólicos e atributos reparse.
 
 ## Recuperação
 A pasta anterior é preservada após a restauração. Não apague a pasta `.pre-restore-*` até confirmar que o Claude abriu corretamente e que as conversas/configurações esperadas estão presentes. Se a troca falhar, o sistema tenta restaurar automaticamente a pasta original; se não conseguir, informa o local em que os dados foram preservados para recuperação manual. O journal em `%LOCALAPPDATA%\ClaudeContas\restore-journals` permite a recuperação de uma interrupção entre a troca das pastas e o próximo início do gerenciador.
