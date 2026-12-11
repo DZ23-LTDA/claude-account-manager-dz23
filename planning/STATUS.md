@@ -2,7 +2,7 @@
 
 Data: 2026-12-11
 Estado do projeto: NOT_RELEASE_READY
-Gate atual: G0 BASELINE (parcial) + CI público verde + 46 requisitos VERIFIED pelo Test-Gate; gates N1 ainda pendentes
+Gate atual: G0 BASELINE (parcial) + CI público verde + 49 requisitos VERIFIED pelo Test-Gate; gates N1 ainda pendentes
 
 ## Fonte de verdade
 
@@ -28,6 +28,11 @@ Os documentos V3 também estão na raiz da pasta de trabalho. V3 substitui V1/V2
 - 14 processos Claude Desktop ativos apontavam para app-18.57950.2; 9 processos adicionais eram Claude Code. Nenhum processo foi encerrado.
 
 ## Execução e evidências desta sessão
+
+- LOG-01: lock global de login assistido exercitado em raiz temporária; segundo login foi recusado antes de tocar o perfil. Evidência formal gerada por `Invoke-Evidence.ps1` e promoção pelo `Test-Gate.ps1` no commit `e062362`.
+- BKP-11: publicação atômica, ACL privada, cancelamento sem artefato parcial, retenção configurável e inventário com SHA-256 implementados e exercitados; 2 testes passaram em Windows PowerShell 5.1 e PowerShell 7. Evidência formal e promoção pelo `Test-Gate.ps1` no commit `e062362`.
+- QA-03: `Test-Gate.ps1` agora reprova evidência com `skipped != 0`, mesmo com `exit_code=0`; regressão dedicada passou 5/5 e a validação sintética passou nos dois hosts. Evidência formal e promoção no commit `e062362`.
+- QUI-06: revisão de código foi delimitada para não confundir `LastWriteTimeUtc` de inventário com prova de ociosidade; teste focado 3/3 passou em PowerShell 7. O requisito já estava `VERIFIED` e não foi contado novamente.
 
 - Parser PowerShell 5.1: 14 arquivos PowerShell analisados, 0 erros.
 - Pester 3.4.0: 35 aprovados, 0 falhas, 0 ignorados; artefato planning/evidence-v3-current.xml; execução concluída com exit code 0.
