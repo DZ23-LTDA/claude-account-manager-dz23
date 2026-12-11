@@ -1471,7 +1471,7 @@ function Invoke-Abrir([string]$nome) {
     $lifecycleLock = Enter-ExclusiveFileLock (Join-Path (Join-Path $Base 'locks') 'lifecycle.lock') 'operação de perfil'
     try {
     $cfg = Get-Config
-    if (-not (Get-ClaudeLauncher)) {
+    if (-not $TestMode -and -not (Get-ClaudeLauncher)) {
         throw (T 'Não encontrei o Claude Desktop. Instale em claude.com/download e tente de novo.' 'Claude Desktop was not found. Install it from claude.com/download and try again.')
     }
     if (Test-IsPrincipal $cfg $nome) {
@@ -2364,7 +2364,7 @@ try {
     Show-Menu
 } catch {
     Write-Log "erro: $($_.Exception.Message) @ $($_.InvocationInfo.ScriptLineNumber)"
-    if ($Abrir -or $Manutencao) { if (-not $Manutencao) { Show-Popup ((T 'Erro ao abrir: ' 'Error while opening: ') + $_.Exception.Message) 'Claude Contas' 'Error' } }
+    if ($Abrir -and -not $TestMode) { Show-Popup ((T 'Erro ao abrir: ' 'Error while opening: ') + $_.Exception.Message) 'Claude Contas' 'Error' }
     else { Bad $_.Exception.Message }
     exit 1
 }
