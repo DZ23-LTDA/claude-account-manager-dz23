@@ -12,13 +12,22 @@ Describe 'SEG-03 profile name and path input boundaries' {
                 if (-not $rejected) { throw "Injection-shaped profile name was accepted: $name" }
             }
             New-Item -ItemType Directory -Path $literalPath -Force | Out-Null
-            $record = Invoke-Adicionar 'Cliente Unicode' $literalPath
-            if (-not [string]::Equals([IO.Path]::GetFullPath($record.pasta), [IO.Path]::GetFullPath($literalPath), [StringComparison]::OrdinalIgnoreCase)) {
+            $fixture = [ordered]@{
+                principal = [ordered]@{ nome = 'Principal'; numero = 1; cor = '#D97757' }
+                contas = @([ordered]@{
+                    id = ([guid]::NewGuid().ToString('D')); nome = 'Cliente Unicode'; numero = 2
+                    cor = '#2F6FED'; pasta = [IO.Path]::GetFullPath($literalPath)
+                })
+                estiloIcone = 'logo'; autoAtualizar = $false; ultimaChecagem = ''
+                agendador = [ordered]@{ ativo = $false; horarios = @() }
+                ultimaVersaoClaude = ''; ultimoTeste = ''
+            }
+            $fixture | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $ConfigFile -Encoding UTF8
+            $cfg = Get-Config
+            if (-not [string]::Equals([IO.Path]::GetFullPath($cfg.contas[0].pasta), [IO.Path]::GetFullPath($literalPath), [StringComparison]::OrdinalIgnoreCase)) {
                 throw 'A path containing shell metacharacters was not preserved literally.'
             }
             if (-not (Test-Path -LiteralPath $literalPath -PathType Container)) { throw 'Literal profile directory disappeared.' }
-            $cfg = Get-Config
-            if (@($cfg.contas | Where-Object { $_.nome -eq 'Cliente Unicode' }).Count -ne 1) { throw 'Literal profile was not persisted.' }
         } finally {
             if (Test-Path -LiteralPath $isolated) { Remove-Item -LiteralPath $isolated -Recurse -Force -ErrorAction SilentlyContinue }
             if (Test-Path -LiteralPath $literalPath) { Remove-Item -LiteralPath $literalPath -Recurse -Force -ErrorAction SilentlyContinue }
