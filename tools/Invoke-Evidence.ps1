@@ -45,8 +45,14 @@ $output = ''
 if ($Manual) {
     $output = Get-Content -LiteralPath $ManualRoteiroPath -Raw -Encoding UTF8
 } else {
-    $output = & powershell.exe -NoProfile -ExecutionPolicy Bypass -Command $Command 2>&1 | Out-String
-    $exitCode = $LASTEXITCODE
+    $previousErrorActionPreference = $ErrorActionPreference
+    try {
+        $ErrorActionPreference = 'Continue'
+        $output = & powershell.exe -NoProfile -ExecutionPolicy Bypass -Command $Command 2>&1 | Out-String
+        $exitCode = $LASTEXITCODE
+    } finally {
+        $ErrorActionPreference = $previousErrorActionPreference
+    }
 }
 [IO.File]::WriteAllText($resultFull, (Redact $output), (New-Object Text.UTF8Encoding($false)))
 $resultHash = (Get-FileHash -LiteralPath $resultFull -Algorithm SHA256).Hash
