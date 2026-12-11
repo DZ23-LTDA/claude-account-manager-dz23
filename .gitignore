@@ -1,0 +1,25 @@
+# Runtime evidence outputs are retained locally and referenced by hash.
+.dz23/evidence.jsonl
+.dz23/evidence-*.txt
+.dz23/CHECKPOINT.json
+
+# Local/private planning and machine evidence; never publish these artifacts.
+planning/evidence-*.xml
+planning/ENVIRONMENT-G0.json
+planning/STATUS.md
+planning/BLOCKERS.md
+planning/installation-info.json
+planning/auditorias/
+
+# Generated release archives are not source history.
+release/*.zip
+
+# Local runtime/build residue.
+*.log
+*.dzbackup
+*.tmp
+TestResults/
+bin/
+obj/
+.vs/
+*.user

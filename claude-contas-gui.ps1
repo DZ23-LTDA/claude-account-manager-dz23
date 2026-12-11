@@ -1,0 +1,202 @@
+﻿#requires -Version 5.1
+# Claude Contas - WPF management console (Windows PowerShell 5.1)
+[CmdletBinding()]
+param(
+    [string]$DataRoot,
+    [switch]$TestMode
+)
+$ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, Microsoft.VisualBasic
+$UsingDataRoot = -not [string]::IsNullOrWhiteSpace($DataRoot)
+$Base = if ($UsingDataRoot) { [IO.Path]::GetFullPath($DataRoot) } else { Join-Path $env:LOCALAPPDATA 'ClaudeContas' }
+$Core = Join-Path $Base 'claude-contas.ps1'
+$Config = Join-Path $Base 'contas.json'
+$BackupRoot = Join-Path $Base 'backups'
+$MainProfile = if ($UsingDataRoot) { Join-Path $Base 'principal' } else { Join-Path $env:LOCALAPPDATA 'Claude' }
+if (-not (Test-Path -LiteralPath $BackupRoot)) { New-Item -ItemType Directory -Path $BackupRoot -Force | Out-Null }
+if (-not (Test-Path -LiteralPath $Core)) {
+    [System.Windows.MessageBox]::Show('O núcleo Claude Contas não está instalado. Execute install.ps1 primeiro.','Claude Contas') | Out-Null
+    exit 1
+}
+[xml]$xaml = @'
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Claude Contas | DZ23" Height="760" Width="1120" MinHeight="650" MinWidth="960" WindowStartupLocation="CenterScreen" Background="#F4F5F7" FontFamily="Segoe UI">
+ <Grid Margin="26"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <DockPanel Grid.Row="0" Margin="0,0,0,22"><StackPanel><TextBlock Text="CLAUDE CONTAS" FontSize="12" FontWeight="Bold" Foreground="#D97757"/><TextBlock Text="Gerenciador de perfis" FontSize="29" FontWeight="SemiBold" Foreground="#17191D"/><TextBlock Text="Sessões isoladas, manutenção e cópias de segurança locais." Foreground="#667085" FontSize="13" Margin="0,4,0,0"/></StackPanel><StackPanel DockPanel.Dock="Right" HorizontalAlignment="Right" VerticalAlignment="Center"><TextBlock x:Name="VersionText" Text="DZ23 · Windows" Foreground="#667085" HorizontalAlignment="Right"/><Button x:Name="RefreshButton" Content="Atualizar lista" Padding="14,8" Margin="0,8,0,0" Background="#FFFFFF" BorderBrush="#D8DCE3"/></StackPanel></DockPanel>
+  <Border Grid.Row="1" Background="#FFFFFF" BorderBrush="#E1E4EA" BorderThickness="1" CornerRadius="10" Padding="15" Margin="0,0,0,14"><DockPanel><StackPanel><TextBlock Text="Perfis cadastrados" FontSize="16" FontWeight="SemiBold"/><TextBlock x:Name="SummaryText" Text="Carregando perfis..." Foreground="#667085" Margin="0,3,0,0"/></StackPanel><TextBlock DockPanel.Dock="Right" Text="STATUS INFERIDO DOS LOGS" FontSize="10" FontWeight="Bold" Foreground="#98A2B3" VerticalAlignment="Center"/></DockPanel></Border>
+  <Grid Grid.Row="2"><Grid.ColumnDefinitions><ColumnDefinition Width="2.1*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="1*"/></Grid.ColumnDefinitions>
+   <Border Grid.Column="0" Background="#FFFFFF" BorderBrush="#E1E4EA" BorderThickness="1" CornerRadius="10" Padding="8"><DataGrid x:Name="AccountsGrid" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True" HeadersVisibility="Column" GridLinesVisibility="None" BorderThickness="0" Background="White" RowHeight="48" SelectionMode="Single"><DataGrid.Columns><DataGridTextColumn Header="#" Binding="{Binding numero}" Width="48"/><DataGridTextColumn Header="PERFIL" Binding="{Binding nome}" Width="*"/><DataGridTextColumn Header="SESSÃO" Binding="{Binding status}" Width="130"/><DataGridTextColumn Header="PROCESSO" Binding="{Binding processo}" Width="105"/><DataGridTextColumn Header="TIPO" Binding="{Binding tipo}" Width="85"/></DataGrid.Columns></DataGrid></Border>
+   <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto"><StackPanel><TextBlock Text="AÇÕES DO PERFIL" FontSize="11" FontWeight="Bold" Foreground="#667085" Margin="2,0,0,10"/><Button x:Name="OpenButton" Content="Abrir perfil" Height="42" Background="#D97757" Foreground="White" BorderThickness="0" FontWeight="SemiBold" Margin="0,0,0,8"/><Button x:Name="OpenAllButton" Content="Abrir todos os perfis" Height="40" Margin="0,0,0,8"/><Button x:Name="LoginButton" Content="Entrar / autenticar" Height="40" Margin="0,0,0,8"/><Button x:Name="AddButton" Content="Adicionar perfil" Height="40" Margin="0,0,0,8"/><Button x:Name="RenameButton" Content="Renomear perfil" Height="40" Margin="0,0,0,8"/><Button x:Name="RemoveButton" Content="Remover cadastro" Height="40" Margin="0,0,0,8"/><Button x:Name="BackupButton" Content="Criar backup protegido" Height="40" Margin="0,0,0,8"/><Button x:Name="RestoreButton" Content="Restaurar backup protegido" Height="40" Margin="0,0,0,18"/><Separator Margin="0,0,0,14"/><TextBlock Text="MANUTENÇÃO" FontSize="11" FontWeight="Bold" Foreground="#667085" Margin="2,0,0,10"/><Button x:Name="DiagnoseButton" Content="Diagnóstico" Height="38" Margin="0,0,0,7"/><Button x:Name="TestButton" Content="Autoteste" Height="38" Margin="0,0,0,7"/><Button x:Name="RepairButton" Content="Reparar atalhos" Height="38" Margin="0,0,0,7"/><Button x:Name="UpdateButton" Content="Atualização remota indisponível" Height="38" IsEnabled="False" ToolTip="Atualização remota fica desativada até existir distribuição DZ23 com assinatura e manifesto confiável."/></StackPanel></ScrollViewer>
+  </Grid>
+  <DockPanel Grid.Row="3" Margin="0,15,0,0"><TextBlock x:Name="FooterText" Text="Login é inferido dos logs locais, não validado ao vivo. Backups contêm dados sensíveis." Foreground="#667085" FontSize="11"/><TextBlock DockPanel.Dock="Right" Text="DZ23 · 2.5.0" FontWeight="Bold" Foreground="#D97757"/></DockPanel>
+ </Grid>
+</Window>
+'@
+$reader = New-Object System.Xml.XmlNodeReader $xaml
+$Window = [Windows.Markup.XamlReader]::Load($reader)
+$names = 'AccountsGrid','SummaryText','VersionText','RefreshButton','OpenButton','OpenAllButton','LoginButton','AddButton','RenameButton','RemoveButton','BackupButton','RestoreButton','DiagnoseButton','TestButton','RepairButton','UpdateButton','FooterText'
+foreach ($n in $names) { Set-Variable -Name $n -Value $Window.FindName($n) }
+
+$script:BusyProcess = $null
+$script:BusyTimer = New-Object Windows.Threading.DispatcherTimer
+$script:BusyTimer.Interval = [TimeSpan]::FromMilliseconds(500)
+$script:ActionButtons = @($OpenButton,$OpenAllButton,$LoginButton,$AddButton,$RenameButton,$RemoveButton,$BackupButton,$RestoreButton,$DiagnoseButton,$TestButton,$RepairButton,$RefreshButton)
+
+function Set-Busy([bool]$busy, [string]$message = '') {
+    foreach ($button in $script:ActionButtons) { $button.IsEnabled = -not $busy }
+    if ($message) { $FooterText.Text = $message }
+}
+function Invoke-Core([string[]]$ArgsText, [bool]$Visible = $true) {
+    $rootArgs = if ($UsingDataRoot) { @('-DataRoot', $Base) } else { @() }
+    if ($TestMode) { $rootArgs += '-TestMode' }
+    $parts = @('-NoProfile','-File',$Core) + $rootArgs + $ArgsText
+    $quoted = (($parts | ForEach-Object {
+        if ($_ -match '[\x00-\x1f"]') { throw 'Argumento inválido.' }
+        '"' + ($_ -replace '(\\+)$','$1$1') + '"'
+    }) -join ' ')
+    $start = New-Object Diagnostics.ProcessStartInfo
+    $start.FileName = 'powershell.exe'
+    $start.Arguments = $quoted
+    $start.WorkingDirectory = Split-Path $Core
+    $start.UseShellExecute = $true
+    if (-not $Visible) { $start.WindowStyle = [Diagnostics.ProcessWindowStyle]::Hidden }
+    $process = [Diagnostics.Process]::Start($start)
+    return $process
+}
+function Start-Action([string[]]$ArgsText, [string]$Message) {
+    if ($script:BusyProcess -and -not $script:BusyProcess.HasExited) { return }
+    try {
+        Set-Busy $true $Message
+        $script:BusyProcess = Invoke-Core $ArgsText
+        $script:BusyTimer.Start()
+    } catch {
+        Set-Busy $false ('Falha ao iniciar operação: ' + $_.Exception.Message)
+        [System.Windows.MessageBox]::Show($_.Exception.Message,'Claude Contas','OK','Error') | Out-Null
+    }
+}
+$script:BusyTimer.Add_Tick({
+    if (-not $script:BusyProcess -or $script:BusyProcess.HasExited) {
+        $script:BusyTimer.Stop()
+        $exitCode = 0
+        if ($script:BusyProcess) {
+            try { $exitCode = $script:BusyProcess.ExitCode } catch { $exitCode = 1 }
+            $script:BusyProcess.Dispose()
+            $script:BusyProcess = $null
+        }
+        if ($exitCode -eq 0) {
+            Set-Busy $false 'Operação concluída. A lista foi atualizada.'
+        } else {
+            Set-Busy $false ('A operação terminou com erro (código ' + $exitCode + '). Consulte a janela PowerShell e o log local.')
+            [System.Windows.MessageBox]::Show(('A operação falhou (código ' + $exitCode + '). Consulte a saída do PowerShell e o arquivo claude-contas.log.'),'Claude Contas','OK','Warning') | Out-Null
+        }
+        Refresh-Accounts
+    }
+})
+function Get-Selected { return $AccountsGrid.SelectedItem }
+function Test-UnderManagedRoot([string]$candidate) {
+    if (-not $UsingDataRoot) { return $true }
+    if ([string]::IsNullOrWhiteSpace($candidate)) { return $false }
+    $root = [IO.Path]::GetFullPath($Base).TrimEnd('\') + '\'
+    try { return ([IO.Path]::GetFullPath($candidate).StartsWith($root, [StringComparison]::OrdinalIgnoreCase)) } catch { return $false }
+}
+function Get-ProfileFolder($cfg, $row) {
+    if ([int]$row.numero -eq 1) { return $MainProfile }
+    $c = @($cfg.contas | Where-Object { [string]::Equals([string]$_.nome,[string]$row.nome,[StringComparison]::OrdinalIgnoreCase) }) | Select-Object -First 1
+    if ($c) { return [string]$c.pasta }
+    return $null
+}
+function Get-SessionLabel([string]$folder) {
+    $log = Join-Path $folder 'logs\main.log'
+    if (-not (Test-Path -LiteralPath $log)) { $log = Join-Path $folder 'Logs\main.log' }
+    if (-not (Test-Path -LiteralPath $log)) { return 'Não verificada' }
+    try {
+        $tail = Get-Content -LiteralPath $log -Tail 1500 -ErrorAction Stop
+        for ($i=$tail.Count-1; $i -ge 0; $i--) {
+            if ($tail[$i] -match 'account active and logged in') { return 'Login no log' }
+            if ($tail[$i] -match 'User is logged out|User logged out') { return 'Logout no log' }
+        }
+    } catch { return 'Erro de leitura' }
+    return 'Não verificada'
+}
+function Test-ProfileProcess([string]$folder) {
+    try {
+        $isMain = [IO.Path]::GetFullPath($folder).TrimEnd('\').Equals(
+            [IO.Path]::GetFullPath($MainProfile).TrimEnd('\'),
+            [StringComparison]::OrdinalIgnoreCase
+        )
+        $escaped = [regex]::Escape($folder.TrimEnd('\'))
+        $allProcesses = @(Get-CimInstance Win32_Process -Filter "Name='claude.exe'" -ErrorAction Stop)
+        if (@($allProcesses | Where-Object { [string]::IsNullOrWhiteSpace([string]$_.ExecutablePath) }).Count -gt 0) { return $null }
+        $desktop = @($allProcesses | Where-Object {
+            $_.ExecutablePath -and (
+                $_.ExecutablePath -like '*\WindowsApps\Claude_*' -or
+                $_.ExecutablePath -like '*\WindowsApps\claude-desktop.exe' -or
+                $_.ExecutablePath -like '*\AnthropicClaude\*'
+            )
+        })
+        if (@($desktop | Where-Object { [string]::IsNullOrWhiteSpace([string]$_.CommandLine) }).Count -gt 0) { return $null }
+        $procs = @($desktop | Where-Object {
+            $_.CommandLine -notmatch '--type=' -and (
+                ($isMain -and $_.CommandLine -notmatch '--user-data-dir') -or
+                (-not $isMain -and $_.CommandLine -match ('--user-data-dir="?'+$escaped+'(\\?("|\s|$))'))
+            )
+        })
+        return ($procs.Count -gt 0)
+    } catch { return $null }
+}
+function Refresh-Accounts {
+    try {
+        if (-not (Test-Path -LiteralPath $Config)) { throw 'Configuração não encontrada. Execute a instalação.' }
+        $cfg = Get-Content -LiteralPath $Config -Raw -Encoding UTF8 | ConvertFrom-Json
+        $rows = @()
+        $mainFolder = $MainProfile
+        $mainProcess = Test-ProfileProcess $mainFolder
+        $mainProcessLabel = if ($null -eq $mainProcess) {'Não verificado'} elseif ($mainProcess) {'Aberto'} else {'Fechado'}
+        $rows += [pscustomobject]@{numero=1;nome=$cfg.principal.nome;status=(Get-SessionLabel $mainFolder);processo=$mainProcessLabel;tipo='Principal'}
+        foreach ($c in @($cfg.contas | Sort-Object {[int]$_.numero})) {
+            $folder = [string]$c.pasta
+            $insideRoot = Test-UnderManagedRoot $folder
+            $state = if (-not $insideRoot) {'Caminho fora da raiz'} elseif (-not (Test-Path -LiteralPath $folder)) {'Pasta ausente'} else { Get-SessionLabel $folder }
+            $procState = if (-not $insideRoot -or -not (Test-Path -LiteralPath $folder -PathType Container)) {$null} else { Test-ProfileProcess $folder }
+            $processLabel = if ($null -eq $procState) {'Não verificado'} elseif ($procState) {'Aberto'} else {'Fechado'}
+            $rows += [pscustomobject]@{numero=$c.numero;nome=$c.nome;status=$state;processo=$processLabel;tipo='Extra'}
+        }
+        $AccountsGrid.ItemsSource = $rows
+        $SummaryText.Text = ('{0} perfil(is) · {1} extra(s)' -f $rows.Count, @($cfg.contas).Count)
+        $VersionText.Text = 'Claude Contas 2.5.0 · DZ23'
+    } catch { $AccountsGrid.ItemsSource = $null; $SummaryText.Text = $_.Exception.Message }
+}
+$RefreshButton.Add_Click({ Refresh-Accounts })
+$OpenButton.Add_Click({ $a=Get-Selected; if($a){Start-Action @('-Abrir',[string]$a.nome) ('Abrindo perfil '+$a.nome+'...')} })
+$OpenAllButton.Add_Click({ Start-Action '-AbrirTodas' 'Abrindo todos os perfis cadastrados...' })
+$LoginButton.Add_Click({ $a=Get-Selected; if($a -and [int]$a.numero -ne 1){Start-Action @('-Entrar',[string]$a.nome) ('Aguardando autenticação de '+$a.nome+'...')} elseif($a){[System.Windows.MessageBox]::Show('A conta principal usa o login normal do Claude.','Informação')|Out-Null} })
+$AddButton.Add_Click({
+    $name=[Microsoft.VisualBasic.Interaction]::InputBox('Nome do novo perfil (até 40 caracteres):','Adicionar perfil','Trabalho')
+    if($name){ if($name -notmatch '^[\p{L}\p{N} _.-]{1,40}$'){[System.Windows.MessageBox]::Show('Nome inválido.','Validação')|Out-Null}else{Start-Action @('-Adicionar',$name) 'Criando perfil...'} }
+})
+$RenameButton.Add_Click({ $a=Get-Selected; if($a){$name=[Microsoft.VisualBasic.Interaction]::InputBox('Novo nome:','Renomear perfil',[string]$a.nome); if($name -and $name -ne $a.nome){if($name -notmatch '^[\p{L}\p{N} _.-]{1,40}$'){[System.Windows.MessageBox]::Show('Nome inválido.','Validação')|Out-Null;return};Start-Action @('-Renomear',[string]$a.nome,'-Para',$name) 'Renomeando perfil...'} } })
+$RemoveButton.Add_Click({ $a=Get-Selected; if($a -and [int]$a.numero -ne 1){$ans=[System.Windows.MessageBox]::Show(('Remover o cadastro e os atalhos de "{0}"? Os dados locais serão preservados por padrão.' -f $a.nome),'Confirmar remoção','YesNo','Warning'); if($ans -eq 'Yes'){Start-Action @('-Remover',[string]$a.nome) 'Removendo cadastro...'}} elseif($a){[System.Windows.MessageBox]::Show('A conta principal não pode ser removida por este painel.','Proteção')|Out-Null} })
+$BackupButton.Add_Click({
+    $a=Get-Selected
+    if($a){
+        $ans=[System.Windows.MessageBox]::Show(('O backup inclui sessões e credenciais locais de "{0}". Feche o Claude deste perfil antes de continuar. Guarde o ZIP em local protegido. Continuar?' -f $a.nome),'Backup sensível','YesNo','Warning')
+        if($ans -eq 'Yes'){Start-Action @('-Backup',[string]$a.nome) ('Criando backup de '+$a.nome+'...')}
+    }
+})
+$RestoreButton.Add_Click({
+    $a=Get-Selected
+    if($a){
+        $dialog=New-Object Microsoft.Win32.OpenFileDialog
+        $dialog.Title='Selecione um backup criado pelo Claude Contas'
+        $dialog.Filter='Backups Claude Contas (*.dzbackup)|*.dzbackup'
+        $dialog.InitialDirectory=$BackupRoot
+        if($dialog.ShowDialog() -eq $true){
+            $ans=[System.Windows.MessageBox]::Show(('A restauração substitui o conteúdo atual de "{0}". O diretório atual será preservado como cópia de rollback. O Claude precisa estar fechado. Continuar?' -f $a.nome),'Confirmar restauração','YesNo','Warning')
+            if($ans -eq 'Yes'){Start-Action @('-Restaurar',[string]$a.nome,'-De',$dialog.FileName) 'Restaurando perfil...'}
+        }
+    }
+})
+$DiagnoseButton.Add_Click({Start-Action '-Diagnostico' 'Executando diagnóstico...'})
+$TestButton.Add_Click({Start-Action '-Testar' 'Executando autoteste...'})
+$RepairButton.Add_Click({Start-Action '-Reparar' 'Reparando atalhos...'})
+Refresh-Accounts
+[void]$Window.ShowDialog()

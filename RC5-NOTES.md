@@ -1,0 +1,6 @@
+# RC5 — 2.5.0 (não homologado)
+- DPAPI CurrentUser para backups novos .dzbackup, limite compactado 64 MiB. ZIP temporário em claro durante criação; não há garantia de remoção segura em SSD ou após interrupção. Use BitLocker. Restauração em memória; backups antigos exigem migração manual. Não portátil.
+- Todas as instâncias Claude Desktop detectadas devem estar fechadas para backup/restauração. Ainda existe janela de corrida com lançamento externo; não há garantia de exclusão mútua com aplicativo de terceiros. Não remove pasta recriada durante rollback.
+- tools/Get-SignedUpdate.ps1: download manual HTTPS com Authenticode e pin SHA-256 do certificado obtido por canal independente. Não executa o instalador. Canal automático continua desativado; sem servidor, proteção de downgrade ou pin de produção provisionado.
+- installer/DZ23.iss: fonte Inno Setup, não compilada nem assinada. Compilar com ISCC e assinar com SignTool e certificado autorizado; validar assinatura e timestamp antes de distribuir. Sem desinstalador nesta versão.
+- Windows Dz23 offline. Nenhum teste PowerShell, WPF, DPAPI, Inno Setup ou Claude executado. Não usar perfis reais antes de homologar. Documentação anterior descreve versões anteriores e não substitui estas limitações.
