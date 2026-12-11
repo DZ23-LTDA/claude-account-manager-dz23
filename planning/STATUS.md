@@ -53,6 +53,7 @@ Os documentos V3 também estão na raiz da pasta de trabalho. V3 substitui V1/V2
 - QA-01 atualizado self-verified após NUC-02/NUC-05/governança: parser 23 arquivos sem erros, Pester 48/48 sem falhas/skip e PSScriptAnalyzer 0 erros nos dois hosts; warnings permanecem registrados e não foram ocultados.
 - CI público self-verified: run `48835903158`, commit público `5d63eb5`, jobs `powershell` e `pwsh` concluídos com sucesso; 57 testes, parser sem erros e PSScriptAnalyzer sem erros nos dois jobs. Avisos do analyzer e de Node.js permanecem registrados; isso não autoriza release sem os demais gates.
 - CI público self-verified: runs `48847918567` (código), `48849221825` (catálogo NUC-08) e `48850492356` (catálogo NUC-11), commits públicos `af3331e`, `dd03eb6` e `14f2022`, jobs `powershell` e `pwsh` concluídos com sucesso; 63 testes, parser sem erros e PSScriptAnalyzer sem erros nos dois jobs. A nova fatia NUC-07/NUC-09 ainda precisa ser publicada e verificada no CI público. Avisos do analyzer e de Node.js permanecem registrados; isso não autoriza release sem os demais gates.
+- CI público self-verified após a correção de compatibilidade: run `48858481992`, commit público `a4febea`, jobs `powershell` e `pwsh` concluídos com sucesso; 68 testes, parser sem erros e PSScriptAnalyzer sem erros nos dois jobs. Avisos do analyzer permanecem registrados; isso não autoriza release sem os demais gates.
 
 ## Observação de atualização do Claude
 
