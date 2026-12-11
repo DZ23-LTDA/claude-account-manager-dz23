@@ -95,13 +95,76 @@ if ($TestMode) {
     }
 }
 $Base        = if ($UsingDataRoot) { [IO.Path]::GetFullPath($DataRoot) } else { Join-Path $env:LOCALAPPDATA 'ClaudeContas' }
+$Via01DataRoot = $null
+$Via01DataRootSource = 'not-detected'
+
+function Get-Via01DataRoot {
+    $candidates = New-Object System.Collections.Generic.List[object]
+    $fixture = [string]$env:CLAUDE_CONTAS_VIA_DATA_ROOT
+    if ($TestMode -and -not [string]::IsNullOrWhiteSpace($fixture)) {
+        $fixtureFull = [IO.Path]::GetFullPath($fixture)
+        $tempRoot = [IO.Path]::GetFullPath($env:TEMP).TrimEnd('\') + '\'
+        if (-not $fixtureFull.StartsWith($tempRoot, [StringComparison]::OrdinalIgnoreCase)) {
+            throw 'CLAUDE_CONTAS_VIA_DATA_ROOT em TestMode deve estar dentro de TEMP.'
+        }
+        $candidates.Add([pscustomobject]@{ Path = $fixtureFull; Source = 'test-fixture'; Priority = 100 })
+    }
+
+    if (-not $TestMode) {
+        # A running instance can explicitly identify its data root. This is read-only
+        # inspection; no Claude process is started, stopped, or modified.
+        try {
+            $processes = @(Get-CimInstance Win32_Process -Filter "Name='claude.exe'" -ErrorAction Stop)
+            foreach ($process in $processes) {
+                $commandLine = [string]$process.CommandLine
+                if ($commandLine -match '(?i)--user-data-dir=(?:"([^"]+)"|(\S+))') {
+                    $explicit = if ($Matches[1]) { $Matches[1] } else { $Matches[2] }
+                    if ($explicit) { $candidates.Add([pscustomobject]@{ Path = [IO.Path]::GetFullPath($explicit); Source = 'process-argument'; Priority = 90 }) }
+                }
+            }
+        } catch {
+            # Discovery remains possible from filesystem markers; diagnostics reports
+            # the absence rather than treating process inspection as proof.
+        }
+
+        $local = [Environment]::GetFolderPath('LocalApplicationData')
+        $roaming = [Environment]::GetFolderPath('ApplicationData')
+        foreach ($item in @(
+                [pscustomobject]@{ Path = (Join-Path $roaming 'Claude'); Source = 'appdata-roaming'; Priority = 20 },
+                [pscustomobject]@{ Path = (Join-Path $local 'Claude'); Source = 'localappdata'; Priority = 10 }
+            )) { $candidates.Add($item) }
+    }
+
+    $scored = foreach ($candidate in $candidates) {
+        $path = [IO.Path]::GetFullPath([string]$candidate.Path).TrimEnd('\')
+        if (-not (Test-Path -LiteralPath $path -PathType Container)) { continue }
+        $markers = @('Preferences', 'Local State', 'Local Storage', 'Network', 'logs')
+        $hits = @($markers | Where-Object { Test-Path -LiteralPath (Join-Path $path $_) })
+        if ($candidate.Source -eq 'test-fixture' -and $hits.Count -eq 0) { throw 'A fixture VIA-01 precisa conter pelo menos um marcador do Claude.' }
+        if ($hits.Count -gt 0 -or $candidate.Priority -ge 90) {
+            [pscustomobject]@{ Path = $path; Source = [string]$candidate.Source; Score = ([int]$candidate.Priority + $hits.Count); Markers = $hits }
+        }
+    }
+    $best = @($scored | Sort-Object Score -Descending)
+    if ($best.Count -eq 0) { return $null }
+    $top = $best | Select-Object -First 1
+    $ties = @($best | Where-Object { $_.Score -eq $top.Score -and $_.Path -ne $top.Path })
+    if ($ties.Count -gt 0) { throw 'VIA-01 encontrou mais de um diretório de dados efetivo com a mesma evidência.' }
+    return $top
+}
+
+$via = Get-Via01DataRoot
+if ($via) {
+    $Via01DataRoot = $via.Path
+    $Via01DataRootSource = $via.Source
+}
 $ScriptPath  = Join-Path $Base 'claude-contas.ps1'
 $ConfigFile  = Join-Path $Base 'contas.json'
 $LogFile     = Join-Path $Base 'claude-contas.log'
 $IconDir     = Join-Path $Base 'icones'
 $PerfisDir   = if ($UsingDataRoot) { Join-Path $Base 'perfis' } else { Join-Path $env:USERPROFILE 'ClaudeContas' }
 $BackupDir   = Join-Path $Base 'backups'
-$DefaultProfileDir = if ($TestMode) { Join-Path $Base 'principal' } else { Join-Path $env:LOCALAPPDATA 'Claude' }
+$DefaultProfileDir = if ($TestMode -and -not $Via01DataRoot) { Join-Path $Base 'principal' } else { $Via01DataRoot }
 $AliasPath   = if ($TestMode) { Join-Path $Base 'bin\claude-desktop.exe' } else { Join-Path $env:LOCALAPPDATA 'Microsoft\WindowsApps\claude-desktop.exe' }
 $TaskName    = 'Claude Contas - Manutencao'
 $SkillDir    = if ($UsingDataRoot) { Join-Path $Base 'skill' } else { Join-Path $env:USERPROFILE '.claude\skills\claude-contas' }
@@ -189,11 +252,37 @@ function Get-Sha256File([string]$Path) {
 }
 
 # ---------------------------------------------------------------- path and operation safety
+function Assert-SafeWindowsPathSyntax([string]$Path) {
+    if ($Path.StartsWith('\\', [StringComparison]::OrdinalIgnoreCase)) {
+        throw 'Caminhos UNC não são aceitos para perfis.'
+    }
+    $normalizedSeparators = $Path.Replace('/','\')
+    $segments = @($normalizedSeparators -split '\\')
+    for ($i = 0; $i -lt $segments.Count; $i++) {
+        $segment = [string]$segments[$i]
+        if (-not $segment -or ($i -eq 0 -and $segment -match '^[A-Za-z]:$')) { continue }
+        if ($segment.Contains(':')) { throw 'Fluxos ADS não são aceitos em caminhos de perfil.' }
+        if ($segment -match '(?i)~[0-9]+(?:\..*)?$') { throw 'Aliases curtos 8.3 não são aceitos em caminhos de perfil.' }
+        $trimmed = $segment.TrimEnd([char]'.',[char]' ')
+        if ($trimmed -match '^(?i:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\..*)?$') {
+            throw "Nome reservado do Windows não é aceito em caminho de perfil ('$segment')."
+        }
+        if ($segment.EndsWith('.') -or $segment.EndsWith(' ')) {
+            throw 'Segmentos terminados em ponto ou espaço não são aceitos em caminhos de perfil.'
+        }
+    }
+}
+
 function Get-NormalizedPath([string]$Path) {
     if ([string]::IsNullOrWhiteSpace($Path)) { throw 'Caminho vazio.' }
     if ($Path.StartsWith('\\?\', [StringComparison]::OrdinalIgnoreCase) -or
         $Path.StartsWith('\\.\', [StringComparison]::OrdinalIgnoreCase)) {
         throw 'Caminhos de dispositivo/namespace estendido não são aceitos para perfis.'
+    }
+    # Some characterization tests extract this function in isolation. The full
+    # entry point always defines the syntax guard before this function is used.
+    if (Get-Command Assert-SafeWindowsPathSyntax -CommandType Function -ErrorAction SilentlyContinue) {
+        Assert-SafeWindowsPathSyntax $Path
     }
     $full = [IO.Path]::GetFullPath($Path)
     $rootPath = [IO.Path]::GetPathRoot($full)
@@ -1701,6 +1790,8 @@ function Invoke-Adicionar([string]$nome, [string]$pastaExistente) {
     try {
     $nome = $nome.Trim()
     if (-not $nome -or $nome -notmatch '^[\p{L}\p{N} _.-]{1,40}$') { throw (T 'Nome inválido. Use letras, números, espaço, ponto ou hífen (até 40).' 'Invalid name. Use letters, digits, space, dot or hyphen (up to 40).') }
+    # Validate caller-supplied syntax before Get-Config can create the store.
+    if ($pastaExistente) { Assert-SafeWindowsPathSyntax ([string]$pastaExistente) }
     $cfg = Get-Config
     if (Test-IsPrincipal $cfg $nome) { throw (T "'$nome' é o nome da conta principal. Escolha outro." "'$nome' is the main account's name. Pick another.") }
     if (Find-Conta $cfg $nome) { Warn (T "A conta '$nome' já existe." "Account '$nome' already exists."); return (Find-Conta $cfg $nome) }
@@ -1983,7 +2074,10 @@ function Invoke-TestRootDiagnostics {
     }
     foreach ($entry in $managedPaths.GetEnumerator()) {
         $full = [IO.Path]::GetFullPath([string]$entry.Value)
-        if (-not $full.StartsWith(($root + '\'), [StringComparison]::OrdinalIgnoreCase)) {
+        $isFixturePrincipal = ($entry.Key -eq 'DefaultProfile' -and $Via01DataRoot -and
+            [string]::Equals($full.TrimEnd('\'), $Via01DataRoot.TrimEnd('\'), [StringComparison]::OrdinalIgnoreCase) -and
+            $Via01DataRootSource -eq 'test-fixture')
+        if (-not $isFixturePrincipal -and -not $full.StartsWith(($root + '\'), [StringComparison]::OrdinalIgnoreCase)) {
             throw "Managed path '$($entry.Key)' escapes the isolated DataRoot."
         }
     }
@@ -2002,6 +2096,11 @@ function Invoke-TestRootDiagnostics {
         throw 'Isolated log was not created inside DataRoot.'
     }
 
+    if ($Via01DataRoot) {
+        Say ("VIA-01 effective Claude data root: {0} (source: {1})" -f $Via01DataRoot, $Via01DataRootSource) 'Cyan'
+    } else {
+        Say 'VIA-01 effective Claude data root: not detected' 'Yellow'
+    }
     Say (T 'Raiz de teste isolada validada; nenhuma integração real foi acessada.' 'Isolated test root validated; no real integration was accessed.') 'Green'
     return 0
 }
