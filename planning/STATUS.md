@@ -32,7 +32,7 @@ Os documentos V3 também estão na raiz da pasta de trabalho. V3 substitui V1/V2
 - Parser PowerShell 5.1: 14 arquivos PowerShell analisados, 0 erros.
 - Pester 3.4.0: 35 aprovados, 0 falhas, 0 ignorados; artefato planning/evidence-v3-current.xml; execução concluída com exit code 0.
 - Gerador V3: 104 requisitos, 13 áreas, 0 IDs duplicados.
-- NUC-01: `-DataRoot` opcional implementado; teste isolado 3 aprovados, 0 falhas; nenhum processo Claude foi iniciado.
+- NUC-01: `-DataRoot` opcional e `-TestMode` com limites em `%TEMP%` implementados; teste isolado 3 aprovados, 0 falhas; nenhum processo Claude foi iniciado.
 - VIA-01: inventário estruturado somente leitura detectou instalação legada e launcher; não leu credenciais nem iniciou processo.
 - Git: baseline local criado em a325d80.
 - As verificações de parser/Pester foram executadas, mas ainda não promovidas a VERIFIED pelo protocolo de evidência e Test-Gate V3.

@@ -22,7 +22,7 @@
     "D6": "PowerShell mantido até N1; migração avaliada por ADR medida"
   },
   "baseline": {
-    "commit": "8313be4",
+    "commit": "be8e5c6",
     "tracked_files": 65,
     "os": "Windows 11 Pro",
     "build": "26300",
@@ -109,7 +109,7 @@
     "E4 login callback routing",
     "VIA-07 Anthropic terms review",
     "SEG-01 completed STRIDE review",
-    "NUC-01 configurable data root",
+    "NUC-01 configurable data root and guarded TestMode",
     "independent review report (the V3 file is a prompt only)"
   ],
   "blocking_dependencies": [
