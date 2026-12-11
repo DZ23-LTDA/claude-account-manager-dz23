@@ -78,7 +78,7 @@
     "level": "N1",
     "type": "A",
     "area": "LOG",
-    "status": "NOT_STARTED"
+    "status": "VERIFIED"
   },
   {
     "id": "LOG-03",
@@ -762,7 +762,7 @@
     "level": "N1",
     "type": "A",
     "area": "UI",
-    "status": "NOT_STARTED"
+    "status": "VERIFIED"
   },
   {
     "id": "SEG-01",
