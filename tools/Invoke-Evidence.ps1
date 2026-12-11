@@ -5,10 +5,12 @@ param(
     [Parameter(Mandatory)][string]$Command,
     [string]$ResultPath,
     [ValidateSet('self','independent')][string]$Reviewer = 'self',
-    [int]$TestCount = 0,
-    [int]$Failed = 0,
-    [int]$Skipped = 0,
-    [switch]$Manual
+    [ValidateRange(0,2147483647)][int]$TestCount = 0,
+    [ValidateRange(0,2147483647)][int]$Failed = 0,
+    [ValidateRange(0,2147483647)][int]$Skipped = 0,
+    [switch]$Manual,
+    [switch]$OwnerConfirmed,
+    [string]$ManualRoteiroPath
 )
 
 $ErrorActionPreference = 'Stop'
@@ -16,6 +18,17 @@ $project = Split-Path $PSScriptRoot -Parent
 $evidenceDir = Join-Path $project '.dz23'
 $null = New-Item -ItemType Directory -Path $evidenceDir -Force
 $jsonl = Join-Path $evidenceDir 'evidence.jsonl'
+if ($Manual) {
+    if ([string]::IsNullOrWhiteSpace($ManualRoteiroPath)) {
+        throw 'Evidência manual exige -ManualRoteiroPath apontando para o roteiro preenchido pelo proprietário.'
+    }
+    if (-not $OwnerConfirmed) {
+        throw 'Evidência manual exige -OwnerConfirmed após o proprietário preencher e conferir o roteiro.'
+    }
+    if (-not (Test-Path -LiteralPath $ManualRoteiroPath -PathType Leaf)) {
+        throw "Roteiro manual não existe: $ManualRoteiroPath"
+    }
+}
 if (-not $ResultPath) { $ResultPath = Join-Path $evidenceDir ("evidence-{0}-{1}.txt" -f $ReqId, [guid]::NewGuid().ToString('N')) }
 $resultFull = [IO.Path]::GetFullPath($ResultPath)
 $resultParent = Split-Path $resultFull -Parent
@@ -30,8 +43,7 @@ $started = [DateTime]::UtcNow
 $exitCode = 0
 $output = ''
 if ($Manual) {
-    $output = 'MANUAL_EVIDENCE: owner must fill and sign the roteiro; no automatic claim was made.'
-    $exitCode = 0
+    $output = Get-Content -LiteralPath $ManualRoteiroPath -Raw -Encoding UTF8
 } else {
     $output = & powershell.exe -NoProfile -ExecutionPolicy Bypass -Command $Command 2>&1 | Out-String
     $exitCode = $LASTEXITCODE
@@ -51,8 +63,10 @@ $record = [ordered]@{
     environment=[ordered]@{ windows=$os.Caption; build=$os.BuildNumber; powershell=$PSVersionTable.PSVersion.ToString(); claude=$claudeState; claude_process_count=$claudeProcesses }
     utc=$started.ToString('o'); exit_code=$exitCode; test_count=$TestCount; failed=$Failed; skipped=$Skipped
     result_path=$resultFull; result_sha256=$resultHash; reviewer=$Reviewer
+    manual=[bool]$Manual; owner_confirmed=[bool]($Manual -and $OwnerConfirmed)
 }
 $line = $record | ConvertTo-Json -Compress -Depth 6
 Add-Content -LiteralPath $jsonl -Value $line -Encoding UTF8
 Write-Output $line
 if ($exitCode -ne 0) { exit $exitCode }
+

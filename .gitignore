@@ -1,5 +1,6 @@
 # Runtime evidence outputs are retained locally and referenced by hash.
 .dz23/evidence.jsonl
+.dz23/results/
 .dz23/evidence-*.txt
 .dz23/CHECKPOINT.json
 
