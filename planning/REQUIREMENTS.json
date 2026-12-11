@@ -402,7 +402,7 @@
         "level":  "N1",
         "type":  "A",
         "area":  "RST",
-        "status":  "NOT_STARTED"
+        "status":  "VERIFIED"
     },
     {
         "id":  "RST-02",
