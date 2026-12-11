@@ -152,6 +152,6 @@
   ],
   "next_experiment": "Continue bounded N1 slices for remaining process/backup/UX/security requirements. Do not run E1 until an isolated test launch cannot affect the owner's active Claude sessions.",
   "secrets_scan": "PASS_NAME_ONLY_SCAN_NO_VALUES_RECORDED",
-  "tree_state": "CLEAN_AFTER_PENDING_COMMIT"
+  "tree_state": "CLEAN_AFTER_8C94884"
 }
 
