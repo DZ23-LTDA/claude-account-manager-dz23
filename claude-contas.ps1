@@ -375,6 +375,7 @@ function Get-Config {
         contas = @(); estiloIcone = 'logo'; autoAtualizar = $false; ultimaChecagem = ''
         agendador = [pscustomobject]@{ ativo = $false; horarios = @() }
         ultimaVersaoClaude = ''; ultimoTeste = ''
+        backup = [pscustomobject]@{ retentionCount = 10 }
     }
     $script:ConfigSnapshotHash = $null
     if (Test-Path $ConfigFile) {
@@ -393,6 +394,7 @@ function Get-Config {
             if ($raw.agendador)                  { $cfg.agendador = $raw.agendador }
             if ($raw.ultimaVersaoClaude)         { $cfg.ultimaVersaoClaude = [string]$raw.ultimaVersaoClaude }
             if ($raw.ultimoTeste)                { $cfg.ultimoTeste = [string]$raw.ultimoTeste }
+            if ($raw.backup)                     { $cfg.backup = $raw.backup }
         } catch {
             $backup = "$ConfigFile.corrompido-$(Get-Date -Format 'yyyyMMdd-HHmmss').bak"
             try { Copy-Item $ConfigFile $backup -ErrorAction Stop } catch { }
@@ -403,6 +405,14 @@ function Get-Config {
     if (-not $cfg.principal -or [string]$cfg.principal.nome -notmatch '^[\p{L}\p{N} _.-]{1,40}$') {
         throw 'Configuração inválida: nome da conta principal fora do formato permitido.'
     }
+    if (-not $cfg.backup -or $null -eq $cfg.backup.retentionCount) {
+        $cfg.backup = [pscustomobject]@{ retentionCount = 10 }
+    }
+    $retentionCount = 0
+    if (-not [int]::TryParse([string]$cfg.backup.retentionCount, [ref]$retentionCount) -or $retentionCount -lt 1 -or $retentionCount -gt 100) {
+        throw 'Configuração inválida: backup.retentionCount deve ser um inteiro entre 1 e 100.'
+    }
+    $cfg.backup.retentionCount = $retentionCount
     $used = @(1)
     $names = @{}
     $ids = @{}
@@ -1150,6 +1160,91 @@ function Set-PrivateStagingAcl([string]$path) {
     }
 }
 
+function Set-PrivateBackupFileAcl([string]$path) {
+    if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw 'Backup artifact does not exist.' }
+    $identity = [Security.Principal.WindowsIdentity]::GetCurrent().Name
+    $verified = Get-Acl -LiteralPath $path -ErrorAction Stop
+    if (@($verified.Access | Where-Object { $_.IdentityReference.Value -eq $identity -and $_.FileSystemRights -match 'FullControl' }).Count -eq 0) {
+        throw 'Backup artifact did not inherit a verified private ACL.'
+    }
+}
+
+function Ensure-PrivateBackupDirectoryAcl([string]$path) {
+    if (-not (Test-Path -LiteralPath $path -PathType Container)) { throw 'Backup directory does not exist.' }
+    $identity = [Security.Principal.WindowsIdentity]::GetCurrent().Name
+    $acl = Get-Acl -LiteralPath $path -ErrorAction Stop
+    $hasCurrent = @($acl.Access | Where-Object { $_.IdentityReference.Value -eq $identity -and $_.FileSystemRights -match 'FullControl' }).Count -gt 0
+    $hasOther = @($acl.Access | Where-Object { $_.IdentityReference.Value -ne $identity }).Count -gt 0
+    if ($hasCurrent -and -not $hasOther) { return }
+    Set-PrivateStagingAcl $path
+}
+
+function Test-BackupCancellation([string]$phase) {
+    if ($script:BackupCancellationRequested) { throw "Backup cancelled during $phase." }
+    if ($script:BackupCancellationProbe) {
+        $cancel = & $script:BackupCancellationProbe $phase
+        if ($cancel) { throw "Backup cancelled during $phase." }
+    }
+}
+
+function Get-BackupRetentionCount($cfg) {
+    $value = if ($cfg -and $cfg.backup) { $cfg.backup.retentionCount } else { 10 }
+    $count = 0
+    if (-not [int]::TryParse([string]$value, [ref]$count) -or $count -lt 1 -or $count -gt 100) {
+        throw 'Backup retention must be an integer between 1 and 100.'
+    }
+    return $count
+}
+
+function Get-BackupInventory([string]$directory = $BackupDir) {
+    if (-not (Test-Path -LiteralPath $directory -PathType Container)) { return @() }
+    foreach ($file in @(Get-ChildItem -LiteralPath $directory -Filter '*.dzbackup' -File -Force | Sort-Object LastWriteTimeUtc -Descending)) {
+        [pscustomobject]@{
+            name = $file.Name
+            length = [long]$file.Length
+            sha256 = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256 -ErrorAction Stop).Hash
+            lastWriteTimeUtc = $file.LastWriteTimeUtc.ToString('o')
+        }
+    }
+}
+
+function Write-BackupInventory([string]$directory, [int]$retentionCount) {
+    $inventoryPath = Join-Path $directory 'inventory.json'
+    $tmp = $inventoryPath + '.partial-' + [guid]::NewGuid().ToString('N')
+    try {
+        $payload = [pscustomobject]@{
+            format = 'dz23-backup-inventory'
+            formatVersion = 1
+            generatedAtUtc = [DateTime]::UtcNow.ToString('o')
+            retentionCount = $retentionCount
+            backups = @(Get-BackupInventory $directory)
+        } | ConvertTo-Json -Depth 8
+        Set-Content -LiteralPath $tmp -Value $payload -Encoding UTF8
+        [void](Get-Content -LiteralPath $tmp -Raw -Encoding UTF8 | ConvertFrom-Json -ErrorAction Stop)
+        Set-PrivateBackupFileAcl $tmp
+        if (Test-Path -LiteralPath $inventoryPath) {
+            $old = $inventoryPath + '.bak'
+            try { [IO.File]::Replace($tmp, $inventoryPath, $old, $true) }
+            finally { if (Test-Path -LiteralPath $old) { Remove-Item -LiteralPath $old -Force -ErrorAction SilentlyContinue } }
+        } else { Move-Item -LiteralPath $tmp -Destination $inventoryPath -Force -ErrorAction Stop }
+        Set-PrivateBackupFileAcl $inventoryPath
+    } finally {
+        if (Test-Path -LiteralPath $tmp) { Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue }
+    }
+    return $inventoryPath
+}
+
+function Invoke-BackupRetention([string]$directory, [string]$slug, [int]$retentionCount, [string]$currentPath) {
+    $pattern = $slug + '-*.dzbackup'
+    $candidates = @(Get-ChildItem -LiteralPath $directory -Filter $pattern -File -Force | Sort-Object LastWriteTimeUtc -Descending)
+    $kept = 0
+    foreach ($candidate in $candidates) {
+        if ([string]::Equals($candidate.FullName, $currentPath, [StringComparison]::OrdinalIgnoreCase)) { $kept++; continue }
+        if ($kept -lt $retentionCount) { $kept++; continue }
+        Remove-Item -LiteralPath $candidate.FullName -Force -ErrorAction Stop
+    }
+}
+
 function Assert-RestoredManifest([string]$stage, [object[]]$manifestFiles) {
     foreach ($record in @($manifestFiles)) {
         $relative = ([string]$record.path).Replace('/','\')
@@ -1193,13 +1288,15 @@ function Backup-Profile([string]$nome) {
         if (Test-PathChainHasReparsePoint $BackupDir) {
             throw (T 'Pasta de backups contém link/junction/reparse point.' 'Backup directory contains a link/junction/reparse point.')
         }
+        Ensure-PrivateBackupDirectoryAcl $BackupDir
         $cfg = Get-Config
+        $retentionCount = Get-BackupRetentionCount $cfg
         $accountRecord = if (Test-IsPrincipal $cfg $nome) { $cfg.principal } else { Find-Conta $cfg $nome }
         if (-not $accountRecord -or -not $accountRecord.id) { throw 'ID estável do perfil ausente; recarregue a configuração antes do backup.' }
         $accountId = [string]$accountRecord.id
         $slug = Get-Slug $nome
         $stamp = Get-Date -Format 'yyyyMMdd-HHmmss-fff'
-        $dest = Join-Path $BackupDir ($slug + '-' + $stamp + '.dzbackup')
+        $dest = Join-Path $BackupDir ($slug + '-' + $stamp + '-' + [guid]::NewGuid().ToString('N') + '.dzbackup')
         Add-Type -AssemblyName System.IO.Compression
         Add-Type -AssemblyName System.IO.Compression.FileSystem
         $fileRecords = [System.Collections.Generic.List[object]]::new()
@@ -1218,6 +1315,7 @@ function Backup-Profile([string]$nome) {
         foreach ($candidateItem in $items) { if (-not $candidateItem.PSIsContainer) { $totalBytes += [long]$candidateItem.Length } }
         if ($totalBytes -gt 10737418240) { throw 'Backup bloqueado: o perfil excede o limite de 10 GB.' }
         foreach ($item in $items) {
+            Test-BackupCancellation 'archive construction'
             if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) {
                 throw "Reparse point detected: $($item.FullName)"
             }
@@ -1308,11 +1406,19 @@ function Backup-Profile([string]$nome) {
         if ($zipBytes.Length -le 0 -or $zipBytes.Length -gt 67108864) { throw 'O arquivo de backup ficou vazio ou excede o limite de 64 MiB compactado.' }
         $encrypted = $dest + '.partial-' + [guid]::NewGuid().ToString('N')
         try {
+            Test-BackupCancellation 'before encryption'
             Protect-BackupBytes $zipBytes $encrypted
+            Set-PrivateBackupFileAcl $encrypted
+            Test-BackupCancellation 'before publication'
             Assert-ProfileClosed $folder
+            if (Test-Path -LiteralPath $dest) { throw 'Backup destination already exists; publication refused.' }
             Move-Item -LiteralPath $encrypted -Destination $dest -ErrorAction Stop
+            Set-PrivateBackupFileAcl $dest
+            if (-not (Test-Path -LiteralPath $dest -PathType Leaf)) { throw 'Atomic backup publication could not be verified.' }
         } finally { if (Test-Path -LiteralPath $encrypted) { Remove-Item -LiteralPath $encrypted -Force -ErrorAction Stop } }
         $zipBytes = $null
+        Invoke-BackupRetention $BackupDir $slug $retentionCount $dest
+        Write-BackupInventory $BackupDir $retentionCount | Out-Null
         Write-Log "backup perfil '$nome': $dest; files=$($fileRecords.Count)"
         Ok ((T 'Backup criado e verificado por SHA-256: ' 'Backup created and SHA-256 recorded: ') + $dest)
         return $dest
