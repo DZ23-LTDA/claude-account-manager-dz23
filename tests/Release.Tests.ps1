@@ -30,7 +30,7 @@ Describe 'Claude Contas release integrity' {
     It 'allocates profile numbers without an arbitrary maximum' {
         $body = [regex]::Match($coreText,'function Get-NextNumero\(\$cfg\) \{(?<body>[\s\S]*?)\n\}').Groups['body'].Value
         $body | Should -Match '(?i)for\s*\(\$n\s*=\s*2;\s*;\s*\$n\+\+\)'
-        $body | Should -Not -Match '(?i)MaxNumero|limite de 8|até 8'
+        $body | Should -Not -Match '(?i)MaxNumero|limite de 8|at\u00e9 8'
     }
 
     It 'writes configuration through a validated temporary file and keeps a backup' {
@@ -136,7 +136,7 @@ Describe 'Claude Contas release integrity' {
         $coreText | Should -Match '(?i)formatVersion = 3'
         $coreText | Should -Match '(?i)accountId = \$accountId'
         $coreText | Should -Match '(?i)sha256 = \$after'
-        $coreText | Should -Match '(?i)SHA-256 divergente após extração'
+        $coreText | Should -Match '(?i)SHA-256 divergente ap\u00f3s extra\u00e7\u00e3o'
         $coreText | Should -Match '(?i)SHA-256 divergente no ZIP criado'
         $coreText | Should -Match '(?i)A estrutura do perfil mudou durante o backup'
         $coreText | Should -Match '(?i)formatVersion -notin @\(1,2,3\)'
@@ -192,7 +192,7 @@ Describe 'Claude Contas release integrity' {
     It 'does not present log-derived authentication as live verified status' {
         $guiText | Should -Match '(?i)Login no log'
         $guiText | Should -Match '(?i)Logout no log'
-        $guiText | Should -Match '(?i)Não verificado'
+        $guiText | Should -Match '(?i)N\u00e3o verificado'
         $guiText | Should -Match '(?i)validado ao vivo'
     }
 
