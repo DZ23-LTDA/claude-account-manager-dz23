@@ -17,17 +17,19 @@ Foram examinadas as funções que identificam, associam e encerram instâncias, 
 
 As decisões de processo usam existência, caminho executável, linha de comando, `--user-data-dir`, PID e confirmação de encerramento cooperativo. Não usam CPU, `ProcessorTime`, `WorkingSet`, `StartTime`, `CreationTime` ou `LastWriteTime` como prova de que uma instância está ociosa.
 
-As ocorrências de `LastWriteTime` observadas têm escopo diferente e não são prova de ociosidade:
+As ocorrências da propriedade exata `LastWriteTime` observadas têm escopo diferente e não são prova de ociosidade:
 
 1. limpeza de arquivos antigos de saída em `Start-ClaudeWith`;
 2. exposição de `LastSeen` do log em `Get-ProfileState`;
 3. detecção de uma linha de login mais nova que o instante inicial em `Invoke-Entrar`.
 
+Usos de `LastWriteTimeUtc` em inventário/ordenação de artefatos de backup ficam fora desta conclusão e não são tratados como sinal de ociosidade de processo.
+
 O teste dedicado `tests/QUI-06.Tests.ps1` delimita essas funções e rejeita regressão de métricas de CPU ou tempo nas decisões de processo/operação. Ele não afirma que o produto possui uma sonda de ociosidade; registra apenas que essas métricas não são usadas como prova.
 
 ## Evidência reproduzível
 
-- `rg -n "LastWriteTime|ProcessorTime|WorkingSet|StartTime|CreationTime" claude-contas.ps1` foi conferido contra os limites funcionais acima; as três ocorrências de `LastWriteTime` permanecem nos usos não relacionados à prova de ociosidade.
+- `rg -n "\\bLastWriteTime\\b|ProcessorTime|WorkingSet|StartTime|CreationTime" claude-contas.ps1` foi conferido contra os limites funcionais acima; as três ocorrências da propriedade exata `LastWriteTime` permanecem nos usos não relacionados à prova de ociosidade.
 - `tests/QUI-06.Tests.ps1` executado com Pester no PowerShell 7: 3 testes passaram, 0 falharam.
 - O Windows PowerShell 5.1 não foi considerado evidência nesta máquina porque o módulo Pester compatível não está instalado.
 

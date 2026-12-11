@@ -26,7 +26,7 @@ Describe 'QUI-06 process-idle evidence boundary' {
         $script:CoreText | Should -Match '(?s)function Start-ClaudeWith.*?LastWriteTime.*?Remove-Item'
         $script:CoreText | Should -Match '(?s)function Get-ProfileState.*?LastSeen = .*LastWriteTime'
         $script:CoreText | Should -Match '(?s)function Invoke-Entrar.*?LastWriteTime -gt \$t0'
-        ([regex]::Matches($script:CoreText, 'LastWriteTime')).Count | Should -Be 3
+        ([regex]::Matches($script:CoreText, '(?<!\w)LastWriteTime(?!\w)')).Count | Should -Be 3
     }
 
     It 'records the bounded code review and its limited conclusion' {
