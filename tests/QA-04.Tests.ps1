@@ -1,7 +1,7 @@
 Describe 'QA-04 evidence environment schema' {
     It 'records Windows build, PowerShell, Claude state and commit metadata' {
         $root = Split-Path $PSScriptRoot -Parent
-        $resultPath = Join-Path $root '.dz23\qa04-schema-result.txt'
+        $resultPath = Join-Path $root '.dz23\evidence-QA-04-schema.txt'
         $scriptPath = Join-Path $root 'tools\Invoke-Evidence.ps1'
         $arguments = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $scriptPath,
             '-ReqId', 'QA-04', '-Command', 'Write-Output qa04-schema-fixture',
