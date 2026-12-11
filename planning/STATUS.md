@@ -2,7 +2,7 @@
 
 Data: 2026-12-11
 Estado do projeto: NOT_RELEASE_READY
-Gate atual: G0 BASELINE (parcial) + CI público verde + 30 requisitos VERIFIED pelo Test-Gate; gates N1 ainda pendentes
+Gate atual: G0 BASELINE (parcial) + CI público verde + 31 requisitos VERIFIED pelo Test-Gate; gates N1 ainda pendentes
 
 ## Fonte de verdade
 
@@ -64,6 +64,7 @@ Os documentos V3 também estão na raiz da pasta de trabalho. V3 substitui V1/V2
 - BKP-07: caches e logs dispensáveis passaram a ser excluídos por padrão com lista documentada; teste focado passou 1/1 em Windows PowerShell 5.1 e foi promovido pelo Test-Gate em `bd837fe` como `self-verified`.
 - QUI-01: identidade de processo Desktop agora inclui PID, hora de criação UTC, executável, linha de comando, argumentos e `UserDataDir`; teste focado passou 1/1 em Windows PowerShell 5.1 e foi promovido pelo Test-Gate em `7a45c92` como `self-verified`.
 - QUI-02: falha na inspeção de processos agora é exercitada como bloqueio fail-closed da operação mutável; teste focado passou 1/1 em Windows PowerShell 5.1 e foi promovido pelo Test-Gate em `1ba577a` como `self-verified`.
+- QUI-03: restauração e exclusão rechecavam o estado do processo imediatamente antes da mutação/commit, com journal de `SWAPPING`; teste focado passou 1/1 em Windows PowerShell 5.1 e foi promovido pelo Test-Gate em `193303a` como `self-verified`.
 - QA-01: evidência formal reexecutou parser/Pester/PSScriptAnalyzer localmente e confirmou o run CI `48822827224` com os dois jobs `success`; promovido a `VERIFIED`.
 - Git: baseline local criado em a325d80.
 - As verificações de parser/Pester foram executadas, mas ainda não promovidas a VERIFIED pelo protocolo de evidência e Test-Gate V3.
