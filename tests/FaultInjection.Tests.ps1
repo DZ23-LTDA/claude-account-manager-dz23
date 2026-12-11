@@ -94,6 +94,9 @@ Describe 'Restore journal fault injection and restart recovery' {
             Test-Path -LiteralPath $scenario.Stage | Should -Be $false
             Test-Path -LiteralPath $scenario.Folder | Should -Be $false
             Assert-JournalCleaned $scenario 'PREPARED'
+            # A restart after recovery must be a no-op and remain CLEANED.
+            Recover-RestoreJournals
+            Assert-JournalCleaned $scenario 'PREPARED'
         } finally {
             if (Test-Path -LiteralPath $scenario.Base) {
                 Remove-Item -LiteralPath $scenario.Base -Recurse -Force -ErrorAction SilentlyContinue
@@ -108,6 +111,8 @@ Describe 'Restore journal fault injection and restart recovery' {
             Test-Path -LiteralPath $scenario.Stage | Should -Be $false
             Test-Path -LiteralPath $scenario.Folder -PathType Container | Should -Be $true
             Get-Content -LiteralPath (Join-Path $scenario.Folder 'original.txt') -Raw | Should -Be "original`r`n"
+            Assert-JournalCleaned $scenario 'STAGED'
+            Recover-RestoreJournals
             Assert-JournalCleaned $scenario 'STAGED'
         } finally {
             if (Test-Path -LiteralPath $scenario.Base) {
@@ -126,6 +131,8 @@ Describe 'Restore journal fault injection and restart recovery' {
             Test-Path -LiteralPath $scenario.Stage | Should -Be $false
             Get-Content -LiteralPath (Join-Path $scenario.Folder 'original.txt') -Raw | Should -Be "original`r`n"
             Assert-JournalCleaned $scenario 'SWAPPING'
+            Recover-RestoreJournals
+            Assert-JournalCleaned $scenario 'SWAPPING'
         } finally {
             if (Test-Path -LiteralPath $scenario.Base) {
                 Remove-Item -LiteralPath $scenario.Base -Recurse -Force -ErrorAction SilentlyContinue
@@ -142,6 +149,8 @@ Describe 'Restore journal fault injection and restart recovery' {
             Test-Path -LiteralPath $scenario.Rollback -PathType Container | Should -Be $true
             Get-Content -LiteralPath (Join-Path $scenario.Folder 'new.txt') -Raw | Should -Be "new`r`n"
             Get-Content -LiteralPath (Join-Path $scenario.Rollback 'original.txt') -Raw | Should -Be "original`r`n"
+            Assert-JournalCleaned $scenario 'COMMITTED'
+            Recover-RestoreJournals
             Assert-JournalCleaned $scenario 'COMMITTED'
         } finally {
             if (Test-Path -LiteralPath $scenario.Base) {
