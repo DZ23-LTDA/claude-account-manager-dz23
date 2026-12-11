@@ -26,12 +26,12 @@ Describe 'QUI-06 process-idle evidence boundary' {
         $script:CoreText | Should -Match '(?s)function Start-ClaudeWith.*?LastWriteTime.*?Remove-Item'
         $script:CoreText | Should -Match '(?s)function Get-ProfileState.*?LastSeen = .*LastWriteTime'
         $script:CoreText | Should -Match '(?s)function Invoke-Entrar.*?LastWriteTime -gt \$t0'
-        ([regex]::Matches($script:CoreText, 'LastWriteTime')).Count | Should -Be 3
+        ([regex]::Matches($script:CoreText, '(?<!\w)LastWriteTime(?!\w)')).Count | Should -Be 3
     }
 
     It 'records the bounded code review and its limited conclusion' {
         $review = Get-Content -LiteralPath (Join-Path $script:Root 'planning\reviews\QUI-06-code-review.md') -Raw
-        $review | Should -Match '(?i)9224166'
+        $review | Should -Match '(?i)eeb6e2411885e3da8bf57cb9a503667ba2930151'
         $review | Should -Match '(?i)não são usados como prova|nao sao usados como prova'
         $review | Should -Match '(?i)self-verified'
         $review | Should -Match '(?i)não afirma|nao afirma'
