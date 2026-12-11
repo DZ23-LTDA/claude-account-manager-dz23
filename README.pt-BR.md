@@ -199,6 +199,8 @@ No Claude Code, digite `/claude-contas`. Ele:
 
 ## 🩺 Solução de problemas
 
+O procedimento detalhado de diagnóstico, backup/restauração e rollback está em [`docs/BACKUP-RESTORE.md`](docs/BACKUP-RESTORE.md). Os backups atuais usam `.dzbackup` protegido pelo usuário Windows; não trate esse arquivo como um ZIP comum.
+
 | Sintoma | O que fazer |
 | --- | --- |
 | Fiz login, fechei e ao reabrir pediu login de novo | O Claude foi fechado à força segundos depois do login. Entre de novo pelo menu → **E** e espere a contagem; para fechar, use o ícone perto do relógio → **Sair** |
