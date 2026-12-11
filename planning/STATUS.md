@@ -2,7 +2,7 @@
 
 Data: 2026-12-11
 Estado do projeto: NOT_RELEASE_READY
-Gate atual: G0 BASELINE (parcial) + CI público verde + 39 requisitos VERIFIED pelo Test-Gate; gates N1 ainda pendentes
+Gate atual: G0 BASELINE (parcial) + CI público verde + 40 requisitos VERIFIED pelo Test-Gate; gates N1 ainda pendentes
 
 ## Fonte de verdade
 
@@ -73,6 +73,7 @@ Os documentos V3 também estão na raiz da pasta de trabalho. V3 substitui V1/V2
 - RST-06: commit de restauração aborta se a pasta-alvo for recriada externamente antes da troca; teste focado passou 1/1 em Windows PowerShell 5.1 e foi promovido pelo Test-Gate em `cadcf1e` como `self-verified`.
 - RST-01: adulteração do artefato protegido falha antes da criação do staging; teste focado passou 1/1 em Windows PowerShell 5.1 e foi promovido pelo Test-Gate em `60434c4` como `self-verified`.
 - BKP-10: manual e tela informam que o backup inclui dados locais de autenticação, cookies, histórico e configurações, e explicitam a fronteira DPAPI do mesmo usuário Windows; teste focado passou 1/1 em Windows PowerShell 5.1 e foi promovido pelo Test-Gate em `d7a8328` como `self-verified`.
+- LOG-03: o sink central sanitiza tokens, cookies e URLs antes de persistir logs; teste comportamental com fixtures sensíveis e teste estático de handlers passou 2/2 em Windows PowerShell 5.1 e foi promovido pelo Test-Gate em `24a9a7e` como `self-verified`.
 - QA-01: evidência formal reexecutou parser/Pester/PSScriptAnalyzer localmente e confirmou o run CI `48822827224` com os dois jobs `success`; promovido a `VERIFIED`.
 - Git: baseline local criado em a325d80.
 - As verificações de parser/Pester foram executadas, mas ainda não promovidas a VERIFIED pelo protocolo de evidência e Test-Gate V3.
