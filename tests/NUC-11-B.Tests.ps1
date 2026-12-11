@@ -21,6 +21,21 @@ BeforeAll {
     function Read-TestConfig {
         Get-Content -LiteralPath (Join-Path $script:Workspace.Root 'contas.json') -Raw -Encoding UTF8 | ConvertFrom-Json
     }
+
+    function Read-TestLedger {
+        $parsed = Get-Content -LiteralPath (Join-Path $script:Workspace.Root 'test-launches.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+        if ($parsed -is [Array] -and $parsed.Count -eq 1 -and $parsed[0].folder -is [Array]) {
+            $folders = @($parsed[0].folder)
+            $times = @($parsed[0].startedAtUtc)
+            return @(for ($i = 0; $i -lt $folders.Count; $i++) {
+                [pscustomobject]@{
+                    folder = $folders[$i]
+                    startedAtUtc = if ($i -lt $times.Count) { $times[$i] } else { $null }
+                }
+            })
+        }
+        @($parsed)
+    }
 }
 
 BeforeEach { $script:Workspace = New-TestWorkspace }
@@ -77,7 +92,7 @@ AfterEach {
         Invoke-Core @('-Adicionar', 'AbrirUm') | Out-Null
         Invoke-Core @('-Abrir', 'AbrirUm') | Out-Null
 
-        $ledger = @(Get-Content -LiteralPath (Join-Path $script:Workspace.Root 'test-launches.json') -Raw -Encoding UTF8 | ConvertFrom-Json)
+        $ledger = @(Read-TestLedger)
         @($ledger | Where-Object { $_.folder -like '*AbrirUm*' }).Count | Should -Be 1
     }
 
@@ -86,7 +101,7 @@ AfterEach {
         Invoke-Core @('-Adicionar', 'AbrirB') | Out-Null
         Invoke-Core @('-AbrirTodas') | Out-Null
 
-        $ledger = @(Get-Content -LiteralPath (Join-Path $script:Workspace.Root 'test-launches.json') -Raw -Encoding UTF8 | ConvertFrom-Json)
+        $ledger = @(Read-TestLedger)
         $ledger.Count | Should -Be 3
         @($ledger | Where-Object { $_.folder -like '*AbrirA*' }).Count | Should -Be 1
         @($ledger | Where-Object { $_.folder -like '*AbrirB*' }).Count | Should -Be 1

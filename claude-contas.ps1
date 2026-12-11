@@ -539,7 +539,20 @@ function Get-TestLaunches {
     if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { return @() }
     try {
         $parsed = Get-Content -LiteralPath $path -Raw -Encoding UTF8 | ConvertFrom-Json -ErrorAction Stop
-        if ($parsed -is [Array]) { return $parsed }
+        if ($parsed -is [Array] -and $parsed.Count -eq 1 -and $parsed[0].folder -is [Array]) {
+            $folders = @($parsed[0].folder)
+            $times = @($parsed[0].startedAtUtc)
+            return @(for ($i = 0; $i -lt $folders.Count; $i++) {
+                [pscustomobject]@{
+                    folder = $folders[$i]
+                    startedAtUtc = if ($i -lt $times.Count) { $times[$i] } else { $null }
+                }
+            })
+        }
+        if ($parsed -is [Array]) { return @($parsed) }
+        if ($parsed.PSObject.Properties['value'] -and $parsed.PSObject.Properties['Count'] -and $parsed.value -is [Array]) {
+            return @($parsed.value)
+        }
         return @($parsed)
     }
     catch { throw 'Ledger de lançamentos de teste inválido; operação bloqueada.' }
