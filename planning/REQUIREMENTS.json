@@ -537,7 +537,7 @@
         "level":  "N1",
         "type":  "A",
         "area":  "UPD",
-        "status":  "NOT_STARTED"
+        "status":  "VERIFIED"
     },
     {
         "id":  "UPD-02",

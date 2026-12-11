@@ -2,7 +2,7 @@
 
 Data: 2026-12-11
 Estado do projeto: NOT_RELEASE_READY
-Gate atual: G0 BASELINE (parcial) + CI público verde + 43 requisitos VERIFIED pelo Test-Gate; gates N1 ainda pendentes
+Gate atual: G0 BASELINE (parcial) + CI público verde + 44 requisitos VERIFIED pelo Test-Gate; gates N1 ainda pendentes
 
 ## Fonte de verdade
 
@@ -77,6 +77,7 @@ Os documentos V3 também estão na raiz da pasta de trabalho. V3 substitui V1/V2
 - UPC-01: fixture de versão anterior confirmou detecção de mudança, execução de um smoke e persistência da nova versão; segunda execução sem mudança não repete o smoke. Teste passou 1/1 em Windows PowerShell 5.1 e foi promovido pelo Test-Gate em `b74fc39` como `self-verified`.
 - SEG-02: fixture sensível foi sanitizada e o log central foi rotacionado para o limite de retenção; teste passou 1/1 em Windows PowerShell 5.1 e foi promovido pelo Test-Gate em `ba4810d` como `self-verified`.
 - SEG-03: nomes com &, ;, pipe, quebra de linha e controle são rejeitados; caminho com & é tratado literalmente e persistido. Teste passou 1/1 em Windows PowerShell 5.1 e foi promovido pelo Test-Gate em `9f33b4d` como `self-verified`.
+- UPD-01: varredura estática não encontrou URLs raw ou caminhos remotos de script no código, atalhos ou documentação; o repositório remoto permanece vazio/fail-closed. Teste passou 1/1 em Windows PowerShell 5.1 e foi promovido pelo Test-Gate em `17a5242` como `self-verified`.
 - QA-01: evidência formal reexecutou parser/Pester/PSScriptAnalyzer localmente e confirmou o run CI `48822827224` com os dois jobs `success`; promovido a `VERIFIED`.
 - Git: baseline local criado em a325d80.
 - As verificações de parser/Pester foram executadas, mas ainda não promovidas a VERIFIED pelo protocolo de evidência e Test-Gate V3.
