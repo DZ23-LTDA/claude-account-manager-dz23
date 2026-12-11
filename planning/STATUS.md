@@ -50,7 +50,7 @@ Os documentos V3 também estão na raiz da pasta de trabalho. V3 substitui V1/V2
 - QA-01 self-verified em 11/12/2026: Windows PowerShell 5.1 e PowerShell 7, ambos com Pester 6.3.0 e PSScriptAnalyzer 1.25.0, parser 20 arquivos sem erros, Pester 41/41 sem falhas/skip e PSScriptAnalyzer 0 erros (warnings registrados nos artefatos locais ignorados).
 - QA-01 atualizado self-verified após NUC-02/NUC-05/governança: parser 23 arquivos sem erros, Pester 48/48 sem falhas/skip e PSScriptAnalyzer 0 erros nos dois hosts; warnings permanecem registrados e não foram ocultados.
 - CI público self-verified: run `48835903158`, commit público `5d63eb5`, jobs `powershell` e `pwsh` concluídos com sucesso; 57 testes, parser sem erros e PSScriptAnalyzer sem erros nos dois jobs. Avisos do analyzer e de Node.js permanecem registrados; isso não autoriza release sem os demais gates.
-- CI público self-verified: run `48847918567`, commit público `af3331e`, jobs `powershell` e `pwsh` concluídos com sucesso; 63 testes, parser sem erros e PSScriptAnalyzer sem erros nos dois jobs. Avisos do analyzer e de Node.js permanecem registrados; isso não autoriza release sem os demais gates.
+- CI público self-verified: runs `48847918567` (código) e `48849221825` (catálogo), commits públicos `af3331e` e `dd03eb6`, jobs `powershell` e `pwsh` concluídos com sucesso; 63 testes, parser sem erros e PSScriptAnalyzer sem erros nos dois jobs. Avisos do analyzer e de Node.js permanecem registrados; isso não autoriza release sem os demais gates.
 
 ## Observação de atualização do Claude
 
