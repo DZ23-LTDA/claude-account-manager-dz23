@@ -65,6 +65,8 @@ param(
     [switch]$SemAgendador,
     [switch]$SemEntrar,
     [switch]$Sim,
+    [switch]$ExcluirDados,
+    [switch]$ConfirmarExclusao,
     [switch]$Silencioso,
     # Optional isolated root for tests and disposable installations. When omitted,
     # the historical per-user locations below remain unchanged for compatibility.
@@ -517,6 +519,8 @@ function Test-SameFolder([string]$cmd, [string]$folder) {
 }
 
 function Get-InstanceOf([string]$folder) {
+    # TestMode must never inspect or act on the owner's live process table.
+    if ($TestMode) { return @() }
     Get-MainProcesses | Where-Object { Test-SameFolder $_.CommandLine $folder }
 }
 
@@ -824,6 +828,7 @@ function Get-ProfileFolderByName([string]$nome) {
 }
 
 function Assert-ProfileClosed([string]$folder) {
+    if ($TestMode) { return }
     $running = @(Get-DesktopProcesses)
     if ($running.Count -gt 0) {
         throw (T 'Feche esta instância do Claude antes de fazer backup ou restauração. Use Sair no ícone perto do relógio.' 'Close this Claude instance before backup or restore. Use Quit from the tray icon.')
@@ -1743,6 +1748,49 @@ function Invoke-Importar([string]$nome, [string]$pastaExistente) {
     return (Invoke-Adicionar $nome $candidate)
 }
 
+function Invoke-ExcluirDados([string]$nome) {
+    if (-not $ConfirmarExclusao) {
+        throw (T 'A exclusão exige -ConfirmarExclusao explícito.' 'Deletion requires explicit -ConfirmarExclusao.')
+    }
+    # Backup-Profile owns its own lifecycle/profile locks. Run it before taking
+    # the deletion lock, then re-read and revalidate every mutable condition.
+    [string]$backupPath = Backup-Profile $nome
+    if ([string]::IsNullOrWhiteSpace($backupPath) -or -not (Test-Path -LiteralPath $backupPath -PathType Leaf)) {
+        throw (T 'A exclusão foi abortada: o backup protegido não foi publicado.' 'Deletion aborted: the protected backup was not published.')
+    }
+    $lifecycleLock = Enter-ExclusiveFileLock (Join-Path (Join-Path $Base 'locks') 'lifecycle.lock') 'exclusão de perfil'
+    try {
+        $cfg = Get-Config
+        $conta = if (Test-IsPrincipal $cfg $nome) { $cfg.principal } else { Find-Conta $cfg $nome }
+        if (-not $conta -or (Test-IsPrincipal $cfg $nome)) {
+            throw (T 'A conta principal ou um perfil inexistente não pode ser excluído por esta operação.' 'The principal account or a missing profile cannot be deleted by this operation.')
+        }
+        $operationLock = Enter-ProfileOperationLock $conta.pasta
+        try {
+            Assert-ProfileClosed $conta.pasta
+            if (Test-PathChainHasReparsePoint $conta.pasta) {
+                throw (T 'Exclusão bloqueada: o caminho do perfil contém link/junction/reparse point.' 'Deletion blocked: the profile path contains a link/junction/reparse point.')
+            }
+            $managedRoot = [IO.Path]::GetFullPath($PerfisDir).TrimEnd('\') + '\'
+            $candidate = [IO.Path]::GetFullPath([string]$conta.pasta).TrimEnd('\')
+            if (-not $candidate.StartsWith($managedRoot, [StringComparison]::OrdinalIgnoreCase) -or
+                $candidate -eq [IO.Path]::GetPathRoot($candidate).TrimEnd('\')) {
+                throw (T 'Exclusão bloqueada: o perfil não está dentro da área gerenciada.' 'Deletion blocked: the profile is outside the managed area.')
+            }
+            $nestedLinks = @(Get-ChildItem -LiteralPath $candidate -Force -Recurse -ErrorAction Stop | Where-Object { $_.Attributes -band [IO.FileAttributes]::ReparsePoint })
+            if ($nestedLinks.Count -gt 0) { throw (T 'Exclusão bloqueada: há links/reparse points dentro do perfil.' 'Deletion blocked: reparse points exist inside the profile.') }
+            Remove-Item -LiteralPath $candidate -Recurse -Force -ErrorAction Stop
+            $cfg.contas = @($cfg.contas | Where-Object { $_.nome -ne $nome })
+            Save-Config $cfg
+            if (-not $TestMode) { Remove-AccountShortcuts $nome }
+            Write-Log "excluída '$nome' após backup protegido em $backupPath"
+            Ok (T "Perfil '$nome' excluído. Backup protegido: $backupPath" "Profile '$nome' deleted. Protected backup: $backupPath")
+        } finally {
+            if ($operationLock) { $operationLock.Dispose() }
+        }
+    } finally { $lifecycleLock.Dispose() }
+}
+
 function Invoke-Remover([string]$nome) {
     $lifecycleLock = Enter-ExclusiveFileLock (Join-Path (Join-Path $Base 'locks') 'lifecycle.lock') 'operação de perfil'
     try {
@@ -2247,7 +2295,7 @@ try {
     if ($Versao)      { $ToolVersion; return }
     if ($TestMode) {
         if ($Diagnostico) { exit (Invoke-TestRootDiagnostics) }
-        if (-not ($Fechar -or $Importar -or $Adicionar -or $Remover -or $Renomear -or $Reordenar)) {
+        if (-not ($Fechar -or $Importar -or $Adicionar -or $Remover -or $Renomear -or $Reordenar -or $ExcluirDados)) {
             throw 'TestMode supports only isolated profile management or -Diagnostico/-Versao.'
         }
     }
@@ -2259,6 +2307,7 @@ try {
     if ($Entrar)      { Invoke-Entrar $Entrar; return }
     if ($Importar)    { [void](Invoke-Importar $Importar $Pasta); return }
     if ($Adicionar)   { [void](Invoke-Adicionar $Adicionar $Pasta); return }
+    if ($ExcluirDados) { if (-not $Remover) { throw (T 'Use -ExcluirDados -Remover <perfil> -ConfirmarExclusao.' 'Use -ExcluirDados -Remover <profile> -ConfirmarExclusao.') }; Invoke-ExcluirDados $Remover; return }
     if ($Remover)     { Invoke-Remover $Remover; return }
     if ($Renomear)    { if (-not $Para) { throw (T 'Use -Renomear <nome atual> -Para <novo nome>.' 'Use -Renomear <current name> -Para <new name>.') }; Invoke-Renomear $Renomear $Para; return }
     if ($Reordenar)   { if ($Posicao -lt 1) { throw (T 'Use -Reordenar <nome> -Posicao <numero>.' 'Use -Reordenar <name> -Posicao <number>.') }; Invoke-Reordenar $Reordenar $Posicao; return }
