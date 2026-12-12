@@ -17,7 +17,7 @@ O README em português e em inglês contém instalação, operação, manutenç�
 | --- | --- | --- | --- |
 | Manual do usuário | `README.pt-BR.md` e `README.md` | `tests/SUP-05.Tests.ps1` verifica seções e links | ✅ |
 | Solução de problemas | seção de troubleshooting nos dois READMEs | `tests/SUP-05.Tests.ps1` verifica sintomas e ação segura | ✅ |
-| Backup e restauração | `docs/BACKUP-RESTORE.md` | `tests/Release.Tests.ps1`, `tests/NUC-11-B.Tests.ps1`, `tests/FaultInjection.Tests.ps1` e `tests/Journal.Tests.ps1` cobrem partes do fluxo | ✅ com limites |
+| Backup e restauração | `docs/BACKUP-RESTORE.md` | `tests/Release.Tests.ps1`, `tests/NUC-11-B.Tests.ps1`, `tests/NUC-06-FaultInjection.Tests.ps1` e `tests/NUC-06-Journal.Tests.ps1` cobrem partes do fluxo | ✅ com limites |
 | Rollback | `docs/BACKUP-RESTORE.md`, `restore-journals` e cópia `.pre-restore-*` | testes de journal/fault injection cobrem recuperação simulada | ✅ com limites |
 | Limitações conhecidas | README, `docs/BACKUP-RESTORE.md`, `docs/SUPPORT-POLICY.md` | teste verifica que a limitação de exclusão mútua externa permanece explícita | ✅ |
 

@@ -69,4 +69,5 @@ Describe 'composite runtime fixture' {
             if (Test-Path -LiteralPath $root) { Remove-Item -LiteralPath $root -Recurse -Force -ErrorAction SilentlyContinue }
         }
     }
+
 }

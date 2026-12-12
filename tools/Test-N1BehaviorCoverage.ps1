@@ -96,7 +96,7 @@ function Get-CandidateFiles([string]$Id, [string]$Root) {
             Where-Object { $_.Name -match $compositePattern })
 
         # Some suites use an explicit range/list in the Describe title,
-        # e.g. INS-01/02/03.  Expand only that declared list for file
+        # e.g. INS-01/02/03. Expand only that declared list for file
         # association; behavioral coverage is still decided by the AST above.
         $target = [int]$parts[1]
         foreach ($file in @(Get-ChildItem -LiteralPath $Root -Filter '*.Tests.ps1' -File -ErrorAction SilentlyContinue)) {
