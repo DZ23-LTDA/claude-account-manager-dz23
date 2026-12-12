@@ -37,16 +37,17 @@ Describe 'VIA-05 version compatibility gate' {
             (Invoke-AbrirTodas) | Should -BeFalse
             (Test-Path -LiteralPath (Join-Path $isolated 'test-launches.json')) | Should -BeFalse
 
-            $command = "-NoProfile -ExecutionPolicy Bypass -File `"$(Join-Path $root 'claude-contas.ps1')`" -AbrirTodas -TestMode -DataRoot `"$isolated`" -Idioma en"
-            $null = & powershell.exe -NoProfile -ExecutionPolicy Bypass -Command $command 2>&1
+            $null = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root 'claude-contas.ps1') -AbrirTodas -TestMode -DataRoot $isolated -Idioma en 2>&1
             $LASTEXITCODE | Should -Be 1
 
+            $TestMode = $false
             function Invoke-VersionCompatibilityGate { return $false }
             $ConfirmarExclusao = $true
             { Assert-VersionCompatibilityForMutation } | Should -Throw '*VIA-05*'
             { Restore-Profile 'Cliente' (Join-Path $isolated 'missing.dzbackup') } | Should -Throw '*VIA-05*'
             { Invoke-Remover 'Cliente' } | Should -Throw '*VIA-05*'
             { Invoke-ExcluirDados 'Cliente' } | Should -Throw '*VIA-05*'
+            $TestMode = $true
             (Get-Config).contas.Count | Should -Be 1
             (Test-Path -LiteralPath $profile -PathType Container) | Should -BeTrue
         } finally {
