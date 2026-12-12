@@ -51,10 +51,17 @@ Describe 'QA-03 skip gate behavior' {
     It 'rejects evidence containing a skipped test' {
         $fixture = New-QA03Fixture
         try {
-            $output = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $gatePath `
-                -RequirementsPath $fixture.Requirements -EvidencePath $fixture.Evidence `
-                -RepoPath $fixture.Root -RequirementId 'QA-03' 2>&1 | Out-String
-            $LASTEXITCODE | Should -Not -Be 0
+            $previousErrorActionPreference = $ErrorActionPreference
+            try {
+                $ErrorActionPreference = 'Continue'
+                $output = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $gatePath `
+                    -RequirementsPath $fixture.Requirements -EvidencePath $fixture.Evidence `
+                    -RepoPath $fixture.Root -RequirementId 'QA-03' 2>&1 | Out-String
+                $exitCode = $LASTEXITCODE
+            } finally {
+                $ErrorActionPreference = $previousErrorActionPreference
+            }
+            $exitCode | Should -Not -Be 0
             $output | Should -Match 'skipped=0'
             @(Get-Content -LiteralPath $fixture.Requirements -Raw | ConvertFrom-Json)[0].status | Should -Be 'NOT_STARTED'
         } finally {
