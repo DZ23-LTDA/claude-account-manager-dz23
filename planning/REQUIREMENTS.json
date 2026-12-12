@@ -717,7 +717,7 @@
     "level": "N1",
     "type": "A",
     "area": "UI",
-    "status": "NOT_STARTED"
+    "status": "VERIFIED"
   },
   {
     "id": "UI-07",
@@ -753,7 +753,7 @@
     "level": "N2",
     "type": "A",
     "area": "UI",
-    "status": "NOT_STARTED"
+    "status": "VERIFIED"
   },
   {
     "id": "UI-11",
