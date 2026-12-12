@@ -10,7 +10,7 @@ Fase atual: `V4-G0` / preparação do ambiente isolado.
 
 - A sessão normal não é administrativa (`IsAdmin=False`).
 - O preflight elevado anterior confirmou Hyper-V no host `THINK-M920Q`, 6 processadores lógicos e aproximadamente 68,5 GB de memória.
-- Não existe VM `DZ23-V4-EV`.
+- A VM `DZ23-V4-EV` foi criada em `E:\DZ23-V4-EV`, Generation 2, com checkpoint baseline; o guest ainda não está homologado.
 - Não foi localizada ISO Windows local adequada; as ISOs encontradas eram de Office.
 - O site oficial da Microsoft informou Windows 11 2026 Update / versão 26H2, mas o endpoint de geração do link ISO retornou erro temporário.
 - O Media Creation Tool foi obtido pelo redirecionamento oficial `https://go.microsoft.com/fwlink/?linkid=2156295`, assinado por Microsoft Corporation, SHA-256 `E887DFFF70BAF09A8C1DEBFE8C304DD9F2D9652FAE8B7C83B3C24554A79BBD7F`.
@@ -25,11 +25,11 @@ EVIDENCE: `Get-AuthenticodeSignature C:\Users\lmpra\Downloads\DZ23-V4\MediaCreat
 1. exige privilégio administrativo legítimo;
 2. aceita apenas a VM `DZ23-V4-EV`;
 3. rejeita raiz que possa coincidir com dados/instalação real do Claude;
-4. valida existência e extensão `.iso` da mídia;
+4. aceita uma ISO validada ou mídia Windows montada com `install.swm`/`install2.swm`;
 5. reutiliza somente uma VM autorizada na raiz esperada;
 6. usa o `Default Switch` existente por padrão, sem criar ou alterar switch compartilhado;
 7. cria VM Generation 2 com 4 vCPU, 16 GiB de RAM e VHDX dedicado de 100 GiB;
-8. habilita Secure Boot e anexa a ISO;
+8. habilita Secure Boot e, conforme a entrada, anexa a ISO ou aplica a imagem SWM offline;
 9. grava JSON de evidência e remove somente recursos parciais criados pela própria execução em caso de falha.
 
 O script não inicia o host, não reinicia o computador, não lê credenciais, não toca `%LOCALAPPDATA%\Claude-3p`, não altera binários e não instala nada no host.
@@ -46,19 +46,31 @@ EVIDENCE: verificador independente de mídia → `root/setupSig/indexes/noMutati
 
 ## Ação mínima pendente
 
-Executar o provisionador em PowerShell elevado, apontando para a mídia real já validada. O script aplica o índice 4 (Windows 11 Pro) diretamente dos arquivos SWM em um VHDX dedicado, sem modificar `D:\`:
+O provisionamento administrativo já foi executado com a mídia real. O próximo passo é concluir a correção do OOBE no disco ativo do checkpoint; não repetir o provisionamento nem declarar a VM homologada antes de obter boot completo.
 
 ```powershell
 Set-Location 'C:\Users\lmpra\projetos\Claude Account Manager DZ23\DZ23-V2'
 & .\tools\Invoke-V4HyperVProvision.ps1 -MediaRoot 'D:\' -VMRoot 'E:\DZ23-V4-EV' -ImageIndex 4 -Apply
 ```
 
-Essa é a etapa administrativa que cria o VHDX e a VM. O host não é reiniciado, a mídia é somente leitura, a VM permanece desligada ao final e a instalação real do Claude Desktop não é tocada. Depois que a VM existir, a homologação EV1–EV12 poderá prosseguir isoladamente.
+O host não foi reiniciado, a mídia permaneceu somente leitura e a instalação real do Claude Desktop não foi tocada. O checkpoint baseline não deve ser removido/mesclado sem aprovação pontual; depois que o OOBE concluir, a homologação EV1–EV12 poderá prosseguir isoladamente.
+
+## Resultado da primeira inicialização isolada
+
+- A VM foi criada e o primeiro boot alcançou o guest; os serviços Hyper-V de pulsação, troca de chave-valor, desligamento e sincronização de data/hora ficaram `OK`.
+- A console exibiu o erro real `O Windows não pôde concluir a instalação`; portanto, Windows/OOBE ainda não está homologado.
+- A inspeção offline confirmou `winload.efi`, OOBE e BCD na partição EFI. A causa operacional adicional é que o checkpoint baseline mantém o `.avhdx` ativo bloqueado, impedindo carregar o hive do disco ativo enquanto ele permanece conectado à cadeia de snapshots.
+- O disco ativo foi restaurado no controlador SCSI 0:0. Nenhum checkpoint foi removido ou mesclado.
+
+EVIDENCE: `hyperv-boot-verification.json` → heartbeat e serviços de integração `OK` (`artifacts\external-proof\evidence\hyperv-boot-verification.json`).
+EVIDENCE: console VMConnect → erro de conclusão do Windows Setup/OOBE (sessão 2026-12-12).
+EVIDENCE: `guest-offline-diagnostic.json` → `winloadEfiPresent=true`, `efiBcdPresent=true`, `oobePresent=true`, `mutationPerformed=false` (`artifacts\external-proof\evidence\guest-offline-diagnostic.json`).
+EVIDENCE: `hyperv-disk-restored.json` → `.avhdx` em SCSI 0:0 (`artifacts\external-proof\evidence\hyperv-disk-restored.json`).
 
 ## Não verificado
 
-- VM criada e inicializada.
-- Windows instalado na VM.
+- OOBE do Windows concluído sem erro.
+- Windows guest pronto para uso na VM.
 - Claude Desktop instalado dentro da VM.
 - EV1–EV12.
 

@@ -7,7 +7,9 @@ Describe 'V4 administrative script PowerShell compatibility' {
         $root = Split-Path $PSScriptRoot -Parent
         $media = Get-Content -LiteralPath (Join-Path $root 'tools\Invoke-V4WindowsMediaValidation.ps1') -Raw -Encoding UTF8
         $provision = Get-Content -LiteralPath (Join-Path $root 'tools\Invoke-V4HyperVProvision.ps1') -Raw -Encoding UTF8
-        $all = $media + "`n" + $provision
+        $guestDiagnostic = Get-Content -LiteralPath (Join-Path $root 'tools\Invoke-V4GuestOfflineDiagnostic.ps1') -Raw -Encoding UTF8
+        $guestRepair = Get-Content -LiteralPath (Join-Path $root 'tools\Invoke-V4GuestOobeRepair.ps1') -Raw -Encoding UTF8
+        $all = $media + "`n" + $provision + "`n" + $guestDiagnostic + "`n" + $guestRepair
     }
 
     It 'does not use LiteralPath with New-Item' {
@@ -30,7 +32,7 @@ Describe 'V4 administrative script PowerShell compatibility' {
     }
 
     It 'parses both administrative scripts' {
-        foreach ($name in @('Invoke-V4WindowsMediaValidation.ps1','Invoke-V4HyperVProvision.ps1')) {
+        foreach ($name in @('Invoke-V4WindowsMediaValidation.ps1','Invoke-V4HyperVProvision.ps1','Invoke-V4GuestOfflineDiagnostic.ps1','Invoke-V4GuestOobeRepair.ps1')) {
             $path = Join-Path $root "tools\$name"
             $tokens = $null; $errors = $null
             [System.Management.Automation.Language.Parser]::ParseFile($path,[ref]$tokens,[ref]$errors) | Out-Null
