@@ -2,7 +2,7 @@
 
 Data: 2026-12-11
 Estado do projeto: NOT_RELEASE_READY
-Gate atual: G0 BASELINE (parcial) + CI público verde + 57 requisitos VERIFIED pelo Test-Gate; gates N1 ainda pendentes
+Gate atual: G0 BASELINE (parcial) + CI público verde + 60 requisitos VERIFIED pelo Test-Gate; gates N1 ainda pendentes
 
 ## Fonte de verdade
 
@@ -41,6 +41,9 @@ Os documentos V3 também estão na raiz da pasta de trabalho. V3 substitui V1/V2
 - UPC-03: política de atualização documenta canais, fontes e datas, explicita o limite de controle externo e mantém a atualização remota DZ23 indisponível. Teste focado 2/2 passou; Test-Gate promoveu no commit `26ccc58`.
 - INS-04: licença MIT, atribuição ao upstream e aviso de produto não oficial aparecem na documentação, GUI, instalador e pacote. Teste focado 3/3 passou; Test-Gate promoveu no commit `26ccc58`.
 - SEG-06: varredura determinística de segredos cobre repositório e pacote sem registrar valores. Teste focado 2/2 passou; Test-Gate promoveu no commit `26ccc58`.
+- UI-01: estados da GUI derivam da inspeção QUI (`Aberto`, `Fechado`, `Iniciando`, `Erro`, `Desconhecido`) e não de log antigo. Teste focado 2/2 passou; Test-Gate promoveu no commit `a28080e`.
+- BKP-04: perfis grandes usam backup/restore em streaming com memória limitada; fixture controlada de 1 GiB passou. Teste focado 1/1 passou; Test-Gate promoveu no commit `a28080e`.
+- RST-07: falha determinística de disco cheio durante staging preserva o original, limpa staging e não publica substituto. Teste focado 1/1 passou; Test-Gate promoveu no commit `a28080e`.
 
 - Parser PowerShell 5.1: 14 arquivos PowerShell analisados, 0 erros.
 - Pester 3.4.0: 35 aprovados, 0 falhas, 0 ignorados; artefato planning/evidence-v3-current.xml; execução concluída com exit code 0.
