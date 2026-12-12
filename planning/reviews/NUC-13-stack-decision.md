@@ -24,3 +24,6 @@ updater ou a biblioteca de backup. Não iniciar uma migração C#/WPF nesta fati
 Não há build C#/WPF, binding x64/ARM64 ou suíte de paridade nesta fatia. `NUC-13` permanece
 aberto para o aceite N2. O ADR aprovado para N1 não autoriza alterar a stack N2 nem o
 instalador.
+
+Para fins de rastreabilidade, o requisito NUC-13 permanece aberto até existir a aprovação
+N2 e a suíte de paridade exigida; a aceitação N1 desta ADR não o promove.
