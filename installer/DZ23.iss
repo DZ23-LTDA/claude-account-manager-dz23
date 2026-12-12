@@ -13,6 +13,10 @@ Source: "..\claude-contas.ps1"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\claude-contas-gui.ps1"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\install.ps1"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\uninstall.ps1"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\NOTICE.md"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\README.md"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\README.pt-BR.md"; DestDir: "{app}"; Flags: ignoreversion
 [Code]
 procedure CurStepChanged(CurStep: TSetupStep);
 var ResultCode: Integer;
