@@ -1,0 +1,12 @@
+[
+  {"id":"V4-UI-001","description":"Claude Desktop original permanece a interface principal e não é modificado","acceptance":"Inspeção de binários/UI e teste de integração autorizada","status":"NOT_STARTED","gate":"V4-G0"},
+  {"id":"V4-UI-002","description":"Modo complementar não substitui nem se apresenta como Claude Desktop","acceptance":"Revisão de UX, docs e fluxo de consentimento","status":"NOT_STARTED","gate":"V4-G0"},
+  {"id":"V4-INF-001","description":"Prova de viabilidade cobre Claude oficial, DeepSeek, Qwen, Gemini e Ollama","acceptance":"Matriz com evidência por provedor/modelo/ambiente","status":"NOT_STARTED","gate":"V4-G1"},
+  {"id":"V4-INF-002","description":"Streaming, mensagens, tool calling, cancelamento e erros preservam contrato","acceptance":"Testes de contrato e negativos por adapter","status":"NOT_STARTED","gate":"V4-G2"},
+  {"id":"V4-INF-003","description":"Capacidades não comprovadas são classificadas como NOT_TESTED ou bloqueadas","acceptance":"Matriz rejeita promoção sem evidência","status":"NOT_STARTED","gate":"V4-G1"},
+  {"id":"V4-SEC-001","description":"Ferramentas usam mínimo privilégio, aprovação e isolamento por perfil","acceptance":"Tentativas de comando, traversal e SSRF falham fechadas","status":"NOT_STARTED","gate":"V4-G3"},
+  {"id":"V4-SEC-002","description":"Segredos, sessões e tokens não são compartilhados pela biblioteca","acceptance":"Testes de importação, armazenamento e atribuição","status":"NOT_STARTED","gate":"V4-G3"},
+  {"id":"V4-RES-001","description":"Skills/MCPs têm compatibilidade por ambiente, versão, permissão e rollback","acceptance":"Fixtures com conflito, atualização e recuperação","status":"NOT_STARTED","gate":"V4-G4"},
+  {"id":"V4-PAR-001","description":"Paridade é medida por tarefas comparativas reproduzíveis","acceptance":"Relatório com conclusão, correção, custo, tempo e intervenção","status":"NOT_STARTED","gate":"V4-G5"},
+  {"id":"V4-DOC-001","description":"README PT/EN, FAQ, llms.txt, AGENTS, segurança e matriz pública refletem limites reais","acceptance":"Revisão independente contra evidências","status":"NOT_STARTED","gate":"V4-G5"}
+]
