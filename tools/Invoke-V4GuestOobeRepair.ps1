@@ -24,8 +24,16 @@ try {
     Mount-VHD -Path $VhdPath -ErrorAction Stop
     $mounted = $true
     $diskNumber = (Get-VHD -Path $VhdPath).DiskNumber
-    $drive = Get-Partition -DiskNumber $diskNumber | Where-Object DriveLetter | Select-Object -First 1 -ExpandProperty DriveLetter
-    if (-not $drive) { throw 'GUEST_OS_PARTITION_HAS_NO_DRIVE_LETTER' }
+    $osPartition = Get-Partition -DiskNumber $diskNumber | Where-Object { $_.Type -eq 'Basic' -and $_.Size -gt 10GB } | Select-Object -First 1
+    if (-not $osPartition) { throw 'GUEST_OS_PARTITION_NOT_FOUND' }
+    $drive = $osPartition.DriveLetter
+    if (-not $drive) {
+        $used = @(Get-Volume | Where-Object DriveLetter | Select-Object -ExpandProperty DriveLetter)
+        $candidate = [char[]]'QRSTUVWXYZPONMLKJIHGFEDCBA' | Where-Object { $used -notcontains [string]$_ } | Select-Object -First 1
+        if (-not $candidate) { throw 'NO_FREE_TEMPORARY_DRIVE_LETTER' }
+        Add-PartitionAccessPath -DiskNumber $diskNumber -PartitionNumber $osPartition.PartitionNumber -AccessPath "$candidate`:\"
+        $drive = [string]$candidate
+    }
     $hivePath = "$drive`:\Windows\System32\Config\SYSTEM"
     & reg.exe LOAD "HKLM\$hiveName" $hivePath | Out-Null
     if ($LASTEXITCODE -ne 0) { throw "REGISTRY_HIVE_LOAD_FAILED: exit=$LASTEXITCODE" }

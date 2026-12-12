@@ -39,4 +39,10 @@ Describe 'V4 administrative script PowerShell compatibility' {
             Assert-V4 (@($errors).Count -eq 0) "$name has parse errors."
         }
     }
+
+    It 'finds a guest OS partition without trusting a stale drive letter' {
+        Assert-V4 ($guestRepair -match '\$osPartition\s*=\s*Get-Partition') 'Guest repair does not select the OS partition by disk metadata.'
+        Assert-V4 ($guestRepair -match 'Add-PartitionAccessPath') 'Guest repair does not assign a temporary access path when needed.'
+        Assert-V4 ($guestRepair -match 'NO_FREE_TEMPORARY_DRIVE_LETTER') 'Guest repair lacks the deterministic no-letter failure.'
+    }
 }
