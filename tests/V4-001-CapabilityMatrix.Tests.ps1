@@ -1,0 +1,30 @@
+BeforeAll {
+    . (Join-Path (Split-Path $PSScriptRoot -Parent) 'tools\InferenceCapabilityMatrix.ps1')
+}
+
+Describe 'V4-001 capability matrix truth boundary' {
+    It 'keeps an untested provider explicit and without parity percentage' {
+        $matrix = New-InferenceCapabilityMatrix
+        $entry = Add-InferenceCapability -Matrix $matrix -Provider 'Ollama' -Model 'fixture' -ModelVersion 'unknown' -ClaudeVersion 'unknown' -Environment 'local-fixture' -Feature 'tool-calling' -Classification 'NOT_TESTED'
+        $entry.classification | Should -Be 'NOT_TESTED'
+        $entry.parityPercent | Should -Be $null
+        (Test-InferenceCapabilityMatrix $matrix).valid | Should -BeTrue
+    }
+
+    It 'requires evidence before promoting an adapted capability' {
+        $matrix = New-InferenceCapabilityMatrix
+        { Add-InferenceCapability -Matrix $matrix -Provider 'fixture' -Model 'x' -ModelVersion '1' -ClaudeVersion '2.5' -Environment 'fixture' -Feature 'streaming' -Classification 'ADAPTED' } | Should -Throw
+    }
+
+    It 'records measured capability with bounded parity and validates it' {
+        $matrix = New-InferenceCapabilityMatrix
+        $entry = Add-InferenceCapability -Matrix $matrix -Provider 'fixture' -Model 'x' -ModelVersion '1' -ClaudeVersion '2.5' -Environment 'authorized-test' -Feature 'files' -Classification 'ADAPTED' -Evidence 'fixture-comparison-report.json' -Result 'pass' -ParityPercent 80
+        $entry.parityPercent | Should -Be 80
+        (Test-InferenceCapabilityMatrix $matrix).valid | Should -BeTrue
+    }
+
+    It 'rejects impossible percentages' {
+        $matrix = New-InferenceCapabilityMatrix
+        { Add-InferenceCapability -Matrix $matrix -Provider 'fixture' -Model 'x' -ModelVersion '1' -ClaudeVersion '2.5' -Environment 'fixture' -Feature 'chat' -Classification 'ADAPTED' -Evidence 'report' -ParityPercent 101 } | Should -Throw
+    }
+}
