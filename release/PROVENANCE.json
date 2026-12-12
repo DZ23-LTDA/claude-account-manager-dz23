@@ -1,10 +1,10 @@
-﻿{
-    "schema":  "dz23/provenance/v1",
-    "generated_utc":  "2026-12-11T22:36:47.3380331Z",
-    "source_commit":  "300a7baca5af5b53e1e0c6ca40ebfdabf641fd3f",
-    "source_tree":  "5bd3c0a6f15609f23778c9753b02563235a35f3d",
-    "version":  "2.5.0",
-    "package":  "Claude-Account-Manager-DZ23-2.5.0-source.zip",
-    "builder":  "tools/New-ReleaseArtifacts.ps1",
-    "signed":  false
+{
+  "schema": "dz23/provenance/v1",
+  "generated_utc": "2026-12-12T00:16:24.7211176Z",
+  "source_commit": "8417671aac77dd2061803b12fb84541b999b7b70",
+  "source_tree": "e92da43317f4229b59a1d794a1abbe8486ead2c7",
+  "version": "2.5.0",
+  "package": "Claude-Account-Manager-DZ23-2.5.0-source.zip",
+  "builder": "tools/New-ReleaseArtifacts.ps1",
+  "signed": false
 }

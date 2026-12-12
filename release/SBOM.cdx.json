@@ -1,47 +1,45 @@
-﻿{
-    "bomFormat":  "CycloneDX",
-    "specVersion":  "1.5",
-    "serialNumber":  "urn:uuid:30ae5108-8755-4e43-972d-88aaf25f41b7",
-    "version":  1,
-    "metadata":  {
-                     "timestamp":  "2026-12-11T22:36:47.3380331Z",
-                     "component":  {
-                                       "type":  "application",
-                                       "name":  "Claude Account Manager DZ23",
-                                       "version":  "2.5.0",
-                                       "bomRef":  "pkg:github/DZ23-LTDA/claude-account-manager-dz23@2.5.0",
-                                       "licenses":  [
-                                                        {
-                                                            "license":  {
-                                                                            "id":  "MIT"
-                                                                        }
-                                                        }
-                                                    ]
-                                   }
-                 },
-    "components":  [
-
-                   ],
-    "properties":  [
-                       {
-                           "name":  "dz23.package.kind",
-                           "value":  "source-only"
-                       },
-                       {
-                           "name":  "dz23.package.signed",
-                           "value":  "false"
-                       },
-                       {
-                           "name":  "dz23.source.commit",
-                           "value":  "300a7baca5af5b53e1e0c6ca40ebfdabf641fd3f"
-                       },
-                       {
-                           "name":  "dz23.source.tree",
-                           "value":  "5bd3c0a6f15609f23778c9753b02563235a35f3d"
-                       },
-                       {
-                           "name":  "dz23.dependencies",
-                           "value":  "Windows PowerShell 5.1; Pester 6.3.0 in CI; PSScriptAnalyzer 1.25.0 in CI"
-                       }
-                   ]
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "serialNumber": "urn:uuid:36ed6b48-44b1-40fd-9258-d58b026d0b1e",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-12T00:16:24.7211176Z",
+    "component": {
+      "type": "application",
+      "name": "Claude Account Manager DZ23",
+      "version": "2.5.0",
+      "bomRef": "pkg:github/DZ23-LTDA/claude-account-manager-dz23@2.5.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    }
+  },
+  "components": [],
+  "properties": [
+    {
+      "name": "dz23.package.kind",
+      "value": "source-only"
+    },
+    {
+      "name": "dz23.package.signed",
+      "value": "false"
+    },
+    {
+      "name": "dz23.source.commit",
+      "value": "8417671aac77dd2061803b12fb84541b999b7b70"
+    },
+    {
+      "name": "dz23.source.tree",
+      "value": "e92da43317f4229b59a1d794a1abbe8486ead2c7"
+    },
+    {
+      "name": "dz23.dependencies",
+      "value": "Windows PowerShell 5.1; Pester 6.3.0 in CI; PSScriptAnalyzer 1.25.0 in CI"
+    }
+  ]
 }
