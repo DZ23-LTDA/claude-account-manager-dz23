@@ -30,14 +30,10 @@ Describe 'V4 local inference gateway contract fixture' {
             $models = Invoke-RestMethod -Uri ($base + '/v1/models') -Headers @{ 'x-api-key' = $key }
             $models.data[0].id | Should -Be $model
             $payload = @{ model=$model; max_tokens=16; messages=@(@{ role='user'; content='fixture-marker-do-not-log' }) } | ConvertTo-Json -Depth 8
-            try {
-                $response = Invoke-WebRequest -Uri ($base + '/v1/messages') -Method Post -Headers @{ 'x-api-key' = $key } -ContentType 'application/json' -Body $payload
-            } catch {
-                $diagnostic = if (Test-Path -LiteralPath $log) { Get-Content -LiteralPath $log -Raw } else { '<no log>' }
-                throw ('Gateway request failed: {0}; sanitized log: {1}' -f $_.Exception.Message, $diagnostic)
-            }
-            $response.StatusCode | Should -Be 200
-            $response.Content | Should -Match 'fixture-response'
+            $responsePath = Join-Path $isolated 'response.sse'
+            & curl.exe --silent --show-error --fail --max-time 10 --header ("x-api-key: {0}" -f $key) --header 'Content-Type: application/json' --data-raw $payload --output $responsePath ($base + '/v1/messages')
+            $LASTEXITCODE | Should -Be 0
+            (Get-Content -LiteralPath $responsePath -Raw) | Should -Match 'fixture-response'
             $logText = Get-Content -LiteralPath $log -Raw
             $logText | Should -Not -Match 'fixture-marker-do-not-log'
             $logText | Should -Not -Match ([regex]::Escape($key))
