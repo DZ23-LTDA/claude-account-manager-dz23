@@ -16,6 +16,7 @@ Auditoria somente leitura para preparar EV1–EV12. Não houve alteração na in
 | Claude Desktop | Instalação legada em `AppData\Local\AnthropicClaude`, versões `18.35363.2`, `18.57950.2`, `19.9903.0` e `19.9903.1` | Instalação original existe e deve permanecer intocada |
 | Claude-3p | Diretório existe | Não foi lido, alterado ou usado como raiz de prova |
 | Ollama | Cliente `0.40.16` instalado; daemon `127.0.0.1:11434` recusou conexão | Pode ser usado em EV1/EV2 somente após inicialização controlada na raiz isolada |
+| Ollama cache | Manifestos locais encontrados para `llama3.2:1b`, `llama3.2:3b`, `phi4-mini:latest`, `qwen2.5-coder:3b`, `qwen2.5-coder:7b` e `qwen3:4b` | Há candidatos locais para EV1/EV2 sem novo download; devem ser validados dentro da VM |
 | Docker | CLI instalada; daemon Linux indisponível | Não usar Docker como premissa da primeira prova |
 | Hyper-V services | `vmms` e `vmcompute` em execução; `hns` em execução; Docker service parado | O host tem serviços de virtualização ativos, mas a enumeração/criação ainda exige elevação |
 | Windows Sandbox/WSL | `WindowsSandbox.exe` não encontrado; `wsl.exe` presente, distribuição padrão Docker Desktop | WSL não substitui a VM Windows necessária para a prova do Claude Desktop |
@@ -32,6 +33,8 @@ EVIDENCE: `Get-PSDrive -PSProvider FileSystem` -> C: 376,0 GB livres; D: 380,4 G
 EVIDENCE: `Get-VM` -> cmdlet disponível, mas consulta recusada por falta de permissão administrativa.
 
 EVIDENCE: `ollama --version; ollama list` -> cliente `0.40.16`; instância não acessível em `127.0.0.1:11434`.
+
+EVIDENCE: listagem somente de nomes em `C:\Users\lmpra\.ollama\models\manifests` -> seis manifestos locais identificados; nenhum blob, prompt, sessão ou credencial foi lido.
 
 EVIDENCE: `docker info` -> daemon Docker indisponível; nenhum container ou imagem foi iniciado.
 
