@@ -2314,6 +2314,10 @@ function Invoke-VersionCompatibilityGate([switch]$Quiet) {
 }
 
 function Assert-VersionCompatibilityForMutation {
+    # TestMode operates only on synthetic roots and must remain usable by the
+    # offline backup/restore fixtures. Real user-root mutations still require
+    # the VIA-05 compatibility gate.
+    if ($TestMode) { return $true }
     if (-not (Invoke-VersionCompatibilityGate -Quiet)) {
         throw (T 'Operação bloqueada: a versão do Claude não foi aprovada pelo smoke VIA-05. Código de bloqueio: 1.' 'Operation blocked: the Claude version was not approved by the VIA-05 smoke. Block code: 1.')
     }

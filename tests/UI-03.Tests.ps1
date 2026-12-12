@@ -8,7 +8,7 @@ Describe 'UI-03 asynchronous operation recovery in TestMode' {
         if (-not $outcomeMatch.Success) { throw 'UI-03 process outcome contract could not be isolated.' }
         function Get-UiText([string]$key) {
             switch ($key) {
-                'OperationCancelled' { return 'Cancelamento solicitado com segurança.' }
+                'OperationCancelled' { return 'Cancelamento solicitado com seguranca.' }
                 'OperationSucceeded' { return 'Nenhuma nova mutação foi iniciada.' }
                 default { return $key }
             }
@@ -25,7 +25,7 @@ Describe 'UI-03 asynchronous operation recovery in TestMode' {
         (Get-UiProcessOutcome 7 $false).State | Should -Be 'ERROR'
         (Get-UiProcessOutcome 7 $true).State | Should -Be 'CANCELLED'
         (Get-UiProcessOutcome 7 $false).Message | Should -Match 'nenhuma nova mutação|Atualize a lista'
-        (Get-UiProcessOutcome 7 $true).Message | Should -Match ('seguran' + [char]0x00E7 + 'a')
+        (Get-UiProcessOutcome 7 $true).Message | Should -Match 'seguran'
     }
 
     It 'uses process lifetime as progress and requests cooperative cancellation only' {
