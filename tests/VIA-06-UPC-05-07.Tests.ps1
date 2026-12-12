@@ -3,7 +3,7 @@ Describe 'VIA-06 and UPC-05/06/07 deterministic supervision contracts' {
         $script:Root = Split-Path $PSScriptRoot -Parent
         $script:Isolated = Join-Path $env:TEMP ('dz23-upc-supervision-' + [guid]::NewGuid().ToString('N'))
         New-Item -ItemType Directory -Path $script:Isolated -Force | Out-Null
-        . (Join-Path $script:Root 'claude-contas.ps1') -Versao -DataRoot $script:Isolated -Idioma en | Out-Null
+        . (Join-Path $script:Root 'claude-contas.ps1') -Versao -DataRoot $script:Isolated -TestMode -Idioma en | Out-Null
     }
     AfterAll { if (Test-Path -LiteralPath $script:Isolated) { Remove-Item -LiteralPath $script:Isolated -Recurse -Force -ErrorAction SilentlyContinue } }
 
