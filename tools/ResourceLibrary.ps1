@@ -103,6 +103,16 @@ function Write-ResourceJsonAtomic {
     }
 }
 
+function Enter-ResourceLibraryLock {
+    param([Parameter(Mandatory)][object]$Paths)
+    $lockPath = Join-Path $Paths.Root 'resource-library.lock'
+    try {
+        return [IO.File]::Open($lockPath, [IO.FileMode]::OpenOrCreate, [IO.FileAccess]::ReadWrite, [IO.FileShare]::None)
+    } catch {
+        throw 'Resource library is busy; retry the operation.'
+    }
+}
+
 function Save-ResourceCatalog {
     param([Parameter(Mandatory)][string]$DataRoot,[Parameter(Mandatory)][object]$Catalog)
     $paths = Initialize-ResourceLibrary $DataRoot
@@ -118,6 +128,8 @@ function Import-ResourceDefinition {
         [Parameter(Mandatory)][string]$Version
     )
     $paths = Initialize-ResourceLibrary $DataRoot
+    $lock = Enter-ResourceLibraryLock $paths
+    try {
     if (-not (Test-Path -LiteralPath $SourcePath -PathType Leaf)) { throw "Source not found: $SourcePath" }
     $id = Get-ResourceId $Name $Version
     if ($Type -eq 'MCP') {
@@ -140,11 +152,16 @@ function Import-ResourceDefinition {
     $catalog.resources = @($catalog.resources | Where-Object { $_.id -ne $id }) + $entry
     Save-ResourceCatalog $DataRoot $catalog
     return $entry
+    } finally {
+        if ($null -ne $lock) { $lock.Dispose() }
+    }
 }
 
 function Set-ResourceAssignment {
     param([Parameter(Mandatory)][string]$DataRoot,[Parameter(Mandatory)][string]$ProfileId,[Parameter(Mandatory)][string]$ResourceId,[bool]$Enabled=$true)
     $paths = Initialize-ResourceLibrary $DataRoot
+    $lock = Enter-ResourceLibraryLock $paths
+    try {
     $catalog = Get-ResourceCatalog $DataRoot
     if (-not @($catalog.resources | Where-Object id -eq $ResourceId)) { throw "Unknown resource: $ResourceId" }
     $assignments = ConvertFrom-ResourceJson $paths.Assignments
@@ -154,6 +171,9 @@ function Set-ResourceAssignment {
     $assignments.profiles.$ProfileId = @($current | Sort-Object -Unique)
     Write-ResourceJsonAtomic -Path $paths.Assignments -Value $assignments
     return [pscustomobject]@{ profileId=$ProfileId; resourceId=$ResourceId; enabled=$Enabled }
+    } finally {
+        if ($null -ne $lock) { $lock.Dispose() }
+    }
 }
 
 function Backup-ResourceLibrary {
