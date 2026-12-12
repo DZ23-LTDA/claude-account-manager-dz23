@@ -6,7 +6,7 @@ Describe 'V4-002 official third-party viability boundary' {
         $document | Should -Match 'Claude Desktop on third-party \(3P\)'
         $document | Should -Match '18426225-move-from-claude-enterprise-to-claude-desktop-on-a-cloud-provider'
         $document | Should -Match '18466110-compare-cloud-providers'
-        $document | Should -Match '(?i)instalação legada'
+        $document | Should -Match '(?i)legada deste computador'
         $document | Should -Match '(?i)NOT_TESTED'
         $document | Should -Not -Match '(?i)paridade.*(comprovada|concluída|concluida)'
     }
