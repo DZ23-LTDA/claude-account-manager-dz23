@@ -17,7 +17,7 @@ Describe 'V4 local inference gateway contract fixture' {
         $model = 'fixture-model-exact'
         $process = $null
         try {
-            $arguments = '-NoProfile -ExecutionPolicy Bypass -File "{0}" -Port {1} -ApiKey "{2}" -Model "{3}" -LogPath "{4}" -StopFile "{5}"' -f $script:Fixture,$port,$key,$model,$log,$stop
+            $arguments = '-NoProfile -ExecutionPolicy Bypass -File "{0}" -Port {1} -ApiKey "{2}" -Model "{3}" -LogPath "{4}" -StopFile "{5}" -MaxRequests 4' -f $script:Fixture,$port,$key,$model,$log,$stop
             $process = Start-Process -FilePath $script:WindowsPowerShell -ArgumentList $arguments -PassThru -WindowStyle Hidden
             $base = 'http://127.0.0.1:{0}' -f $port
             $ready = $false
@@ -57,7 +57,7 @@ Describe 'V4 local inference gateway contract fixture' {
         $port = Get-Random -Minimum 18000 -Maximum 48000; $key = 'fixture-key-' + [guid]::NewGuid().ToString('N')
         $process = $null
         try {
-            $arguments = '-NoProfile -ExecutionPolicy Bypass -File "{0}" -Port {1} -ApiKey "{2}" -Model "fixture-model" -LogPath "{3}" -StopFile "{4}" -MaxBodyBytes 32' -f $script:Fixture,$port,$key,$log,$stop
+            $arguments = '-NoProfile -ExecutionPolicy Bypass -File "{0}" -Port {1} -ApiKey "{2}" -Model "fixture-model" -LogPath "{3}" -StopFile "{4}" -MaxRequests 3 -MaxBodyBytes 32' -f $script:Fixture,$port,$key,$log,$stop
             $process = Start-Process -FilePath $script:WindowsPowerShell -ArgumentList $arguments -PassThru -WindowStyle Hidden
             $base = 'http://127.0.0.1:{0}' -f $port
             for ($i = 0; $i -lt 40; $i++) { Start-Sleep -Milliseconds 100; try { Invoke-RestMethod -Uri ($base + '/health') -Headers @{ 'x-api-key'=$key } | Out-Null; break } catch { } }
