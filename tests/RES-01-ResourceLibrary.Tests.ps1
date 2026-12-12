@@ -29,11 +29,26 @@ Describe 'RES-01/02/03/04/05/06 central Skills and MCP library' {
         { Import-ResourceDefinition -DataRoot $script:Root -Type MCP -SourcePath $bad -Name 'Bad MCP' -Version '1.0.0' } | Should -Throw '*secret-bearing*'
     }
 
+    It 'rejects secret-like values in MCP arguments and Skill content before persistence' {
+        $badMcp = Join-Path $script:Root 'bad-value-mcp.json'
+        Set-Content -LiteralPath $badMcp -Value '{"name":"bad-value","command":"fixture.exe","args":["--api-key=fixture-secret-value"]}' -Encoding UTF8
+        { Import-ResourceDefinition -DataRoot $script:Root -Type MCP -SourcePath $badMcp -Name 'Bad Value MCP' -Version '1.0.0' } | Should -Throw '*secret-like*'
+
+        $badSkill = Join-Path $script:Root 'bad-value.SKILL.md'
+        Set-Content -LiteralPath $badSkill -Value 'provider_api_key=fixture-secret-value' -Encoding UTF8
+        { Import-ResourceDefinition -DataRoot $script:Root -Type Skill -SourcePath $badSkill -Name 'Bad Value Skill' -Version '1.0.0' } | Should -Throw '*secret-like*'
+        (Get-ResourceCatalog $script:Root).resources.id | Should -Not -Contain 'bad-value-mcp-1.0.0'
+        (Get-ResourceCatalog $script:Root).resources.id | Should -Not -Contain 'bad-value-skill-1.0.0'
+    }
+
     It 'detects same-id conflicts and supports rollback restore' {
         $one = Join-Path $script:Root 'one.SKILL.md'; Set-Content -LiteralPath $one -Value 'one' -Encoding UTF8
         $two = Join-Path $script:Root 'two.SKILL.md'; Set-Content -LiteralPath $two -Value 'two' -Encoding UTF8
-        Import-ResourceDefinition -DataRoot $script:Root -Type Skill -SourcePath $one -Name 'Conflict' -Version '1.0.0' | Out-Null
+        $entry = Import-ResourceDefinition -DataRoot $script:Root -Type Skill -SourcePath $one -Name 'Conflict' -Version '1.0.0'
+        $definitionPath = Join-Path (Get-ResourceLibraryPaths $script:Root).Definitions $entry.definition
+        $before = (Get-FileHash -LiteralPath $definitionPath -Algorithm SHA256).Hash
         { Import-ResourceDefinition -DataRoot $script:Root -Type Skill -SourcePath $two -Name 'Conflict' -Version '1.0.0' } | Should -Throw '*conflict*'
+        (Get-FileHash -LiteralPath $definitionPath -Algorithm SHA256).Hash | Should -Be $before
         $archive = Backup-ResourceLibrary $script:Root
         Set-ResourceAssignment -DataRoot $script:Root -ProfileId 'profile-2' -ResourceId 'conflict-1.0.0' | Out-Null
         Restore-ResourceLibrary -DataRoot $script:Root -ArchivePath $archive | Select-Object -ExpandProperty restored | Should -BeTrue

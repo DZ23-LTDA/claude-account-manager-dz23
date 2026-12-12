@@ -14,7 +14,7 @@ explícita.
 
 ## Contratos e limites
 
-- conflitos de mesmo ID são detectados por versão/hash e exigem `-Force` explícito;
+- conflitos de mesmo ID são detectados por versão/hash e rejeitados antes de qualquer gravação;
 - atribuições são independentes por perfil;
 - backup cobre catálogo, atribuições e definições, sem copiar a própria pasta de backups;
 - restore cria rollback fora da raiz restaurada antes de substituir o estado;
@@ -24,5 +24,5 @@ explícita.
 
 ## Evidência local
 
-EVIDENCE: `pwsh -NoProfile -Command "Invoke-Pester -Path tests/RES-01-ResourceLibrary.Tests.ps1"` -> 3 passed, 0 failed (tests/RES-01-ResourceLibrary.Tests.ps1)
+EVIDENCE: `pwsh -NoProfile -Command "Invoke-Pester -Path tests/RES-01-ResourceLibrary.Tests.ps1 -CI"` -> 4 passed, 0 failed, 0 skipped (tests/RES-01-ResourceLibrary.Tests.ps1)
 EVIDENCE: `pwsh -NoProfile -Command "[scriptblock]::Create((Get-Content -Raw claude-contas-gui.ps1))"` -> parse-ok (claude-contas-gui.ps1)
