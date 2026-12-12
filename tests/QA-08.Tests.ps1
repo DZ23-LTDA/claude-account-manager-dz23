@@ -27,7 +27,7 @@ Describe 'QA-08 independent review contract' {
         $contract | Should -Match ('nenhum rel' + [char]0x00F3 + 'gio, rede, aleatoriedade')
         $contract | Should -Match ('n' + [char]0x00E3 + 'o acessa credenciais')
         $contract | Should -Match ([regex]::Escape(('n' + [char]0x00E3 + 'o altera `planning/REQUIREMENTS.json`')))
-        $report | Should -Match 'Não houve acesso a Claude Desktop, contas, credenciais'
+        $report | Should -Match ([regex]::Escape(('N' + [char]0x00E3 + 'o houve acesso a Claude Desktop, contas, credenciais')))
         $report | Should -Not -Match '(?i)conta real.*(validad|executad|passou)'
         $report | Should -Not -Match '(?i)Invoke-WebRequest|Start-Process|Get-Credential|ConvertTo-SecureString'
         $contract | Should -Not -Match '(?i)Invoke-WebRequest|Start-Process|Get-Credential|ConvertTo-SecureString'
