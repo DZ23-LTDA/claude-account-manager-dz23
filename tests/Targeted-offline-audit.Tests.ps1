@@ -3,7 +3,7 @@
 Describe 'Targeted offline audit contract' {
     BeforeAll {
         $root = Split-Path $PSScriptRoot -Parent
-        $script:report = Get-Content (Join-Path $root 'planning\reviews\2026-12-12-targeted-audit-bkp09-upd08-ins06-ins07-seg05-qa05-qa06-qa07.md') -Raw
+        $script:report = Get-Content (Join-Path $root 'planning\reviews\2026-12-12-targeted-audit-bkp09-upd08-ins06-ins07-seg05-qa05-qa06-qa07.md') -Raw -Encoding UTF8
     }
 
     It 'covers exactly the requested requirements and preserves their external limits' {
