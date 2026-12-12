@@ -42,7 +42,8 @@ function Get-Gate([string]$Id, [string]$Area, [int]$Number) {
 if (-not (Test-Path -LiteralPath $PlanPath -PathType Leaf)) { throw "Plano V4.2 não encontrado: $PlanPath" }
 $existingStates = @{}
 if (Test-Path -LiteralPath $ExistingPath -PathType Leaf) {
-    $existing = Get-Content -LiteralPath $ExistingPath -Raw -Encoding UTF8 | ConvertFrom-Json
+    $existingJson = Get-Content -LiteralPath $ExistingPath -Raw -Encoding UTF8
+    $existing = @(($existingJson | ConvertFrom-Json))
     foreach ($item in @($existing)) {
         if ($item.PSObject.Properties.Name -contains 'id') { $existingStates[[string]$item.id] = [string]$item.status }
     }
