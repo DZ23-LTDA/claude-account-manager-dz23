@@ -19,10 +19,10 @@ do corpo do `It`.
 
 ## Resultado reproduzível
 
-**63/82 requisitos N1 têm cobertura comportamental — 76,8%; 19 permanecem sem
+**64/82 requisitos N1 têm cobertura comportamental — 78,0%; 18 permanecem sem
 cobertura. QA-02 não está completo e não deve ser promovido.**
 
-EVIDENCE: `pwsh -NoProfile -File tools/Test-N1BehaviorCoverage.ps1 -Json` → `n1_count=82`, `covered_count=63`, `missing_count=19`, `pass=false` (`tools/Test-N1BehaviorCoverage.ps1`)
+EVIDENCE: `pwsh -NoProfile -File tools/Test-N1BehaviorCoverage.ps1 -Json` → `n1_count=82`, `covered_count=64`, `missing_count=18`, `pass=false` (`tools/Test-N1BehaviorCoverage.ps1`)
 
 ### IDs cobertos
 
@@ -42,7 +42,7 @@ ao verificador sem transformar testes textuais em comportamento.
 ### IDs sem cobertura comportamental
 
 `VIA-03, VIA-04, VIA-07, LOG-05, QUI-06, QUI-08, NUC-06,
-NUC-10, NUC-12, UPC-04, UPD-01, UI-05, UI-06, UI-07, SEG-01, QA-01, QA-03,
+NUC-10, NUC-12, UPC-04, UPD-01, UI-05, UI-07, SEG-01, QA-01, QA-03,
 QA-06, SUP-02`.
 
 ## Limites por requisito não coberto
@@ -52,7 +52,7 @@ QA-06, SUP-02`.
 | VIA-03, VIA-04 | Não há teste comportamental local para contas distintas, reinício do app/Windows e quantidade real de perfis | Requer roteiro manual assinado e contas autorizadas; não promover por fixture |
 | VIA-07 | `tests/VIA-07.Tests.ps1` só lê nota/ADR e aplica regex | Revisão documental não cobre comportamento do gerenciador |
 | LOG-05 | `tests/LOG-05.Tests.ps1` verifica matriz `NOT_TESTED` | Google, magic link e SSO exigem validação autorizada; nenhum método foi simulado como sucesso |
-| QUI-06, QUI-08, NUC-12, UPC-04, UPD-01, SEG-01, UI-05, UI-06, SUP-02 | Testes existentes são revisão de texto, documento, XAML ou workflow | Passar o teste estático não satisfaz QA-02 |
+| QUI-06, QUI-08, NUC-12, UPC-04, UPD-01, SEG-01, UI-05, SUP-02 | Testes existentes são revisão de texto, documento, XAML ou workflow | Passar o teste estático não satisfaz QA-02 |
 | NUC-06, NUC-10, UI-07 | Não há arquivo de teste comportamental associado ao ID | Não inferir cobertura a partir de testes de requisitos vizinhos |
 | QA-01, QA-03 | Não há teste ID-específico que execute o contrato completo no escopo exigido | QualityTools/regras adjacentes não provam, sozinhas, o requisito inteiro |
 | QA-06 | `tests/QA-06.Tests.ps1` confirma que baseline está `NOT_RUN`/`NOT_TESTED` | As 30 amostras frias/quentes e p95 ainda não foram medidas |
@@ -76,7 +76,7 @@ EVIDENCE: `Invoke-ScriptAnalyzer -Path tools/Test-N1BehaviorCoverage.ps1 -Severi
 
 QA-02 permanece **NOT_STARTED / não promovido**. O verificador ficou mais preciso
 sem inflar a cobertura: reconhece operações reais em processo e associa somente
-arquivos compostos explicitamente identificáveis. Os 19 IDs acima continuam
+arquivos compostos explicitamente identificáveis. Os 18 IDs acima continuam
 pendentes até existir comportamento executado e asserção correspondente, ou até
 que a validação externa/manual exigida seja realmente realizada.
 
