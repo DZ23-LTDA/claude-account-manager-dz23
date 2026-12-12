@@ -1143,11 +1143,120 @@ function Protect-BackupBytes([byte[]]$plain, [string]$destination) {
         [Array]::Clear($cipher,0,$cipher.Length)
     } finally { [Array]::Clear($plain,0,$plain.Length) }
 }
+
+function Ensure-ChunkedBackupStreamType {
+    if ('DZ23.ChunkedProtectedWriteStream' -as [type]) { return }
+    Add-Type -AssemblyName System.Security
+    $protectedDataAssembly = $null
+    try { $protectedDataAssembly = [Security.Cryptography.ProtectedData].Assembly.Location } catch { }
+    $csharpReferences = if ($protectedDataAssembly) { @($protectedDataAssembly) } else { @() }
+    Add-Type -TypeDefinition @'
+using System;
+using System.IO;
+using System.Security.Cryptography;
+
+namespace DZ23 {
+    public sealed class ChunkedProtectedWriteStream : Stream {
+        private readonly FileStream output;
+        private readonly byte[] buffer = new byte[1024 * 1024];
+        private int buffered;
+        private bool disposed;
+        private static readonly byte[] Entropy = System.Text.Encoding.UTF8.GetBytes("DZ23.Backup.v1");
+        private static readonly byte[] Magic = System.Text.Encoding.ASCII.GetBytes("DZ23-STREAM-1\n");
+
+        public ChunkedProtectedWriteStream(string path) {
+            output = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None, 1024 * 1024, FileOptions.SequentialScan);
+            output.Write(Magic, 0, Magic.Length);
+        }
+        private void FlushChunk() {
+            if (buffered == 0) return;
+            byte[] plain = new byte[buffered];
+            Buffer.BlockCopy(buffer, 0, plain, 0, buffered);
+            byte[] cipher = System.Security.Cryptography.ProtectedData.Protect(plain, Entropy, System.Security.Cryptography.DataProtectionScope.CurrentUser);
+            output.Write(BitConverter.GetBytes(cipher.Length), 0, 4);
+            output.Write(cipher, 0, cipher.Length);
+            Array.Clear(plain, 0, plain.Length);
+            Array.Clear(cipher, 0, cipher.Length);
+            buffered = 0;
+        }
+        public override void Write(byte[] source, int offset, int count) {
+            if (disposed) throw new ObjectDisposedException("ChunkedProtectedWriteStream");
+            while (count > 0) {
+                int copy = Math.Min(count, buffer.Length - buffered);
+                Buffer.BlockCopy(source, offset, buffer, buffered, copy);
+                buffered += copy; offset += copy; count -= copy;
+                if (buffered == buffer.Length) FlushChunk();
+            }
+        }
+        public override void Flush() { }
+        protected override void Dispose(bool disposing) {
+            if (!disposed) {
+                if (disposing) { FlushChunk(); output.Flush(true); output.Dispose(); }
+                disposed = true;
+            }
+            base.Dispose(disposing);
+        }
+        public override bool CanRead { get { return false; } }
+        public override bool CanSeek { get { return false; } }
+        public override bool CanWrite { get { return !disposed; } }
+        public override long Length { get { throw new NotSupportedException(); } }
+        public override long Position { get { throw new NotSupportedException(); } set { throw new NotSupportedException(); } }
+        public override int Read(byte[] buffer, int offset, int count) { throw new NotSupportedException(); }
+        public override long Seek(long offset, SeekOrigin origin) { throw new NotSupportedException(); }
+        public override void SetLength(long value) { throw new NotSupportedException(); }
+    }
+}
+'@ -ReferencedAssemblies $csharpReferences
+}
 function Open-ProtectedBackup([string]$path) {
     Add-Type -AssemblyName System.Security
-    if ((Get-Item -LiteralPath $path -ErrorAction Stop).Length -gt 68157440) { throw 'Backup criptografado excede o limite.' }
-    $plain = [Security.Cryptography.ProtectedData]::Unprotect([IO.File]::ReadAllBytes($path), [Text.Encoding]::UTF8.GetBytes('DZ23.Backup.v1'), [Security.Cryptography.DataProtectionScope]::CurrentUser)
-    return [IO.MemoryStream]::new($plain,$false)
+    $script:LastProtectedBackupTempPath = $null
+    if ((Get-Item -LiteralPath $path -ErrorAction Stop).Length -gt 5368709120) { throw 'Backup criptografado excede o limite de 5 GB.' }
+    $magic = [Text.Encoding]::ASCII.GetBytes('DZ23-STREAM-1' + [char]10)
+    $probe = [IO.File]::OpenRead($path)
+    try {
+        $header = New-Object byte[] $magic.Length
+        $read = $probe.Read($header, 0, $header.Length)
+    } finally { $probe.Dispose() }
+    if ($read -eq $magic.Length -and [Linq.Enumerable]::SequenceEqual($header, $magic)) {
+        $temp = Join-Path ([IO.Path]::GetDirectoryName($path)) ('.restore-input-' + [guid]::NewGuid().ToString('N') + '.tmp')
+        $input = $null; $output = $null
+        try {
+            $input = [IO.File]::OpenRead($path)
+            [void]$input.Seek($magic.Length, [IO.SeekOrigin]::Begin)
+            $output = [IO.File]::Open($temp, [IO.FileMode]::CreateNew, [IO.FileAccess]::Write, [IO.FileShare]::None)
+            $entropy = [Text.Encoding]::UTF8.GetBytes('DZ23.Backup.v1')
+            while ($input.Position -lt $input.Length) {
+                $lengthBytes = New-Object byte[] 4
+                if ($input.Read($lengthBytes, 0, 4) -ne 4) { throw 'Backup streaming truncado no cabeçalho do bloco.' }
+                $length = [BitConverter]::ToInt32($lengthBytes, 0)
+                if ($length -lt 1 -or $length -gt 20971520) { throw 'Backup streaming contém bloco inválido.' }
+                $cipher = New-Object byte[] $length
+                $offset = 0
+                while ($offset -lt $length) {
+                    $n = $input.Read($cipher, $offset, $length - $offset)
+                    if ($n -le 0) { throw 'Backup streaming truncado no bloco.' }
+                    $offset += $n
+                }
+                $plain = [Security.Cryptography.ProtectedData]::Unprotect($cipher, $entropy, [Security.Cryptography.DataProtectionScope]::CurrentUser)
+                $output.Write($plain, 0, $plain.Length)
+                [Array]::Clear($cipher, 0, $cipher.Length)
+                [Array]::Clear($plain, 0, $plain.Length)
+            }
+            $output.Flush($true)
+        } catch {
+            if ($output) { $output.Dispose() }
+            if (Test-Path -LiteralPath $temp) { Remove-Item -LiteralPath $temp -Force -ErrorAction SilentlyContinue }
+            throw
+        } finally { if ($input) { $input.Dispose() }; if ($output) { $output.Dispose() } }
+        $script:LastProtectedBackupTempPath = $temp
+        return [IO.File]::Open($temp, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::Read)
+    }
+    $cipherBytes = [IO.File]::ReadAllBytes($path)
+    try {
+        $plain = [Security.Cryptography.ProtectedData]::Unprotect($cipherBytes, [Text.Encoding]::UTF8.GetBytes('DZ23.Backup.v1'), [Security.Cryptography.DataProtectionScope]::CurrentUser)
+        return [IO.MemoryStream]::new($plain,$false)
+    } finally { [Array]::Clear($cipherBytes, 0, $cipherBytes.Length) }
 }
 
 function Get-RestoreJournalPath([string]$folder) {
@@ -1283,6 +1392,10 @@ function Test-BackupCancellation([string]$phase) {
     }
 }
 
+function Test-RestoreFault([string]$phase) {
+    if ($script:RestoreFaultProbe) { & $script:RestoreFaultProbe $phase }
+}
+
 function Get-BackupRetentionCount($cfg) {
     $value = if ($cfg -and $cfg.backup) { $cfg.backup.retentionCount } else { 10 }
     $count = 0
@@ -1371,6 +1484,7 @@ function Backup-Profile([string]$nome) {
     $zipMemory = $null
     $archive = $null
     $fs = $null
+    $decryptedTempPath = $null
     try {
         Assert-ProfileClosed $folder
         if (-not (Test-Path -LiteralPath $folder -PathType Container)) {
@@ -1397,12 +1511,6 @@ function Backup-Profile([string]$nome) {
         Add-Type -AssemblyName System.IO.Compression.FileSystem
         $fileRecords = [System.Collections.Generic.List[object]]::new()
         $seen = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
-        # Build the bounded legacy backup entirely in memory. The previous flow
-        # wrote a readable ZIP to disk before DPAPI protection, which could leak
-        # session data after a crash. The 64 MiB cap is enforced before publish.
-        $zipMemory = [IO.MemoryStream]::new()
-        $fs = $zipMemory
-        $archive = [IO.Compression.ZipArchive]::new($fs, [IO.Compression.ZipArchiveMode]::Create, $true)
         $basePath = [IO.Path]::GetFullPath($folder).TrimEnd([char]'\') + '\'
         $allItems = @(Get-ChildItem -LiteralPath $folder -Force -Recurse -ErrorAction Stop)
         $items = @($allItems | Where-Object { -not (Test-BackupExcludedItem $_.FullName $basePath) })
@@ -1410,6 +1518,87 @@ function Backup-Profile([string]$nome) {
         $totalBytes = [long]0
         foreach ($candidateItem in $items) { if (-not $candidateItem.PSIsContainer) { $totalBytes += [long]$candidateItem.Length } }
         if ($totalBytes -gt 10737418240) { throw 'Backup bloqueado: o perfil excede o limite de 10 GB.' }
+
+        if ($totalBytes -gt 67108864) {
+            # Large profiles use a non-seekable encrypted stream. Each 1 MiB
+            # frame is DPAPI-authenticated independently; file contents never
+            # become one in-memory byte array.
+            Ensure-ChunkedBackupStreamType
+            $encrypted = $dest + '.partial-' + [guid]::NewGuid().ToString('N')
+            $streaming = $null
+            $plainZipPath = $null
+            $plainZipStream = $null
+            try {
+                Test-BackupCancellation 'streaming archive construction'
+                if ($PSEdition -eq 'Desktop') {
+                    # .NET Framework ZipArchive requires a seekable output;
+                    # keep the compatibility spool bounded by streaming it into
+                    # the protected frames immediately after finalization.
+                    $plainZipPath = $dest + '.zip-tmp-' + [guid]::NewGuid().ToString('N')
+                    $plainZipStream = [IO.FileStream]::new($plainZipPath, [IO.FileMode]::CreateNew, [IO.FileAccess]::ReadWrite, [IO.FileShare]::None, 1048576, [IO.FileOptions]::SequentialScan)
+                    $archiveStream = $plainZipStream
+                } else {
+                    $streaming = [DZ23.ChunkedProtectedWriteStream]::new($encrypted)
+                    $archiveStream = $streaming
+                }
+                $archive = [IO.Compression.ZipArchive]::new($archiveStream, [IO.Compression.ZipArchiveMode]::Create, $true)
+                foreach ($item in $items) {
+                    Test-BackupCancellation 'streaming archive construction'
+                    if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw "Reparse point detected: $($item.FullName)" }
+                    $relative = $item.FullName.Substring($basePath.Length).Replace('\','/')
+                    if (@($relative -split '/').Count -gt 64) { throw 'Backup bloqueado: profundidade de diretórios excede 64 níveis.' }
+                    if ([string]::Equals($relative, '__DZ23_BACKUP_MANIFEST.json', [StringComparison]::OrdinalIgnoreCase)) { throw 'O perfil contém um arquivo reservado pelo formato de backup: __DZ23_BACKUP_MANIFEST.json' }
+                    if (-not $seen.Add($relative)) { throw "Colisão de caminho no perfil: $relative" }
+                    if ($item.PSIsContainer) {
+                        [void]$archive.CreateEntry($relative.TrimEnd('/') + '/')
+                    } else {
+                        $before = (Get-FileHash -LiteralPath $item.FullName -Algorithm SHA256 -ErrorAction Stop).Hash
+                        [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $item.FullName, $relative, [IO.Compression.CompressionLevel]::Optimal)
+                        $after = (Get-FileHash -LiteralPath $item.FullName -Algorithm SHA256 -ErrorAction Stop).Hash
+                        if ($before -ne $after) { throw (T "O arquivo mudou durante o backup: $relative. Feche aplicativos que possam alterar o perfil e tente novamente." "A file changed during backup: $relative. Close applications that may modify the profile and retry.") }
+                        $fileRecords.Add([pscustomobject]@{ path = $relative; length = [long]$item.Length; sha256 = $after })
+                    }
+                }
+                $manifest = [pscustomobject]@{ format = 'dz23-claude-profile-backup'; formatVersion = 3; accountId = $accountId; createdAtUtc = [DateTime]::UtcNow.ToString('o'); accountName = $nome; toolVersion = $ToolVersion; files = @($fileRecords.ToArray()) } | ConvertTo-Json -Depth 8
+                $entry = $archive.CreateEntry('__DZ23_BACKUP_MANIFEST.json')
+                $writer = [IO.StreamWriter]::new($entry.Open(), [Text.Encoding]::UTF8)
+                try { $writer.Write($manifest) } finally { $writer.Dispose() }
+                $archive.Dispose(); $archive = $null
+                if ($plainZipStream) {
+                    $plainZipStream.Dispose(); $plainZipStream = $null
+                    $streaming = [DZ23.ChunkedProtectedWriteStream]::new($encrypted)
+                    $plainInput = [IO.File]::OpenRead($plainZipPath)
+                    try { $plainInput.CopyTo($streaming, 1048576) } finally { $plainInput.Dispose(); $streaming.Dispose(); $streaming = $null }
+                    Remove-Item -LiteralPath $plainZipPath -Force -ErrorAction Stop
+                    $plainZipPath = $null
+                } elseif ($streaming) {
+                    $streaming.Dispose(); $streaming = $null
+                }
+                Set-PrivateBackupFileAcl $encrypted
+                Test-BackupCancellation 'before publication'
+                Assert-ProfileClosed $folder
+                Move-Item -LiteralPath $encrypted -Destination $dest -ErrorAction Stop
+                Set-PrivateBackupFileAcl $dest
+                if (-not (Test-Path -LiteralPath $dest -PathType Leaf)) { throw 'Atomic backup publication could not be verified.' }
+            } finally {
+                if ($archive) { $archive.Dispose() }
+                if ($streaming) { $streaming.Dispose() }
+                if ($plainZipStream) { $plainZipStream.Dispose() }
+                if ($plainZipPath -and (Test-Path -LiteralPath $plainZipPath)) { Remove-Item -LiteralPath $plainZipPath -Force -ErrorAction SilentlyContinue }
+                if (Test-Path -LiteralPath $encrypted) { Remove-Item -LiteralPath $encrypted -Force -ErrorAction Stop }
+            }
+            Invoke-BackupRetention $BackupDir $slug $retentionCount $dest
+            Write-BackupInventory $BackupDir $retentionCount | Out-Null
+            Write-Log "streaming backup perfil '$nome': $dest; files=$($fileRecords.Count)"
+            Ok ((T 'Backup streaming criado e verificado: ' 'Streaming backup created and verified: ') + $dest)
+            return $dest
+        }
+        # Build the bounded legacy backup entirely in memory. The previous flow
+        # wrote a readable ZIP to disk before DPAPI protection, which could leak
+        # session data after a crash. The 64 MiB cap is enforced before publish.
+        $zipMemory = [IO.MemoryStream]::new()
+        $fs = $zipMemory
+        $archive = [IO.Compression.ZipArchive]::new($fs, [IO.Compression.ZipArchiveMode]::Create, $true)
         foreach ($item in $items) {
             Test-BackupCancellation 'archive construction'
             if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) {
@@ -1574,6 +1763,7 @@ function Restore-Profile([string]$nome, [string]$archivePath) {
 
         Add-Type -AssemblyName System.IO.Compression
         $fs = if ([IO.Path]::GetExtension($archiveFull) -eq '.dzbackup') { Open-ProtectedBackup $archiveFull } else { throw 'Backup legado sem criptografia: restaure usando a versão anterior em ambiente isolado.' }
+        $decryptedTempPath = $script:LastProtectedBackupTempPath
         $archive = [IO.Compression.ZipArchive]::new($fs, [IO.Compression.ZipArchiveMode]::Read, $true)
         if ($archive.Entries.Count -gt 50001) { throw (T 'ZIP bloqueado: quantidade excessiva de arquivos.' 'ZIP blocked: excessive number of entries.') }
         $manifestEntries = @($archive.Entries | Where-Object { $_.FullName -eq '__DZ23_BACKUP_MANIFEST.json' })
@@ -1691,6 +1881,7 @@ function Restore-Profile([string]$nome, [string]$archivePath) {
                 continue
             }
             New-Item -ItemType Directory -Path (Split-Path -Parent $target) -Force -ErrorAction Stop | Out-Null
+            Test-RestoreFault 'during staging'
             $stagedBytes += [long]$entry.Length
             $remainingBytes = [Math]::Max([long]0, $expandedBytes - $stagedBytes)
             $volume = [IO.DriveInfo]::new([IO.Path]::GetPathRoot($stage))
@@ -1735,6 +1926,7 @@ function Restore-Profile([string]$nome, [string]$archivePath) {
         if ($archive) { $archive.Dispose() }
         if ($fs) { $fs.Dispose() }
         if (Test-Path -LiteralPath $stage) { Remove-Item -LiteralPath $stage -Recurse -Force -ErrorAction SilentlyContinue }
+        if ($decryptedTempPath -and (Test-Path -LiteralPath $decryptedTempPath)) { Remove-Item -LiteralPath $decryptedTempPath -Force -ErrorAction SilentlyContinue }
         if ($movedOriginal -and (Test-Path -LiteralPath $rollback) -and -not (Test-Path -LiteralPath $folder)) {
             try { Move-Item -LiteralPath $rollback -Destination $folder -ErrorAction Stop; $movedOriginal = $false }
             catch { Write-Log "rollback manual necessário: $rollback; erro=$($_.Exception.Message)" }
@@ -1742,6 +1934,7 @@ function Restore-Profile([string]$nome, [string]$archivePath) {
         throw
     } finally {
         if ($journal.state -eq 'COMMITTED' -and (Test-Path -LiteralPath $folder)) { $journal.state = 'CLEANED'; $journal.updatedAtUtc = [DateTime]::UtcNow.ToString('o'); Write-RestoreJournal $journal }
+        if ($decryptedTempPath -and (Test-Path -LiteralPath $decryptedTempPath)) { Remove-Item -LiteralPath $decryptedTempPath -Force -ErrorAction SilentlyContinue }
         if ($operationLock) { $operationLock.Dispose() }
     }
     } finally { $lifecycleLock.Dispose() }
