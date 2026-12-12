@@ -312,7 +312,7 @@
     "level": "N1",
     "type": "A",
     "area": "BKP",
-    "status": "NOT_STARTED"
+    "status": "VERIFIED"
   },
   {
     "id": "BKP-03",
@@ -321,7 +321,7 @@
     "level": "N1",
     "type": "A",
     "area": "BKP",
-    "status": "NOT_STARTED"
+    "status": "VERIFIED"
   },
   {
     "id": "BKP-04",
@@ -366,7 +366,7 @@
     "level": "N1",
     "type": "A",
     "area": "BKP",
-    "status": "NOT_STARTED"
+    "status": "VERIFIED"
   },
   {
     "id": "BKP-09",
@@ -609,7 +609,7 @@
     "level": "N1",
     "type": "A",
     "area": "INS",
-    "status": "NOT_STARTED"
+    "status": "VERIFIED"
   },
   {
     "id": "INS-02",
@@ -618,7 +618,7 @@
     "level": "N1",
     "type": "A",
     "area": "INS",
-    "status": "NOT_STARTED"
+    "status": "VERIFIED"
   },
   {
     "id": "INS-03",
@@ -627,7 +627,7 @@
     "level": "N1",
     "type": "A",
     "area": "INS",
-    "status": "NOT_STARTED"
+    "status": "VERIFIED"
   },
   {
     "id": "INS-04",
@@ -681,7 +681,7 @@
     "level": "N1",
     "type": "A",
     "area": "UI",
-    "status": "NOT_STARTED"
+    "status": "VERIFIED"
   },
   {
     "id": "UI-03",
@@ -699,7 +699,7 @@
     "level": "N1",
     "type": "A",
     "area": "UI",
-    "status": "NOT_STARTED"
+    "status": "VERIFIED"
   },
   {
     "id": "UI-05",

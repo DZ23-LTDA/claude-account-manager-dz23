@@ -2,7 +2,7 @@
 
 Data: 2026-12-11
 Estado do projeto: NOT_RELEASE_READY
-Gate atual: G0 BASELINE (parcial) + CI público verde + 60 requisitos VERIFIED pelo Test-Gate; gates N1 ainda pendentes
+Gate atual: G0 BASELINE (parcial) + CI público verde + 68 requisitos VERIFIED pelo Test-Gate; gates N1 ainda pendentes
 
 ## Fonte de verdade
 
@@ -44,6 +44,9 @@ Os documentos V3 também estão na raiz da pasta de trabalho. V3 substitui V1/V2
 - UI-01: estados da GUI derivam da inspeção QUI (`Aberto`, `Fechado`, `Iniciando`, `Erro`, `Desconhecido`) e não de log antigo. Teste focado 2/2 passou; Test-Gate promoveu no commit `a28080e`.
 - BKP-04: perfis grandes usam backup/restore em streaming com memória limitada; fixture controlada de 1 GiB passou. Teste focado 1/1 passou; Test-Gate promoveu no commit `a28080e`.
 - RST-07: falha determinística de disco cheio durante staging preserva o original, limpa staging e não publica substituto. Teste focado 1/1 passou; Test-Gate promoveu no commit `a28080e`.
+- UI-02/UI-04: ações da GUI têm estados visíveis para bloqueio, busy, sucesso/erro e confirmações específicas para remoção, exclusão e restauração. Testes focados 3/3 e 2/2 passaram em Pester 3.4/6.3; Test-Gate promoveu com evidência formal no commit `3c38d6c`.
+- INS-01/02/03: instalação, desinstalação preservando dados e rollback determinístico por usuário foram cobertos em fixtures. Testes focados 3/3 passaram; Test-Gate promoveu com evidência formal no commit `3c38d6c`.
+- BKP-02/03/08: envelope v2 autenticado, rejeição de adulteração/reordenação, identidade do perfil e importação legada v1–v3 foram cobertos. Testes focados 4/4 passaram; Test-Gate promoveu com evidência formal no commit `3c38d6c`. BKP-04 não foi recontado nesta fatia.
 
 - Parser PowerShell 5.1: 14 arquivos PowerShell analisados, 0 erros.
 - Pester 3.4.0: 35 aprovados, 0 falhas, 0 ignorados; artefato planning/evidence-v3-current.xml; execução concluída com exit code 0.
