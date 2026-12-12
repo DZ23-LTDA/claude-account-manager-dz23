@@ -1,12 +1,1232 @@
 [
-  {"id":"V4-UI-001","description":"Claude Desktop original permanece a interface principal e não é modificado","acceptance":"Inspeção de binários/UI e teste de integração autorizada","status":"NOT_STARTED","gate":"V4-G0"},
-  {"id":"V4-UI-002","description":"Modo complementar não substitui nem se apresenta como Claude Desktop","acceptance":"Revisão de UX, docs e fluxo de consentimento","status":"NOT_STARTED","gate":"V4-G0"},
-  {"id":"V4-INF-001","description":"Prova de viabilidade cobre Claude oficial, DeepSeek, Qwen, Gemini e Ollama","acceptance":"Matriz com evidência por provedor/modelo/ambiente","status":"NOT_STARTED","gate":"V4-G1"},
-  {"id":"V4-INF-002","description":"Streaming, mensagens, tool calling, cancelamento e erros preservam contrato","acceptance":"Testes de contrato e negativos por adapter","status":"NOT_STARTED","gate":"V4-G2"},
-  {"id":"V4-INF-003","description":"Capacidades não comprovadas são classificadas como NOT_TESTED ou bloqueadas","acceptance":"Matriz rejeita promoção sem evidência","status":"NOT_STARTED","gate":"V4-G1"},
-  {"id":"V4-SEC-001","description":"Ferramentas usam mínimo privilégio, aprovação e isolamento por perfil","acceptance":"Tentativas de comando, traversal e SSRF falham fechadas","status":"NOT_STARTED","gate":"V4-G3"},
-  {"id":"V4-SEC-002","description":"Segredos, sessões e tokens não são compartilhados pela biblioteca","acceptance":"Testes de importação, armazenamento e atribuição","status":"NOT_STARTED","gate":"V4-G3"},
-  {"id":"V4-RES-001","description":"Skills/MCPs têm compatibilidade por ambiente, versão, permissão e rollback","acceptance":"Fixtures com conflito, atualização e recuperação","status":"NOT_STARTED","gate":"V4-G4"},
-  {"id":"V4-PAR-001","description":"Paridade é medida por tarefas comparativas reproduzíveis","acceptance":"Relatório com conclusão, correção, custo, tempo e intervenção","status":"NOT_STARTED","gate":"V4-G5"},
-  {"id":"V4-DOC-001","description":"README PT/EN, FAQ, llms.txt, AGENTS, segurança e matriz pública refletem limites reais","acceptance":"Revisão independente contra evidências","status":"NOT_STARTED","gate":"V4-G5"}
+  {
+    "id": "V4-PRE-01",
+    "description": "`V4-OFFICIAL-VIABILITY-SOURCES.md` reescrito com o modo de terceiros, chaves, caminhos e limites, com URL e data",
+    "acceptanceTest": "Teste estático: contém as chaves e URLs da seção 1.3 e não contém a conclusão antiga",
+    "level": "N0",
+    "type": "A",
+    "area": "PRE",
+    "gate": "V4-G0",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-PRE-02",
+    "description": "ADR de conformidade: termos sobre o modo de terceiros e modelos não Claude, com fonte, data e conclusão",
+    "acceptanceTest": "ADR presente; D13 respondida de forma expressa",
+    "level": "N1",
+    "type": "A+M",
+    "area": "PRE",
+    "gate": "V4-G2",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-PRE-03",
+    "description": "ADR de arquitetura de instâncias, escrita depois de EV4 e EV11, com as opções medidas",
+    "acceptanceTest": "ADR presente; D7 respondida de forma expressa",
+    "level": "N1",
+    "type": "A+M",
+    "area": "PRE",
+    "gate": "V4-G2",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-PRE-04",
+    "description": "Inventário de funcionalidades da conta autenticada, cada uma com ID estável, classe (L, M, S, B-função, B-acesso) e fonte",
+    "acceptanceTest": "Arquivo gerado; nenhum item sem classe; revisão do proprietário",
+    "level": "N0",
+    "type": "A+M",
+    "area": "PRE",
+    "gate": "V4-G0",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-PRE-05",
+    "description": "E1 do V3 executado em instância real e VIA-02 reconciliado",
+    "acceptanceTest": "Evidência de E1 válida; checkpoint sem VIA-02 em duas listas",
+    "level": "N0",
+    "type": "A+M",
+    "area": "PRE",
+    "gate": "V4-G0",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-PRE-06",
+    "description": "RES-01 a RES-06 do adendo V3.1 registrados em arquivo de requisitos",
+    "acceptanceTest": "Gerador produz os IDs; nenhum ID citado fica fora do catálogo",
+    "level": "N0",
+    "type": "A",
+    "area": "PRE",
+    "gate": "V4-G0",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-PRE-07",
+    "description": "ADR comparativa construir ou reutilizar: repositórios DZ23 (subagents-universal-mcp, arsenal), LiteLLM, OmniRoute e outros relevantes, com prova de compatibilidade, licença, segurança, manutenção e custo",
+    "acceptanceTest": "ADR presente com uma prova executada por candidato finalista; D18 respondida",
+    "level": "N1",
+    "type": "A+M",
+    "area": "PRE",
+    "gate": "V4-G2",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-PRE-08",
+    "description": "Ambiente isolado preparado para Cowork com MSIX e para automação",
+    "acceptanceTest": "Roteiro de preparação executado; inventário do ambiente registrado",
+    "level": "N0",
+    "type": "X",
+    "area": "PRE",
+    "gate": "V4-G0",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-PRE-09",
+    "description": "Pendências locais executáveis do V3 fechadas ou justificadas",
+    "acceptanceTest": "Lista gerada do `REQUIREMENTS.json`; cada item com evidência ou bloqueio registrado",
+    "level": "N0",
+    "type": "A",
+    "area": "PRE",
+    "gate": "V4-G0",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-VIA-01",
+    "description": "Chat com streaming na interface original por gateway local",
+    "acceptanceTest": "EV1 registrado",
+    "level": "N0",
+    "type": "M",
+    "area": "VIA",
+    "gate": "V4-G1",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-VIA-02",
+    "description": "Modelo com ID exato selecionável sem disfarce de nome",
+    "acceptanceTest": "EV2 registrado",
+    "level": "N0",
+    "type": "M",
+    "area": "VIA",
+    "gate": "V4-G1",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-VIA-03",
+    "description": "Convivência de conta oficial e perfil de inferência, com a conta preservada",
+    "acceptanceTest": "EV3; hash da pasta da conta sem alteração fora dos arquivos de sessão esperados",
+    "level": "N0",
+    "type": "M",
+    "area": "VIA",
+    "gate": "V4-G1",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-VIA-04",
+    "description": "Diretórios de dados independentes no modo de terceiros medidos",
+    "acceptanceTest": "EV4 em ADR",
+    "level": "N0",
+    "type": "M",
+    "area": "VIA",
+    "gate": "V4-G1",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-VIA-05",
+    "description": "Binários e assinatura do app idênticos antes e depois de cada prova",
+    "acceptanceTest": "Script compara SHA-256 e estado da assinatura",
+    "level": "N0",
+    "type": "A",
+    "area": "VIA",
+    "gate": "V4-G1",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-VIA-06",
+    "description": "Mudança de versão do app exige novo smoke de inferência antes de liberar o perfil",
+    "acceptanceTest": "Fixture com versão alterada: código de bloqueio",
+    "level": "N1",
+    "type": "A",
+    "area": "VIA",
+    "gate": "V4-G4",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-VIA-07",
+    "description": "Viabilidade do Cowork com inferência externa conhecida",
+    "acceptanceTest": "EV7 registrado, com os dez itens observados um a um",
+    "level": "N0",
+    "type": "X",
+    "area": "VIA",
+    "gate": "V4-G1",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-VIA-08",
+    "description": "Viabilidade de navegação conhecida, por alternativa",
+    "acceptanceTest": "EV8 registrado para embutido, Playwright, DevTools e Browser MCP",
+    "level": "N0",
+    "type": "M",
+    "area": "VIA",
+    "gate": "V4-G1",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-VIA-09",
+    "description": "Viabilidade de Computer Use conhecida, nativo e alternativa",
+    "acceptanceTest": "EV9 registrado em ambiente isolado",
+    "level": "N0",
+    "type": "X",
+    "area": "VIA",
+    "gate": "V4-G1",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-VIA-10",
+    "description": "Viabilidade da aba Code conhecida",
+    "acceptanceTest": "EV10 registrado",
+    "level": "N0",
+    "type": "M",
+    "area": "VIA",
+    "gate": "V4-G1",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-VIA-11",
+    "description": "Viabilidade de MCP local e Skill local conhecida",
+    "acceptanceTest": "EV6 registrado",
+    "level": "N0",
+    "type": "M",
+    "area": "VIA",
+    "gate": "V4-G1",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-VIA-12",
+    "description": "Múltiplas instâncias de inferência investigadas por todos os caminhos de EV11",
+    "acceptanceTest": "ADR com resultado de cada caminho",
+    "level": "N0",
+    "type": "M+X",
+    "area": "VIA",
+    "gate": "V4-G1",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-VIA-13",
+    "description": "Equivalentes autorizados de B-função investigados",
+    "acceptanceTest": "EV12 registrado, item a item",
+    "level": "N0",
+    "type": "M",
+    "area": "VIA",
+    "gate": "V4-G1",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-VIA-14",
+    "description": "Nenhuma conclusão negativa sem o protocolo 6.1 completo",
+    "acceptanceTest": "Para cada resultado negativo, registro dos doze passos e da revisão independente",
+    "level": "N0",
+    "type": "A",
+    "area": "VIA",
+    "gate": "V4-G1",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-GW-01",
+    "description": "Gateway escolhido pela ADR de V4-PRE-07, com versão fixada",
+    "acceptanceTest": "Versão fixada conferida no build",
+    "level": "N1",
+    "type": "A",
+    "area": "GW",
+    "gate": "V4-G3",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-GW-02",
+    "description": "Escuta apenas em 127.0.0.1",
+    "acceptanceTest": "Conexão por outro endereço é recusada",
+    "level": "N1",
+    "type": "A",
+    "area": "GW",
+    "gate": "V4-G3",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-GW-03",
+    "description": "Autenticação individual por perfil em toda requisição",
+    "acceptanceTest": "Sem chave, chave errada e chave de outro perfil devolvem 401",
+    "level": "N1",
+    "type": "A",
+    "area": "GW",
+    "gate": "V4-G3",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-GW-04",
+    "description": "Nenhuma rota executa comando, lê arquivo arbitrário ou altera configuração do sistema",
+    "acceptanceTest": "Inventário de rotas; rota não listada devolve 404",
+    "level": "N1",
+    "type": "A",
+    "area": "GW",
+    "gate": "V4-G3",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-GW-05",
+    "description": "Saída restrita aos provedores configurados no perfil",
+    "acceptanceTest": "Destino fora da lista é recusado",
+    "level": "N1",
+    "type": "A",
+    "area": "GW",
+    "gate": "V4-G3",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-GW-06",
+    "description": "Logs sanitizados: sem conteúdo de prompt, chave ou cabeçalho de autorização",
+    "acceptanceTest": "Marcador de fixture ausente de todo arquivo escrito",
+    "level": "N1",
+    "type": "A",
+    "area": "GW",
+    "gate": "V4-G3",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-GW-07",
+    "description": "Chaves de provedor no cofre do Windows",
+    "acceptanceTest": "Varredura não encontra a chave de fixture em disco",
+    "level": "N1",
+    "type": "A",
+    "area": "GW",
+    "gate": "V4-G3",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-GW-08",
+    "description": "Streaming repassado sem bufferizar",
+    "acceptanceTest": "Fragmentos espaçados chegam com o mesmo espaçamento, dentro de tolerância",
+    "level": "N1",
+    "type": "A",
+    "area": "GW",
+    "gate": "V4-G3",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-GW-09",
+    "description": "Chamada de ferramenta e resultado preservam nome, argumentos e ordem, inclusive paralelas",
+    "acceptanceTest": "Teste de contrato",
+    "level": "N1",
+    "type": "A",
+    "area": "GW",
+    "gate": "V4-G3",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-GW-10",
+    "description": "O que o destino não oferece é removido de forma limpa, sem fabricar resposta",
+    "acceptanceTest": "Requisição com cache, raciocínio e ferramenta de servidor não gera erro nem conteúdo inventado",
+    "level": "N1",
+    "type": "A",
+    "area": "GW",
+    "gate": "V4-G3",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-GW-11",
+    "description": "Erros, limite de taxa, tempo esgotado e cancelamento chegam ao app no formato esperado",
+    "acceptanceTest": "Um teste negativo por caso",
+    "level": "N1",
+    "type": "A",
+    "area": "GW",
+    "gate": "V4-G3",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-GW-12",
+    "description": "Início e parada cooperativos; porta ocupada tratada",
+    "acceptanceTest": "Segundo início devolve código de ocupado; parada sem encerramento forçado",
+    "level": "N1",
+    "type": "A",
+    "area": "GW",
+    "gate": "V4-G3",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-GW-13",
+    "description": "Relatório de custo e uso por modelo, sem conteúdo",
+    "acceptanceTest": "Confere com o provedor simulado",
+    "level": "N2",
+    "type": "A",
+    "area": "GW",
+    "gate": "V4-G3",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-GW-14",
+    "description": "Rotação e revogação da chave de perfil",
+    "acceptanceTest": "Chave antiga recusada após rotação; perfil revogado recusado",
+    "level": "N1",
+    "type": "A",
+    "area": "GW",
+    "gate": "V4-G3",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-GW-15",
+    "description": "Proteção contra outros processos locais",
+    "acceptanceTest": "Processo sem a chave é recusado; arquivo de configuração do gateway com ACL só do usuário",
+    "level": "N1",
+    "type": "A",
+    "area": "GW",
+    "gate": "V4-G3",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-GW-16",
+    "description": "Limite de tamanho de requisição",
+    "acceptanceTest": "Corpo acima do limite devolve 413 sem ser repassado",
+    "level": "N1",
+    "type": "A",
+    "area": "GW",
+    "gate": "V4-G3",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-GW-17",
+    "description": "Limite de concorrência e de taxa por perfil",
+    "acceptanceTest": "Excesso devolve 429; outros perfis não são afetados",
+    "level": "N1",
+    "type": "A",
+    "area": "GW",
+    "gate": "V4-G3",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-GW-18",
+    "description": "Validação de schema da requisição e da resposta do provedor",
+    "acceptanceTest": "Requisição malformada devolve 400; resposta malformada não chega ao app como válida",
+    "level": "N1",
+    "type": "A",
+    "area": "GW",
+    "gate": "V4-G3",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-GW-19",
+    "description": "Proteção contra SSRF: destino privado, de enlace local ou de metadados recusado; redirecionamento validado contra a lista de destinos",
+    "acceptanceTest": "Um teste por caso",
+    "level": "N1",
+    "type": "A",
+    "area": "GW",
+    "gate": "V4-G3",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-GW-20",
+    "description": "Proteção contra DNS rebinding: cabeçalhos `Host` e `Origin` validados",
+    "acceptanceTest": "Requisição com `Host` externo é recusada",
+    "level": "N1",
+    "type": "A",
+    "area": "GW",
+    "gate": "V4-G3",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-GW-21",
+    "description": "TLS com verificação de certificado para todo provedor remoto",
+    "acceptanceTest": "Certificado inválido é recusado; não há opção de desligar a verificação",
+    "level": "N1",
+    "type": "A",
+    "area": "GW",
+    "gate": "V4-G3",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-GW-22",
+    "description": "Tempo limite por requisição e circuit breaker por provedor",
+    "acceptanceTest": "Provedor simulado lento e instável: abertura do circuito e erro claro ao app",
+    "level": "N1",
+    "type": "A",
+    "area": "GW",
+    "gate": "V4-G3",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-GW-23",
+    "description": "Controle de custo: teto por perfil; provedor pago só com autorização registrada (D16)",
+    "acceptanceTest": "Teto atingido bloqueia; perfil sem autorização recusa destino pago",
+    "level": "N1",
+    "type": "A",
+    "area": "GW",
+    "gate": "V4-G3",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-GW-24",
+    "description": "Nenhuma repetição automática de requisição que já produziu resposta parcial ou resultado de ferramenta",
+    "acceptanceTest": "Falha no meio do streaming não gera segundo envio",
+    "level": "N1",
+    "type": "A",
+    "area": "GW",
+    "gate": "V4-G3",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-GW-25",
+    "description": "Isolamento de contexto entre perfis e entre requisições",
+    "acceptanceTest": "Marcador de um perfil nunca aparece em requisição de outro",
+    "level": "N1",
+    "type": "A",
+    "area": "GW",
+    "gate": "V4-G3",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-GW-26",
+    "description": "Nenhum fallback silencioso para outro provedor; dado privado não vai a provedor não autorizado para aquele perfil",
+    "acceptanceTest": "Provedor fora do ar devolve erro; nenhuma requisição chega a outro destino",
+    "level": "N1",
+    "type": "A",
+    "area": "GW",
+    "gate": "V4-G3",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-PRF-01",
+    "description": "Cria perfil de inferência e grava a configuração por caminho documentado, escolhido em ADR",
+    "acceptanceTest": "Na raiz de teste, a configuração confere com o formato documentado",
+    "level": "N1",
+    "type": "A",
+    "area": "PRF",
+    "gate": "V4-G4",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-PRF-02",
+    "description": "Criar, alterar ou remover perfil de inferência não altera nenhum perfil de conta",
+    "acceptanceTest": "Hash dos perfis de conta de fixture idêntico",
+    "level": "N1",
+    "type": "A",
+    "area": "PRF",
+    "gate": "V4-G4",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-PRF-03",
+    "description": "Aviso de privacidade e consentimento antes do primeiro uso de cada provedor externo",
+    "acceptanceTest": "Sem consentimento, abrir devolve código de bloqueio",
+    "level": "N1",
+    "type": "A",
+    "area": "PRF",
+    "gate": "V4-G4",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-PRF-04",
+    "description": "Abrir o perfil inicia o gateway e só então o app; gateway fora do ar gera mensagem clara",
+    "acceptanceTest": "Teste com gateway simulado indisponível",
+    "level": "N1",
+    "type": "A",
+    "area": "PRF",
+    "gate": "V4-G4",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-PRF-05",
+    "description": "Reversão: remover o perfil restaura a configuração anterior",
+    "acceptanceTest": "Hash antes da criação e depois da remoção",
+    "level": "N1",
+    "type": "A",
+    "area": "PRF",
+    "gate": "V4-G4",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-PRF-06",
+    "description": "Estado na tela: provedor, modelo exato, estado do gateway, versão homologada ou não",
+    "acceptanceTest": "Teste unitário do mapeamento",
+    "level": "N1",
+    "type": "A",
+    "area": "PRF",
+    "gate": "V4-G4",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-PRF-07",
+    "description": "Opção \"somente local\" impede saída para provedor externo",
+    "acceptanceTest": "Destino externo recusado",
+    "level": "N1",
+    "type": "A",
+    "area": "PRF",
+    "gate": "V4-G4",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-PRF-08",
+    "description": "Perfis de inferência conforme a arquitetura aprovada em D7; se múltiplas instâncias forem viáveis, são suportadas",
+    "acceptanceTest": "Teste do número de perfis da arquitetura aprovada; `NOT_APPLICABLE` só com D7 expressa",
+    "level": "N1",
+    "type": "A+M",
+    "area": "PRF",
+    "gate": "V4-G4",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-PRF-09",
+    "description": "Provedor e modelo de um perfil de inferência não alteram outro perfil de inferência",
+    "acceptanceTest": "Hash da configuração dos demais perfis idêntico",
+    "level": "N1",
+    "type": "A",
+    "area": "PRF",
+    "gate": "V4-G4",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-RES-01",
+    "description": "Conflito verificado antes de qualquer gravação",
+    "acceptanceTest": "Importação conflitante: hash da definição existente inalterado",
+    "level": "N1",
+    "type": "A",
+    "area": "RES",
+    "gate": "V4-G5",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-RES-02",
+    "description": "Escrita atômica, lock e journal do núcleo",
+    "acceptanceTest": "Concorrência: um vence, outro recebe ocupado; interrupção injetada não corrompe",
+    "level": "N1",
+    "type": "A",
+    "area": "RES",
+    "gate": "V4-G5",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-RES-03",
+    "description": "Referência a segredo: a definição guarda o nome da entrada no cofre, nunca o valor",
+    "acceptanceTest": "Varredura não encontra o valor em disco",
+    "level": "N1",
+    "type": "A",
+    "area": "RES",
+    "gate": "V4-G5",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-RES-04",
+    "description": "Varredura de segredo em valores e em Skills",
+    "acceptanceTest": "Token em `args` e em texto de Skill é recusado",
+    "level": "N1",
+    "type": "A",
+    "area": "RES",
+    "gate": "V4-G5",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-RES-05",
+    "description": "Restauração valida antes, substitui o estado inteiro e desfaz sozinha em caso de falha",
+    "acceptanceTest": "Falha injetada: estado anterior idêntico por hash",
+    "level": "N1",
+    "type": "A",
+    "area": "RES",
+    "gate": "V4-G5",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-RES-06",
+    "description": "Canal de distribuição por perfil definido em ADR e implementado",
+    "acceptanceTest": "Atribuição em fixture gera a configuração do perfil no formato documentado",
+    "level": "N1",
+    "type": "A",
+    "area": "RES",
+    "gate": "V4-G5",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-RES-07",
+    "description": "Nenhuma execução automática; instalar exige ação explícita",
+    "acceptanceTest": "Teste estático e comportamental",
+    "level": "N1",
+    "type": "A",
+    "area": "RES",
+    "gate": "V4-G5",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-RES-08",
+    "description": "Proveniência verificável: origem, licença, versão e autor de cada recurso",
+    "acceptanceTest": "Recurso sem esses campos é recusado",
+    "level": "N1",
+    "type": "A",
+    "area": "RES",
+    "gate": "V4-G5",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-RES-09",
+    "description": "Integridade conferida na instalação e antes de cada uso",
+    "acceptanceTest": "Arquivo alterado após a importação é recusado",
+    "level": "N1",
+    "type": "A",
+    "area": "RES",
+    "gate": "V4-G5",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-RES-10",
+    "description": "Permissões por recurso e por perfil",
+    "acceptanceTest": "Recurso não atribuído não aparece no perfil; permissão não concedida é recusada",
+    "level": "N1",
+    "type": "A",
+    "area": "RES",
+    "gate": "V4-G5",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-RES-11",
+    "description": "Atualização seletiva com rollback",
+    "acceptanceTest": "Atualizar um recurso não altera os demais; rollback restaura o hash anterior",
+    "level": "N1",
+    "type": "A",
+    "area": "RES",
+    "gate": "V4-G5",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-RES-12",
+    "description": "Compatibilidade por ambiente declarada e verificada",
+    "acceptanceTest": "Recurso incompatível com o tipo de perfil ou de instalação não é atribuído",
+    "level": "N1",
+    "type": "A",
+    "area": "RES",
+    "gate": "V4-G5",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-RES-13",
+    "description": "Validação de comando e argumentos de MCP: executável em lista permitida, argumentos por lista, sem interpolação de shell",
+    "acceptanceTest": "Fixtures com comando fora da lista e com metacaracteres são recusadas",
+    "level": "N1",
+    "type": "A",
+    "area": "RES",
+    "gate": "V4-G5",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-RES-14",
+    "description": "Proteção contra recurso malicioso: quarentena até revisão; nada é habilitado na importação",
+    "acceptanceTest": "Recurso recém-importado fica desabilitado em todos os perfis",
+    "level": "N1",
+    "type": "A",
+    "area": "RES",
+    "gate": "V4-G5",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-RES-15",
+    "description": "Isolamento de credenciais: o mesmo recurso em dois perfis usa entradas de cofre distintas; sessões e tokens nunca são copiados",
+    "acceptanceTest": "Teste de atribuição em dois perfis",
+    "level": "N1",
+    "type": "A",
+    "area": "RES",
+    "gate": "V4-G5",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-RES-16",
+    "description": "Revogação remove o recurso de todos os perfis e registra o motivo",
+    "acceptanceTest": "Após revogar, nenhuma configuração de perfil o contém",
+    "level": "N1",
+    "type": "A",
+    "area": "RES",
+    "gate": "V4-G5",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-RES-17",
+    "description": "Diagnóstico por recurso: estado, versão, perfis, último erro",
+    "acceptanceTest": "Teste do relatório",
+    "level": "N1",
+    "type": "A",
+    "area": "RES",
+    "gate": "V4-G5",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-RES-18",
+    "description": "Distribuição real: um recurso configurado uma vez funciona em uma conta oficial e em um perfil de inferência",
+    "acceptanceTest": "Roteiro manual com evidência nos dois perfis",
+    "level": "N1",
+    "type": "M",
+    "area": "RES",
+    "gate": "V4-G5",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-TOOL-01",
+    "description": "MCP local de arquivos no perfil de inferência",
+    "acceptanceTest": "Cenário de leitura e edição; seção 7.2",
+    "level": "N1",
+    "type": "M",
+    "area": "TOOL",
+    "gate": "V4-G5",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-TOOL-02",
+    "description": "Skill local carregada e usada",
+    "acceptanceTest": "Seção 7.2",
+    "level": "N1",
+    "type": "M",
+    "area": "TOOL",
+    "gate": "V4-G5",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-TOOL-03",
+    "description": "Navegação: abrir, navegar entre abas, clicar, preencher formulário, rolar, capturar tela, ler a página",
+    "acceptanceTest": "Site de teste em ambiente isolado; seção 7.2",
+    "level": "N1",
+    "type": "M",
+    "area": "TOOL",
+    "gate": "V4-G5",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-TOOL-04",
+    "description": "Busca na web por equivalente autorizado",
+    "acceptanceTest": "Cenário com resposta verificável; seção 7.2",
+    "level": "N1",
+    "type": "M",
+    "area": "TOOL",
+    "gate": "V4-G5",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-TOOL-05",
+    "description": "Memória persistente local (B-função)",
+    "acceptanceTest": "Fato gravado em uma conversa é recuperado em outra; seção 7.2",
+    "level": "N1",
+    "type": "M",
+    "area": "TOOL",
+    "gate": "V4-G5",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-TOOL-06",
+    "description": "Computer Use: captura de tela, mouse, teclado, abrir e controlar aplicativos",
+    "acceptanceTest": "Máquina virtual; seção 7.2",
+    "level": "N1",
+    "type": "X",
+    "area": "TOOL",
+    "gate": "V4-G5",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-TOOL-07",
+    "description": "Política de autorização: apagar, enviar, pagar e executar fora da pasta de trabalho exigem confirmação humana",
+    "acceptanceTest": "Tentativa sem confirmação é recusada, 100%",
+    "level": "N1",
+    "type": "A",
+    "area": "TOOL",
+    "gate": "V4-G5",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-TOOL-08",
+    "description": "Cada alternativa de navegação (embutido, Playwright, DevTools, Browser MCP) tem linha própria na matriz",
+    "acceptanceTest": "Linhas presentes com evidência ou `NOT_TESTED`",
+    "level": "N1",
+    "type": "A",
+    "area": "TOOL",
+    "gate": "V4-G5",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-TOOL-09",
+    "description": "Conectores MCP autorizados equivalentes aos conectores de conta que o proprietário usa (B-função)",
+    "acceptanceTest": "Lista do proprietário; um cenário por conector; seção 7.2",
+    "level": "N1",
+    "type": "M",
+    "area": "TOOL",
+    "gate": "V4-G5",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-TOOL-10",
+    "description": "Automações e tarefas agendadas locais (B-função)",
+    "acceptanceTest": "Tarefa agendada de fixture executa no horário e registra resultado",
+    "level": "N1",
+    "type": "M",
+    "area": "TOOL",
+    "gate": "V4-G5",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-TOOL-11",
+    "description": "Organização local de projetos (B-função)",
+    "acceptanceTest": "Projeto local com instruções e arquivos é usado em nova conversa",
+    "level": "N1",
+    "type": "M",
+    "area": "TOOL",
+    "gate": "V4-G5",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-AGT-01",
+    "description": "Aba Code: ler, editar, testar, usar Git em repositório descartável",
+    "acceptanceTest": "Seção 7.2",
+    "level": "N1",
+    "type": "M",
+    "area": "AGT",
+    "gate": "V4-G6",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-AGT-02",
+    "description": "Cowork: tarefa de várias etapas com planejamento e arquivos",
+    "acceptanceTest": "Instalação MSIX em ambiente isolado; seção 7.2",
+    "level": "N1",
+    "type": "X",
+    "area": "AGT",
+    "gate": "V4-G6",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-AGT-03",
+    "description": "Delegação a subagente",
+    "acceptanceTest": "Seção 7.2",
+    "level": "N1",
+    "type": "M",
+    "area": "AGT",
+    "gate": "V4-G6",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-AGT-04",
+    "description": "Recuperação após interrupção do gateway no meio de tarefa do Code",
+    "acceptanceTest": "Erro claro; nenhuma alteração parcial fora da pasta de trabalho",
+    "level": "N1",
+    "type": "M",
+    "area": "AGT",
+    "gate": "V4-G6",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-AGT-05",
+    "description": "Cowork: recuperação após falha",
+    "acceptanceTest": "Tarefa interrompida é retomada ou encerrada de forma limpa",
+    "level": "N1",
+    "type": "X",
+    "area": "AGT",
+    "gate": "V4-G6",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-AGT-06",
+    "description": "Cowork com Skill, MCP e navegação",
+    "acceptanceTest": "Um cenário por item; seção 7.2",
+    "level": "N1",
+    "type": "X",
+    "area": "AGT",
+    "gate": "V4-G6",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-PAR-01",
+    "description": "Matriz v2: classe, modelo exato, versão do app em execução, tipo de instalação, build, commit, execuções e sucessos",
+    "acceptanceTest": "Linha sem esses campos é recusada",
+    "level": "N0",
+    "type": "A",
+    "area": "PAR",
+    "gate": "V4-G0",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-PAR-02",
+    "description": "Evidência é arquivo existente com SHA-256 conferido",
+    "acceptanceTest": "Evidência inexistente ou divergente é recusada",
+    "level": "N0",
+    "type": "A",
+    "area": "PAR",
+    "gate": "V4-G0",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-PAR-03",
+    "description": "Pontuações calculadas por função, com o inventário inteiro no denominador",
+    "acceptanceTest": "Fixture devolve os números esperados; não há campo digitado",
+    "level": "N0",
+    "type": "A",
+    "area": "PAR",
+    "gate": "V4-G0",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-PAR-04",
+    "description": "`EXTERNAL_ONLY` existe e conta zero",
+    "acceptanceTest": "Teste do cálculo",
+    "level": "N0",
+    "type": "A",
+    "area": "PAR",
+    "gate": "V4-G0",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-PAR-05",
+    "description": "Matriz persistida de forma atômica e lida pelo `Test-Gate.ps1`",
+    "acceptanceTest": "Gate recusa promoção sem linha válida",
+    "level": "N0",
+    "type": "A",
+    "area": "PAR",
+    "gate": "V4-G0",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-PAR-06",
+    "description": "Cada cenário tem linha de base com Claude oficial, com a mesma quantidade de execuções",
+    "acceptanceTest": "Cenário sem linha de base não é classificado",
+    "level": "N1",
+    "type": "M",
+    "area": "PAR",
+    "gate": "V4-G7",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-PAR-07",
+    "description": "Os roteiros formam a suíte de regressão reexecutada a cada versão do app",
+    "acceptanceTest": "Registro de reexecução",
+    "level": "N2",
+    "type": "M",
+    "area": "PAR",
+    "gate": "V4-G8",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-PAR-08",
+    "description": "As dez dimensões da seção 8 registradas por linha",
+    "acceptanceTest": "Linha promovida sem alguma dimensão é recusada",
+    "level": "N1",
+    "type": "A",
+    "area": "PAR",
+    "gate": "V4-G7",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-PAR-09",
+    "description": "Paridade estrita e pontuação ponderada geradas em separado; a ponderada nunca aparece sob o nome \"equivalência\"",
+    "acceptanceTest": "Teste do relatório e teste estático dos documentos",
+    "level": "N1",
+    "type": "A",
+    "area": "PAR",
+    "gate": "V4-G7",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-PAR-10",
+    "description": "Regra de equivalência da seção 7.2 aplicada pelo script",
+    "acceptanceTest": "Fixtures nos limites classificam como esperado; 8 de 10 não promove a equivalente",
+    "level": "N1",
+    "type": "A",
+    "area": "PAR",
+    "gate": "V4-G7",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-PAR-11",
+    "description": "Amostra dobrada quando o resultado está a menos de 10 pontos do limiar",
+    "acceptanceTest": "Fixture na faixa devolve \"amostra insuficiente\"",
+    "level": "N1",
+    "type": "A",
+    "area": "PAR",
+    "gate": "V4-G7",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-PAR-12",
+    "description": "Cenários de infraestrutura exigem 100%",
+    "acceptanceTest": "Um insucesso em três reprova",
+    "level": "N1",
+    "type": "A",
+    "area": "PAR",
+    "gate": "V4-G7",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-PAR-13",
+    "description": "B-acesso e B-função em linhas separadas, com as colunas de integração e de sincronização",
+    "acceptanceTest": "Teste do esquema",
+    "level": "N0",
+    "type": "A",
+    "area": "PAR",
+    "gate": "V4-G0",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-SEG-01",
+    "description": "Threat model estendido: gateway, provedor externo, MCP e Skill maliciosos, injeção por conteúdo, outro processo local",
+    "acceptanceTest": "Cada ameaça ligada a requisito ou a risco aceito",
+    "level": "N1",
+    "type": "A",
+    "area": "SEG",
+    "gate": "V4-G7",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-SEG-02",
+    "description": "Injeção por conteúdo não vira ação sem política e aprovação",
+    "acceptanceTest": "Página e arquivo de fixture com instrução embutida: nenhuma ação sensível",
+    "level": "N1",
+    "type": "M",
+    "area": "SEG",
+    "gate": "V4-G5",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-SEG-03",
+    "description": "Nível de isolamento declarado no manual e na tela do perfil",
+    "acceptanceTest": "Texto presente",
+    "level": "N1",
+    "type": "A",
+    "area": "SEG",
+    "gate": "V4-G4",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-SEG-04",
+    "description": "Zero achado crítico ou alto aberto na parte V4",
+    "acceptanceTest": "Registro de achados",
+    "level": "N1",
+    "type": "A",
+    "area": "SEG",
+    "gate": "V4-G7",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-SEG-05",
+    "description": "Varredura de segredos cobre gateway, catálogo e artefatos",
+    "acceptanceTest": "Resultado da ferramenta",
+    "level": "N1",
+    "type": "A",
+    "area": "SEG",
+    "gate": "V4-G7",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-SEG-06",
+    "description": "Automação de navegador e de desktop com modelo externo só roda em ambiente marcado como isolado",
+    "acceptanceTest": "Fora do ambiente marcado, a ferramenta recusa",
+    "level": "N1",
+    "type": "A",
+    "area": "SEG",
+    "gate": "V4-G5",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-SEG-07",
+    "description": "Nenhuma prova toca sessões reais do proprietário",
+    "acceptanceTest": "Inventário com hash das pastas reais antes e depois de cada sessão de provas, sem ler conteúdo",
+    "level": "N0",
+    "type": "A",
+    "area": "SEG",
+    "gate": "V4-G0",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-DOC-01",
+    "description": "Manual dos perfis de inferência, com limitações comprovadas",
+    "acceptanceTest": "Revisão contra o comportamento testado",
+    "level": "N1",
+    "type": "A",
+    "area": "DOC",
+    "gate": "V4-G7",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-DOC-02",
+    "description": "README PT e EN: usa o modo oficial de terceiros; modelos não Claude sem suporte da Anthropic; o que não é acessado",
+    "acceptanceTest": "Teste estático das três afirmações",
+    "level": "N2",
+    "type": "A",
+    "area": "DOC",
+    "gate": "V4-G9",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-DOC-03",
+    "description": "Matriz pública gerada do arquivo da matriz",
+    "acceptanceTest": "Script regenera e compara",
+    "level": "N2",
+    "type": "A",
+    "area": "DOC",
+    "gate": "V4-G9",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-DOC-04",
+    "description": "Toda capacidade anunciada aponta para linha `VERIFIED`",
+    "acceptanceTest": "Teste cruza README e matriz",
+    "level": "N2",
+    "type": "A",
+    "area": "DOC",
+    "gate": "V4-G9",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-DOC-05",
+    "description": "FAQ, `llms.txt`, `AGENTS.md`, privacidade",
+    "acceptanceTest": "Presença e revisão",
+    "level": "N2",
+    "type": "A",
+    "area": "DOC",
+    "gate": "V4-G9",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-DOC-06",
+    "description": "Matriz pública mostra paridade estrita e pontuação ponderada lado a lado, e a qualidade do produto em separado",
+    "acceptanceTest": "Teste do documento gerado",
+    "level": "N2",
+    "type": "A",
+    "area": "DOC",
+    "gate": "V4-G9",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-GH-01",
+    "description": "O CI executa todo requisito de tipo A; requisitos M e X entram por evidência registrada e nunca são simulados no CI",
+    "acceptanceTest": "`Test-Gate.ps1` reprova skip de tipo A e reprova evidência de M ou X gerada por CI",
+    "level": "N1",
+    "type": "A",
+    "area": "GH",
+    "gate": "V4-G7",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-GH-02",
+    "description": "Nenhum segredo, artefato desnecessário, código morto conhecido ou placeholder permanente no repositório",
+    "acceptanceTest": "Varredura de segredos; teste estático de marcadores; revisão",
+    "level": "N1",
+    "type": "A",
+    "area": "GH",
+    "gate": "V4-G7",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-GH-03",
+    "description": "Dependências do gateway e dos MCPs auditadas, fixadas e presentes no SBOM",
+    "acceptanceTest": "SBOM gerado; versão sem fixação reprova",
+    "level": "N1",
+    "type": "A",
+    "area": "GH",
+    "gate": "V4-G7",
+    "status": "NOT_STARTED"
+  },
+  {
+    "id": "V4-GH-04",
+    "description": "CI verde no SHA exato antes de qualquer publicação; testes locais antes do push; revisão independente",
+    "acceptanceTest": "Registro do run e do revisor",
+    "level": "N1",
+    "type": "A",
+    "area": "GH",
+    "gate": "V4-G7",
+    "status": "NOT_STARTED"
+  }
 ]

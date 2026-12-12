@@ -31,7 +31,9 @@ Describe 'V4 local inference gateway contract fixture' {
             $models.data[0].id | Should -Be $model
             $payload = @{ model=$model; max_tokens=16; messages=@(@{ role='user'; content='fixture-marker-do-not-log' }) } | ConvertTo-Json -Depth 8
             $responsePath = Join-Path $isolated 'response.sse'
-            & curl.exe --silent --show-error --fail --max-time 10 --header ("x-api-key: {0}" -f $key) --header 'Content-Type: application/json' --data-raw $payload --output $responsePath ($base + '/v1/messages')
+            $payloadPath = Join-Path $isolated 'request.json'
+            [IO.File]::WriteAllText($payloadPath, $payload, (New-Object Text.UTF8Encoding($false)))
+            & curl.exe --silent --show-error --fail --max-time 10 --header ("x-api-key: {0}" -f $key) --header 'Content-Type: application/json' --data-binary ('@' + $payloadPath) --output $responsePath ($base + '/v1/messages')
             $LASTEXITCODE | Should -Be 0
             (Get-Content -LiteralPath $responsePath -Raw) | Should -Match 'fixture-response'
             $logText = Get-Content -LiteralPath $log -Raw
