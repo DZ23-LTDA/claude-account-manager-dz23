@@ -18,7 +18,7 @@ Describe 'QA-08 independent review contract' {
         foreach ($marker in @(
             'id: QA-08', 'data_origin: repository-docs', 'real_accounts: NOT_RUN',
             'QA08-F001', 'QA08-F002', 'QA08-F003', 'REAL_ACCOUNTS: NOT_RUN',
-            'CONTRACT_RESULT: PASS (self-verified)', 'reteste', 'Limites'
+            'CONTRACT_RESULT: PASS (independent-reviewed)', 'reteste', 'Limites'
         )) {
             $report | Should -Match ([regex]::Escape($marker))
         }
@@ -29,6 +29,8 @@ Describe 'QA-08 independent review contract' {
         $contract | Should -Match 'não altera `planning/REQUIREMENTS\.json`'
         $report | Should -Match 'Não houve acesso a Claude Desktop, contas, credenciais'
         $report | Should -Not -Match '(?i)conta real.*(validad|executad|passou)'
+        $report | Should -Not -Match '(?i)Invoke-WebRequest|Start-Process|Get-Credential|ConvertTo-SecureString'
+        $contract | Should -Not -Match '(?i)Invoke-WebRequest|Start-Process|Get-Credential|ConvertTo-SecureString'
     }
 
     It 'keeps the QA-08 contract files in the approved documentation and test paths' {

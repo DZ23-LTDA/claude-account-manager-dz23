@@ -5,7 +5,7 @@ id: QA-08
 version: 1.0.0
 date: 2026-12-11
 scope: quality-reproducibility-validation-documentation
-closure: self-verified
+closure: independent-reviewed
 ```
 
 ## Objetivo e limite
@@ -50,9 +50,11 @@ UI Automation, pentest, instalação ou promoção de requisitos no catálogo.
   esperado/observado, probe e reteste, e declara o resultado da revisão.
 - **QA08-C04:** o relatório declara explicitamente `REAL_ACCOUNTS: NOT_RUN` e
   não apresenta execução de conta real como evidência.
-- **QA08-C05:** o teste reproduzível passa sem rede, credenciais, produção ou
-  alteração de código de produção; qualquer ausência ou marcador inválido
-  reprova.
+- **QA08-C05:** o teste reproduzível confirma que este pacote é documental,
+  contém os limites `REAL_ACCOUNTS: NOT_RUN` e não contém marcadores de execução
+  de aplicativo, rede, credencial ou mutação de produção; qualquer ausência ou
+  marcador inválido reprova. A ausência operacional de rede/processos é um
+  limite declarado, não uma alegação de instrumentação do sistema.
 
 ## Critérios de reprovação
 
