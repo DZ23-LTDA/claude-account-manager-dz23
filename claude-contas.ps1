@@ -379,6 +379,7 @@ function Get-Config {
     $cfg = [pscustomobject]@{
         principal = [pscustomobject]@{ nome = 'Principal'; numero = 1; cor = $CorNumero[1] }
         contas = @(); estiloIcone = 'logo'; autoAtualizar = $false; ultimaChecagem = ''
+        verificarAtualizacaoNaInicializacao = $false; perfisInterrompidosPorAtualizacao = @()
         agendador = [pscustomobject]@{ ativo = $false; horarios = @() }
         ultimaVersaoClaude = ''; ultimoTeste = ''
         backup = [pscustomobject]@{ retentionCount = 10 }
@@ -396,6 +397,8 @@ function Get-Config {
             if ($raw.contas)                     { $cfg.contas = @($raw.contas) }
             if ($raw.estiloIcone)                { $cfg.estiloIcone = [string]$raw.estiloIcone }
             if ($null -ne $raw.autoAtualizar)    { $cfg.autoAtualizar = [bool]$raw.autoAtualizar }
+            if ($null -ne $raw.verificarAtualizacaoNaInicializacao) { $cfg.verificarAtualizacaoNaInicializacao = [bool]$raw.verificarAtualizacaoNaInicializacao }
+            if ($null -ne $raw.perfisInterrompidosPorAtualizacao) { $cfg.perfisInterrompidosPorAtualizacao = @($raw.perfisInterrompidosPorAtualizacao) }
             if ($raw.ultimaChecagem)             { $cfg.ultimaChecagem = [string]$raw.ultimaChecagem }
             if ($raw.agendador)                  { $cfg.agendador = $raw.agendador }
             if ($raw.ultimaVersaoClaude)         { $cfg.ultimaVersaoClaude = [string]$raw.ultimaVersaoClaude }
@@ -2121,6 +2124,53 @@ function Get-AgendadorInfo {
     $times = @($t.Triggers | Where-Object { $_.CimClass.CimClassName -eq 'MSFT_TaskDailyTrigger' } |
                ForEach-Object { ([datetime]$_.StartBoundary).ToString('HH:mm') })
     return [pscustomobject]@{ Horarios = $times; Ultima = $i.LastRunTime; Proxima = $i.NextRunTime; Resultado = $i.LastTaskResult }
+}
+
+# UPC-05/06/07: update supervision is deliberately observational.  The Claude
+# updater is external to DZ23, so these helpers never download, install, kill a
+# process, or claim that a conversation/task can be resumed.
+function Get-ClaudeUpdateState([string]$ObservedVersion, [string]$KnownVersion, [switch]$Deferred, [switch]$ControlledByDZ23) {
+    if ([string]::IsNullOrWhiteSpace($ObservedVersion)) {
+        return [pscustomobject]@{ State = 'DESCONHECIDO'; Version = $null; Reason = 'Versão observada ausente.' }
+    }
+    if ($Deferred) {
+        return [pscustomobject]@{ State = 'ADIADO'; Version = $ObservedVersion; Reason = 'A verificação foi adiada por opção do usuário.' }
+    }
+    if (-not $ControlledByDZ23 -and -not [string]::IsNullOrWhiteSpace($KnownVersion) -and $ObservedVersion -ne $KnownVersion) {
+        return [pscustomobject]@{ State = 'CONTROLE_EXTERNO'; Version = $ObservedVersion; Reason = 'A atualização foi observada, mas o canal é externo ao DZ23.' }
+    }
+    return [pscustomobject]@{ State = 'DISPONIVEL'; Version = $ObservedVersion; Reason = 'Versão observada e pronta para a decisão do usuário.' }
+}
+
+function Test-StartupUpdateCheckEnabled($cfg) {
+    return ($null -ne $cfg -and $true -eq [bool]$cfg.verificarAtualizacaoNaInicializacao)
+}
+
+function Register-ExternalUpdateInterruption([string[]]$ProfileName, [string]$ObservedVersion, [string]$Reason = 'atualização externa observada') {
+    if (@($ProfileName).Count -eq 0) { return @() }
+    if ([string]::IsNullOrWhiteSpace($ObservedVersion)) { throw 'A versão observada é obrigatória para registrar uma interrupção externa.' }
+    $cfg = Get-Config
+    $existing = @($cfg.perfisInterrompidosPorAtualizacao)
+    foreach ($name in @($ProfileName)) {
+        if ([string]::IsNullOrWhiteSpace($name)) { continue }
+        $existing += [pscustomobject]@{
+            nome = [string]$name
+            versao = [string]$ObservedVersion
+            motivo = [string]$Reason
+            registradoEmUtc = [DateTime]::UtcNow.ToString('o')
+            retomadaAutomatica = $false
+        }
+    }
+    $cfg.perfisInterrompidosPorAtualizacao = @($existing | Select-Object -Last 100)
+    Save-Config $cfg
+    return @($cfg.perfisInterrompidosPorAtualizacao)
+}
+
+function Get-ExternalUpdateReopenOffer {
+    $cfg = Get-Config
+    return @($cfg.perfisInterrompidosPorAtualizacao | ForEach-Object {
+        [pscustomobject]@{ Nome = [string]$_.nome; Versao = [string]$_.versao; Motivo = [string]$_.motivo; RequerConsentimento = $true; RetomaTarefa = $false }
+    })
 }
 
 # VIA-05 gate: a new or unknown Claude version must be smoke-tested before any

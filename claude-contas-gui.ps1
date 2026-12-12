@@ -3,11 +3,14 @@
 [CmdletBinding()]
 param(
     [string]$DataRoot,
-    [switch]$TestMode
+    [switch]$TestMode,
+    [ValidateSet('', 'pt', 'en')][string]$Idioma = ''
 )
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, Microsoft.VisualBasic, System.Windows.Forms
 $UsingDataRoot = -not [string]::IsNullOrWhiteSpace($DataRoot)
+$UiLanguage = if ($Idioma) { $Idioma } elseif ($env:CLAUDE_CONTAS_IDIOMA) { $env:CLAUDE_CONTAS_IDIOMA } elseif ((Get-UICulture).Name -like 'pt*') { 'pt' } else { 'en' }
+$UsePT = $UiLanguage -like 'pt*'
 $Base = if ($UsingDataRoot) { [IO.Path]::GetFullPath($DataRoot) } else { Join-Path $env:LOCALAPPDATA 'ClaudeContas' }
 $Core = Join-Path $Base 'claude-contas.ps1'
 $Config = Join-Path $Base 'contas.json'
@@ -38,8 +41,34 @@ $reader = New-Object System.Xml.XmlNodeReader $xaml
 $Window = [Windows.Markup.XamlReader]::Load($reader)
 $names = 'AccountsGrid','SummaryText','VersionText','RefreshButton','OpenButton','OpenAllButton','CloseButton','LoginButton','AddButton','ImportButton','RenameButton','ReorderButton','RemoveButton','DeleteDataButton','BackupButton','RestoreButton','DiagnoseButton','ExportDiagnosticButton','TestButton','RepairButton','AboutButton','UpdateButton','FooterText','OperationProgress','OperationStatus','CancelButton'
 foreach ($n in $names) { Set-Variable -Name $n -Value $Window.FindName($n) }
-$UpdateButton.Content = 'Atualização externa: não controlável pelo DZ23'
-$UpdateButton.ToolTip = 'O atualizador do Claude Desktop é externo e não controlável pelo DZ23. A atualização remota do próprio DZ23 está indisponível nesta distribuição.'
+function Get-UiText([string]$key) {
+    $catalog = @{
+        Version = @{ pt = 'Claude Contas 2.5.0 · DZ23'; en = 'Claude Accounts 2.5.0 · DZ23' }
+        Refresh = @{ pt = 'Atualizar lista'; en = 'Refresh list' }
+        Summary = @{ pt = 'Carregando perfis...'; en = 'Loading profiles...' }
+        Open = @{ pt = 'Abrir perfil'; en = 'Open profile' }; OpenAll = @{ pt = 'Abrir todos os perfis'; en = 'Open all profiles' }
+        Close = @{ pt = 'Fechar perfil'; en = 'Close profile' }; Login = @{ pt = 'Entrar / autenticar'; en = 'Sign in / authenticate' }
+        Add = @{ pt = 'Adicionar perfil'; en = 'Add profile' }; Import = @{ pt = 'Importar perfil'; en = 'Import profile' }
+        Rename = @{ pt = 'Renomear perfil'; en = 'Rename profile' }; Reorder = @{ pt = 'Reordenar perfil'; en = 'Reorder profile' }
+        Remove = @{ pt = 'Remover cadastro'; en = 'Remove registration' }; DeleteData = @{ pt = 'Excluir dados + backup'; en = 'Delete data + backup' }
+        Backup = @{ pt = 'Criar backup protegido'; en = 'Create protected backup' }; Restore = @{ pt = 'Restaurar backup protegido'; en = 'Restore protected backup' }
+        Diagnose = @{ pt = 'Diagnóstico'; en = 'Diagnostics' }; ExportDiagnostic = @{ pt = 'Exportar diagnóstico sanitizado'; en = 'Export sanitized diagnostics' }
+        Test = @{ pt = 'Autoteste'; en = 'Self-test' }; Repair = @{ pt = 'Reparar atalhos'; en = 'Repair shortcuts' }
+        About = @{ pt = 'Sobre / licença'; en = 'About / license' }; Update = @{ pt = 'Atualização externa: não controlável pelo DZ23'; en = 'External update: not controlled by DZ23' }
+        Footer = @{ pt = 'Estado derivado da inspeção QUI; autenticação não é inferida por log antigo. Backups contêm dados sensíveis.'; en = 'State comes from QUI inspection; authentication is not inferred from old logs. Backups contain sensitive data.' }
+        Cancel = @{ pt = 'Cancelar operação'; en = 'Cancel operation' }
+    }
+    return $catalog[$key][$(if ($UsePT) { 'pt' } else { 'en' })]
+}
+$VersionText.Text = Get-UiText Version; $RefreshButton.Content = Get-UiText Refresh; $SummaryText.Text = Get-UiText Summary
+$OpenButton.Content = Get-UiText Open; $OpenAllButton.Content = Get-UiText OpenAll; $CloseButton.Content = Get-UiText Close; $LoginButton.Content = Get-UiText Login
+$AddButton.Content = Get-UiText Add; $ImportButton.Content = Get-UiText Import; $RenameButton.Content = Get-UiText Rename; $ReorderButton.Content = Get-UiText Reorder
+$RemoveButton.Content = Get-UiText Remove; $DeleteDataButton.Content = Get-UiText DeleteData; $BackupButton.Content = Get-UiText Backup; $RestoreButton.Content = Get-UiText Restore
+$DiagnoseButton.Content = Get-UiText Diagnose; $ExportDiagnosticButton.Content = Get-UiText ExportDiagnostic; $TestButton.Content = Get-UiText Test; $RepairButton.Content = Get-UiText Repair
+$AboutButton.Content = Get-UiText About; $UpdateButton.Content = Get-UiText Update; $FooterText.Text = Get-UiText Footer; $CancelButton.Content = Get-UiText Cancel
+$UpdateButton.ToolTip = if ($UsePT) { 'O atualizador do Claude Desktop é externo e não controlável pelo DZ23. A atualização remota do próprio DZ23 está indisponível nesta distribuição.' } else { 'The Claude Desktop updater is external and not controlled by DZ23. DZ23 remote updates are unavailable in this distribution.' }
+# UI-06 limit documented in docs/VIA-06-resource-matrix.md: dialogs added
+# outside this catalog must provide both PT-BR and EN text before promotion.
 
 $script:BusyProcess = $null
 $script:CancelRequested = $false
@@ -98,6 +127,7 @@ function Show-UiActionError([string]$Message, [string]$Title = 'Claude Contas') 
 function Invoke-Core([string[]]$ArgsText, [bool]$Visible = $true) {
     $rootArgs = if ($UsingDataRoot) { @('-DataRoot', $Base) } else { @() }
     if ($TestMode) { $rootArgs += '-TestMode' }
+    if ($UiLanguage) { $rootArgs += @('-Idioma', $UiLanguage) }
     $parts = @('-NoProfile','-File',$Core) + $rootArgs + $ArgsText
     $launchArgs = @($parts | ForEach-Object {
         if ($_ -match '[\x00-\x1f"]') { throw 'Argumento inválido.' }
