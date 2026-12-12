@@ -47,4 +47,15 @@ EVIDENCE: busca somente por nomes/tamanho em `AppData\Local\AnthropicClaude` e `
 4. Iniciar Ollama no ambiente descartável, obter um modelo gratuito já disponível ou aguardar o proprietário fornecer uma fonte sem custo; não fazer download pago.
 5. Executar EV1/EV2 com uma tarefa real de streaming/tool-calling e registrar evidência sanitizada.
 
+## Preflight elevado preparado
+
+Foi preparado `tools/Invoke-V4HyperVPreflight.ps1`. O proprietário pode executar, em uma janela de PowerShell elevada, somente:
+
+```powershell
+Set-Location 'C:\Users\lmpra\projetos\Claude Account Manager DZ23\DZ23-V2'
+pwsh -NoProfile -File .\tools\Invoke-V4HyperVPreflight.ps1
+```
+
+O script apenas consulta `Get-VMHost`, `Get-VM` e `Get-VMSwitch` e grava `artifacts/external-proof/evidence/hyperv-preflight.json`. Ele falha fechado sem elevação e declara explicitamente que não lê credenciais, não toca Claude, não inicia Ollama e não executa ações destrutivas.
+
 Até a etapa 1, EV1–EV12 permanecem `BLOCKED_EXTERNAL`/`NOT_TESTED`. A existência do binário Claude e do cliente Ollama não é prova de viabilidade da inferência externa na interface original.
