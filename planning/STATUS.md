@@ -2,7 +2,7 @@
 
 Data: 2026-12-11
 Estado do projeto: NOT_RELEASE_READY
-Gate atual: G0 BASELINE (parcial) + CI público verde + 54 requisitos VERIFIED pelo Test-Gate; gates N1 ainda pendentes
+Gate atual: G0 BASELINE (parcial) + CI público verde + 57 requisitos VERIFIED pelo Test-Gate; gates N1 ainda pendentes
 
 ## Fonte de verdade
 
@@ -38,6 +38,9 @@ Os documentos V3 também estão na raiz da pasta de trabalho. V3 substitui V1/V2
 - UI-11: exportação de diagnóstico estruturado é sanitizada, possui pré-visualização e exige consentimento antes do salvamento; fixture sensível não aparece no export. Teste focado 2/2 passou em PowerShell 5.1 e PowerShell 7; Test-Gate promoveu no commit `d2c58c8`.
 - LOG-04: identidade do perfil exige confirmação explícita, ignora log antigo e retorna a DESCONHECIDA após reinício até revalidação. Teste focado 1/1 passou em PowerShell 5.1 e PowerShell 7; Test-Gate promoveu no commit `dfbbb59`.
 - UPC-02: mudança de versão executa o smoke VIA-05 antes de liberar múltiplos perfis; smoke falho ou versão desconhecida mantém a abertura bloqueada. Teste focado 1/1 passou em PowerShell 5.1 e PowerShell 7; Test-Gate promoveu no commit `270b49b`.
+- UPC-03: política de atualização documenta canais, fontes e datas, explicita o limite de controle externo e mantém a atualização remota DZ23 indisponível. Teste focado 2/2 passou; Test-Gate promoveu no commit `26ccc58`.
+- INS-04: licença MIT, atribuição ao upstream e aviso de produto não oficial aparecem na documentação, GUI, instalador e pacote. Teste focado 3/3 passou; Test-Gate promoveu no commit `26ccc58`.
+- SEG-06: varredura determinística de segredos cobre repositório e pacote sem registrar valores. Teste focado 2/2 passou; Test-Gate promoveu no commit `26ccc58`.
 
 - Parser PowerShell 5.1: 14 arquivos PowerShell analisados, 0 erros.
 - Pester 3.4.0: 35 aprovados, 0 falhas, 0 ignorados; artefato planning/evidence-v3-current.xml; execução concluída com exit code 0.

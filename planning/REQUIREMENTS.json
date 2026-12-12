@@ -483,7 +483,7 @@
     "level": "N1",
     "type": "A",
     "area": "UPC",
-    "status": "NOT_STARTED"
+    "status": "VERIFIED"
   },
   {
     "id": "UPC-04",
@@ -636,7 +636,7 @@
     "level": "N1",
     "type": "A",
     "area": "INS",
-    "status": "NOT_STARTED"
+    "status": "VERIFIED"
   },
   {
     "id": "INS-05",
@@ -816,7 +816,7 @@
     "level": "N1",
     "type": "A",
     "area": "SEG",
-    "status": "NOT_STARTED"
+    "status": "VERIFIED"
   },
   {
     "id": "QA-01",
