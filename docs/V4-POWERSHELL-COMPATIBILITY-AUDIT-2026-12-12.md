@@ -28,6 +28,8 @@ EVIDENCE: `pwsh -File tests\V4-PowerShellCompatibility.Tests.ps1` -> 4 passed, 0
 
 EVIDENCE: `powershell.exe -File tests\V4-PowerShellCompatibility.Tests.ps1` -> 4 passed, 0 failed.
 
+EVIDENCE: Pester 6.3.0 executado com os três arquivos V4 -> 13 passed, 0 failed, 0 skipped; os helpers de asserção usam escopo global de teste para permanecerem visíveis nos blocos `It` isolados do Pester 6.
+
 EVIDENCE: `pwsh` e `powershell.exe` executaram o validador e pararam em `ADMIN_REQUIRED`, sem erro de binding; a execução elevada automática não criou JSON (`ELEVATED_EXIT=-196608`).
 
 ## Estado
