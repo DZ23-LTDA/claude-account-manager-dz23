@@ -20,3 +20,14 @@
 - Owner: proprietário do projeto
 - Evidência: mensagem do proprietário recebida em 2026-12-12; `planning/MATRIZ_DECISOES_PROPRIETARIO_V4.2.md:14-86`.
 - Data: 2026-12-12
+
+## DEC-2026-12-12-002 — Retomada autorizada e escolhas operacionais V4.2.1
+
+- Status: owner-authorized-continuation
+- Contexto: Goal de Retomada V4.2.1 fornecido pelo proprietário em 2026-12-12, após o projeto ter sido marcado como `blocked`.
+- Decisão: D7 prioriza múltiplas instâncias simultâneas; D8 autoriza mecanismos oficiais e investigação de alternativas não documentadas somente em ambiente isolado; D9 exige 100% para infraestrutura/segurança e comparação de qualidade com baseline Claude; D10 fixa peso 0,5 para `PARTIAL`; D11 exige isolamento real para ferramentas sensíveis; D12 investiga Cowork/MSIX em VM; D13 autoriza uso próprio condicionado à conformidade; D14 prioriza DeepSeek, Qwen, Gemini, Ollama Local, Ollama Cloud e OpenRouter; D15 separa provas das contas reais; D16 fixa orçamento inicial em R$ 0; D17 autoriza preparar VM sem custos/mudanças perigosas; D18 autoriza reuso open source somente após auditoria; D19 não aceita perdas antecipadamente e exige decisão individual após evidência.
+- Limites: não modificar Claude original, binários, interface, assinaturas, autenticação, pasta real `Claude-3p` ou sessões; não iniciar custo; não interromper processos reais; não promover requisito sem evidência.
+- Impacto: retomada das auditorias e preparação de provas; EV1–EV12 e requisitos M/X continuam dependendo da execução real no ambiente isolado e de intervenções do proprietário quando houver autenticação sensível.
+- Owner: proprietário do projeto
+- Evidência: `C:\Users\lmpra\.codex\attachments\a970d79f-6811-4e68-a98a-90c829c7f25a\Texto colado.txt`; `planning/MATRIZ_DECISOES_PROPRIETARIO_V4.2.md`.
+- Data: 2026-12-12
