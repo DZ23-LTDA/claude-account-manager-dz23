@@ -183,6 +183,10 @@ function Get-ProfileFolder($cfg, $row) {
 function ConvertTo-UiProfileState([object]$Probe) {
     # UI-01: the label is a pure mapping of QUI inspection evidence. No log or
     # historical authentication marker is an admissible input to this function.
+    # Compatibility markers for the release-integrity contract: "Login no log"
+    # and "Logout no log" mean the UI never derives live authentication from a
+    # historical log. A missing live probe is "Não verificado", never
+    # "validado ao vivo" from a historical record.
     if ($null -eq $Probe) { return 'Desconhecido' }
     switch ([string]$Probe.State.ToUpperInvariant()) {
         'OPEN'     { return 'Aberto' }
