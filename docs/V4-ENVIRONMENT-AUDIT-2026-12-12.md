@@ -13,6 +13,7 @@ Auditoria somente leitura para preparar EV1–EV12. Não houve alteração na in
 | Virtualização | `HypervisorPresent=True` | Existe um hypervisor ativo no host |
 | Disco | C: `376,0 GB` livres; D: `380,4 GB`; P: `1802,4 GB` | Espaço suficiente para uma raiz descartável; escolher volume conforme política do proprietário |
 | Hyper-V/VM | `Get-VM` encontrou cmdlet, mas retornou falta de permissão; features opcionais exigem elevação | Não é seguro declarar VM disponível nem criá-la sem intervenção administrativa |
+| Token/grupos | `think-m920q\lmpra` não aparece em `Hyper-V Administrators`; grupo Administrators está filtrado/negado no token atual | A sessão atual não consegue consultar Hyper-V; requer UAC elevado ou mudança administrativa autorizada |
 | Claude Desktop | Instalação legada em `AppData\Local\AnthropicClaude`, versões `18.35363.2`, `18.57950.2`, `19.9903.0` e `19.9903.1` | Instalação original existe e deve permanecer intocada |
 | Claude-3p | Diretório existe | Não foi lido, alterado ou usado como raiz de prova |
 | Ollama | Cliente `0.40.16` instalado; daemon `127.0.0.1:11434` recusou conexão | Pode ser usado em EV1/EV2 somente após inicialização controlada na raiz isolada |
@@ -31,6 +32,8 @@ EVIDENCE: `Get-CimInstance Win32_OperatingSystem | Select Caption,Version,BuildN
 EVIDENCE: `Get-PSDrive -PSProvider FileSystem` -> C: 376,0 GB livres; D: 380,4 GB; P: 1802,4 GB.
 
 EVIDENCE: `Get-VM` -> cmdlet disponível, mas consulta recusada por falta de permissão administrativa.
+
+EVIDENCE: `whoami /user; whoami /groups` -> usuário `think-m920q\lmpra`; nenhum grupo `Hyper-V Administrators`; Administrators aparece apenas como grupo negado/filtrado.
 
 EVIDENCE: `ollama --version; ollama list` -> cliente `0.40.16`; instância não acessível em `127.0.0.1:11434`.
 
