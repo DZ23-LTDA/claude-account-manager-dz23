@@ -19,6 +19,7 @@ explícita.
 - catálogo e atribuições são publicados por substituição atômica, sem deixar estado temporário publicado;
 - backup cobre catálogo, atribuições e definições, sem copiar a própria pasta de backups;
 - restore cria rollback fora da raiz restaurada antes de substituir o estado;
+- restore rejeita entradas ZIP absolutas ou com `..` antes de extrair;
 - nenhum segredo é persistido ou “mascarado” para permitir importação;
 - instalação, sincronização externa e recuperação com credenciais continuam fora do escopo
   local até homologação e decisão do proprietário.
