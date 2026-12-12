@@ -24,6 +24,9 @@ function Invoke-AuthorizedInferenceGateway {
         }
         $decision = Test-InferenceEndpointAllowed -Uri $current.AbsoluteUri -AllowList $AllowList -ResolvedAddresses $resolved
         if (-not $decision.allowed) { throw "Inference destination rejected by profile policy: $($decision.reason)" }
+        if ($current.DnsSafeHost -notmatch '^(\d{1,3}\.){3}\d{1,3}$' -and $current.DnsSafeHost -notmatch '^\[[0-9a-fA-F:]+\]$' -and $current.DnsSafeHost -notmatch '^[0-9a-fA-F:]+$') {
+            throw 'Hostname transport requires connection-level DNS pinning; unpinned DNS is denied.'
+        }
         try {
             $response = Invoke-WebRequest -Uri $current.AbsoluteUri -Method $Method -Headers $Headers -Body $Body -UseBasicParsing -MaximumRedirection 0 -TimeoutSec $TimeoutSec
         } catch {
