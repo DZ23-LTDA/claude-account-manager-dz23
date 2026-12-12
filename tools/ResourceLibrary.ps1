@@ -170,6 +170,19 @@ function Restore-ResourceLibrary {
     param([Parameter(Mandatory)][string]$DataRoot,[Parameter(Mandatory)][string]$ArchivePath)
     if (-not (Test-Path -LiteralPath $ArchivePath -PathType Leaf)) { throw 'Resource library backup not found.' }
     $paths = Initialize-ResourceLibrary $DataRoot
+    Add-Type -AssemblyName System.IO.Compression.FileSystem -ErrorAction SilentlyContinue
+    $archive = $null
+    try {
+        $archive = [IO.Compression.ZipFile]::OpenRead($ArchivePath)
+        foreach ($entry in $archive.Entries) {
+            $parts = @($entry.FullName -split '[\\/]')
+            if ([IO.Path]::IsPathRooted($entry.FullName) -or $parts -contains '..' -or $entry.FullName -match '^[\\/]') {
+                throw "Unsafe resource library archive entry: $($entry.FullName)"
+            }
+        }
+    } finally {
+        if ($null -ne $archive) { $archive.Dispose() }
+    }
     $rollback = Join-Path ([IO.Path]::GetFullPath($DataRoot)) ('resource-library-rollback-' + [guid]::NewGuid().ToString('N'))
     Copy-Item -LiteralPath $paths.Root -Destination $rollback -Recurse -Force
     Expand-Archive -LiteralPath $ArchivePath -DestinationPath $paths.Root -Force

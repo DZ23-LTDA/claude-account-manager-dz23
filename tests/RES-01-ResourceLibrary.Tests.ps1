@@ -63,4 +63,19 @@ Describe 'RES-01/02/03/04/05/06 central Skills and MCP library' {
         @($assignments.profiles.'atomic-profile') | Should -Contain 'safe-skill-1.0.0'
         @(Get-ChildItem -LiteralPath $paths.Root -Filter 'assignments.json.tmp-*' -File -ErrorAction SilentlyContinue).Count | Should -Be 0
     }
+
+    It 'rejects archive traversal before extraction' {
+        $archive = Join-Path $script:Root 'unsafe-resource-library.zip'
+        $stream = [IO.File]::Open($archive, [IO.FileMode]::Create)
+        $zip = [IO.Compression.ZipArchive]::new($stream, [IO.Compression.ZipArchiveMode]::Create, $false)
+        try {
+            $entry = $zip.CreateEntry('../outside-resource-library.txt')
+            $writer = [IO.StreamWriter]::new($entry.Open())
+            try { $writer.Write('must not extract') } finally { $writer.Dispose() }
+        } finally {
+            $zip.Dispose(); $stream.Dispose()
+        }
+        { Restore-ResourceLibrary -DataRoot $script:Root -ArchivePath $archive } | Should -Throw '*Unsafe resource library archive entry*'
+        Test-Path -LiteralPath (Join-Path (Split-Path $script:Root -Parent) 'outside-resource-library.txt') | Should -BeFalse
+    }
 }
