@@ -42,7 +42,7 @@
     "level": "N1",
     "type": "A",
     "area": "VIA",
-    "status": "NOT_STARTED"
+    "status": "VERIFIED"
   },
   {
     "id": "VIA-06",
@@ -168,7 +168,7 @@
     "level": "N2",
     "type": "A",
     "area": "QUI",
-    "status": "NOT_STARTED"
+    "status": "VERIFIED"
   },
   {
     "id": "QUI-08",

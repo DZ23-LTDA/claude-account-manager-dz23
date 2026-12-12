@@ -2,7 +2,9 @@
 
 Data: 2026-12-12
 Estado do projeto: NOT_RELEASE_READY
-Gate atual: G0 BASELINE (parcial) + CI público verde + 84 requisitos VERIFIED pelo Test-Gate; gates N1 ainda pendentes
+Gate atual: G0 BASELINE (parcial) + CI público verde + 86 requisitos VERIFIED pelo Test-Gate; gates N1 ainda pendentes
+
+Atualização 2026-12-12: VIA-05 e QUI-07 promovidos pelo Test-Gate. VIA-05 agora bloqueia abertura múltipla e mutações quando o smoke de versão falha; QUI-07 integra Restart Manager para detectar arquivos em uso. A validação não toca processos Claude reais.
 
 Atualização 2026-12-12: UI-06 e UI-10 promovidos pelo Test-Gate após 4/4 testes focados, parser sem erros e PSScriptAnalyzer sem erros. A validação permanece local/TestMode; UI Automation real, DPI, contraste e Narrator continuam fora desta promoção.
 
