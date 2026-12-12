@@ -78,4 +78,13 @@ Describe 'RES-01/02/03/04/05/06 central Skills and MCP library' {
         { Restore-ResourceLibrary -DataRoot $script:Root -ArchivePath $archive } | Should -Throw '*Unsafe resource library archive entry*'
         Test-Path -LiteralPath (Join-Path (Split-Path $script:Root -Parent) 'outside-resource-library.txt') | Should -BeFalse
     }
+
+    It 'fails closed when another library operation holds the exclusive lock' {
+        $paths = Get-ResourceLibraryPaths $script:Root
+        $lockPath = Join-Path $paths.Root 'resource-library.lock'
+        $stream = [IO.File]::Open($lockPath, [IO.FileMode]::OpenOrCreate, [IO.FileAccess]::ReadWrite, [IO.FileShare]::None)
+        try {
+            { Set-ResourceAssignment -DataRoot $script:Root -ProfileId 'busy-profile' -ResourceId 'safe-skill-1.0.0' } | Should -Throw '*busy*'
+        } finally { $stream.Dispose() }
+    }
 }
