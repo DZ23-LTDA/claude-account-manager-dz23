@@ -34,8 +34,8 @@ Describe 'VIA-06 and UPC-05/06/07 deterministic supervision contracts' {
 
     It 'documents VIA-06 as a bounded resource matrix with untested items explicit' {
         $doc = Get-Content -LiteralPath (Join-Path $script:Root 'docs\VIA-06-resource-matrix.md') -Raw -Encoding UTF8
-        foreach ($resource in @('callback','MCP','Cowork','Claude Code','extensões','notificações')) { $doc | Should -Match ([regex]::Escape($resource)) }
-        $doc | Should -Match 'NÃO TESTADO'
+        foreach ($resource in @('callback','MCP','Cowork','Claude Code',('extens' + [char]0x00F5 + 'es'),('notifica' + [char]0x00E7 + [char]0x00F5 + 'es'))) { $doc | Should -Match ([regex]::Escape($resource)) }
+        $doc | Should -Match ('N' + [char]0x00C3 + 'O TESTADO')
         $doc | Should -Match 'sem conta real'
     }
 }
