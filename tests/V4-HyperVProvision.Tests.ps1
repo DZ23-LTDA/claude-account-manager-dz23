@@ -1,5 +1,7 @@
 $ErrorActionPreference = 'Stop'
 
+function global:Assert-V4 { param([bool]$Condition,[string]$Message) if (-not $Condition) { throw $Message } }
+
 Describe 'V4 Hyper-V provisioner safety boundary' {
     BeforeAll {
         $root = Split-Path $PSScriptRoot -Parent
@@ -11,29 +13,29 @@ Describe 'V4 Hyper-V provisioner safety boundary' {
         $tokens = $null
         $errors = $null
         [System.Management.Automation.Language.Parser]::ParseFile($path, [ref]$tokens, [ref]$errors) | Out-Null
-        @($errors).Count | Should -Be 0
-        $text | Should -Match "VMName -cne 'DZ23-V4-EV'"
+        Assert-V4 (@($errors).Count -eq 0) 'Provisioner has parse errors.'
+        Assert-V4 ($text -match "VMName -cne 'DZ23-V4-EV'") 'Dedicated VM name guard is missing.'
     }
 
     It 'requires elevation and refuses real Claude data roots' {
-        $text | Should -Match 'ADMIN_REQUIRED'
-        $text | Should -Match 'VM_ROOT_NOT_ALLOWED'
-        $text | Should -Match 'AnthropicClaude\|Claude-3p'
+        Assert-V4 ($text -match 'ADMIN_REQUIRED') 'Elevation guard is missing.'
+        Assert-V4 ($text -match 'VM_ROOT_NOT_ALLOWED') 'Root safety guard is missing.'
+        Assert-V4 ($text -match 'AnthropicClaude\|Claude-3p') 'Claude data root guard is missing.'
     }
 
     It 'does not contain host reboot, Claude installation, or credential access paths' {
-        $text | Should -Not -Match '(?i)Restart-Computer|shutdown\.exe|Claude-3p\\configLibrary|claude_desktop_config|Get-Credential|password|api[_-]?key'
-        $text | Should -Match 'hostRestarted = \$false'
-        $text | Should -Match 'claudeInstallationTouched = \$false'
+        Assert-V4 ($text -notmatch '(?i)Restart-Computer|shutdown\.exe|Claude-3p\\configLibrary|claude_desktop_config|Get-Credential|password|api[_-]?key') 'Provisioner contains unsafe host/credential access.'
+        Assert-V4 ($text -match 'hostRestarted = \$false') 'Host restart marker is missing.'
+        Assert-V4 ($text -match 'claudeInstallationTouched = \$false') 'Claude mutation marker is missing.'
     }
 
     It 'uses an existing switch and dedicated Generation 2 storage' {
-        $text | Should -Match 'Get-VMSwitch -Name \$SwitchName'
-        $text | Should -Match 'New-VM -Name \$VMName -Generation 2'
-        $text | Should -Match '-NewVHDSizeBytes \$VHDSizeBytes'
-        $text | Should -Match 'Set-VMFirmware -VMName \$VMName -EnableSecureBoot On'
-        $text | Should -Match 'Enable-VMTPM -VMName \$VMName'
-        $text.Contains('if (-not $Apply)') | Should -BeTrue
-        $text.Contains('Checkpoint-VM -Name $VMName') | Should -BeTrue
+        Assert-V4 ($text -match 'Get-VMSwitch -Name \$SwitchName') 'Existing switch check is missing.'
+        Assert-V4 ($text -match 'New-VM -Name \$VMName -Generation 2') 'Generation 2 VM creation is missing.'
+        Assert-V4 ($text -match '-NewVHDSizeBytes \$VHDSizeBytes') 'Dedicated VHD sizing is missing.'
+        Assert-V4 ($text -match 'Set-VMFirmware -VMName \$VMName -EnableSecureBoot On') 'Secure Boot configuration is missing.'
+        Assert-V4 ($text -match 'Enable-VMTPM -VMName \$VMName') 'TPM configuration is missing.'
+        Assert-V4 $text.Contains('if (-not $Apply)') 'Plan gate is missing.'
+        Assert-V4 $text.Contains('Checkpoint-VM -Name $VMName') 'Baseline checkpoint is missing.'
     }
 }

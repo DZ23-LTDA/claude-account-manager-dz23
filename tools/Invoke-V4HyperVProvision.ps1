@@ -1,4 +1,4 @@
-#requires -Version 5.1
+﻿#requires -Version 5.1
 [CmdletBinding(SupportsShouldProcess = $true, ConfirmImpact = 'High')]
 param(
     [Parameter(Mandatory)]
@@ -16,11 +16,14 @@ param(
     [ValidateRange(2, 6)]
     [int]$ProcessorCount = 4,
     [switch]$Apply,
-    [string]$EvidencePath = (Join-Path (Split-Path $PSScriptRoot -Parent) 'artifacts\external-proof\evidence\hyperv-provision.json')
+    [string]$EvidencePath
 )
 
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
+if ([string]::IsNullOrWhiteSpace($EvidencePath)) {
+    $EvidencePath = Join-Path (Split-Path -Parent $PSScriptRoot) 'artifacts\external-proof\evidence\hyperv-provision.json'
+}
 
 function Assert-Administrator {
     $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
@@ -32,7 +35,7 @@ function Assert-Administrator {
 
 function Write-Result([hashtable]$Result) {
     $parent = Split-Path -Parent $EvidencePath
-    New-Item -ItemType Directory -LiteralPath $parent -Force | Out-Null
+    New-Item -ItemType Directory -Path $parent -Force | Out-Null
     $json = $Result | ConvertTo-Json -Depth 8
     [IO.File]::WriteAllText($EvidencePath, $json + [Environment]::NewLine, [Text.UTF8Encoding]::new($false))
     $Result | ConvertTo-Json -Depth 8
@@ -43,7 +46,6 @@ Assert-Administrator
 if ($VMName -cne 'DZ23-V4-EV') { throw 'VM_NAME_NOT_ALLOWED: este provisionador só pode operar na VM DZ23-V4-EV.' }
 $resolvedIso = [IO.Path]::GetFullPath((Resolve-Path -LiteralPath $ISOPath).Path)
 $resolvedRoot = [IO.Path]::GetFullPath($VMRoot).TrimEnd('\')
-$resolvedEvidence = [IO.Path]::GetFullPath($EvidencePath)
 if ($resolvedRoot -match '(?i)(AnthropicClaude|Claude-3p|AppData[\\/]Local)') { throw 'VM_ROOT_NOT_ALLOWED: raiz potencialmente ligada à instalação/dados reais do Claude.' }
 
 $result = [ordered]@{
@@ -110,9 +112,9 @@ try {
         return
     }
     if (-not $PSCmdlet.ShouldProcess($VMName, 'Criar VM dedicada para homologação V4')) { throw 'WHATIF_ONLY: nenhuma alteração foi aplicada.' }
-    New-Item -ItemType Directory -LiteralPath $resolvedRoot -Force | Out-Null
+    New-Item -ItemType Directory -Path $resolvedRoot -Force | Out-Null
     $vhdPath = Join-Path $resolvedRoot ($VMName + '.vhdx')
-    $newVm = New-VM -Name $VMName -Generation 2 -MemoryStartupBytes $MemoryStartupBytes -NewVHDPath $vhdPath -NewVHDSizeBytes $VHDSizeBytes -Path $resolvedRoot -SwitchName $SwitchName
+    New-VM -Name $VMName -Generation 2 -MemoryStartupBytes $MemoryStartupBytes -NewVHDPath $vhdPath -NewVHDSizeBytes $VHDSizeBytes -Path $resolvedRoot -SwitchName $SwitchName | Out-Null
     Set-VMProcessor -VMName $VMName -Count $ProcessorCount
     Set-VMFirmware -VMName $VMName -EnableSecureBoot On -SecureBootTemplate 'MicrosoftWindows'
     if (-not (Get-Command Enable-VMTPM -ErrorAction SilentlyContinue)) { throw 'TPM_CMDLET_UNAVAILABLE: Enable-VMTPM não está disponível.' }
