@@ -1,8 +1,8 @@
 # STATUS — CLAUDE ACCOUNT MANAGER DZ23 V3
 
-Data: 2026-12-11
+Data: 2026-12-12
 Estado do projeto: NOT_RELEASE_READY
-Gate atual: G0 BASELINE (parcial) + CI público verde + 71 requisitos VERIFIED pelo Test-Gate; gates N1 ainda pendentes
+Gate atual: G0 BASELINE (parcial) + CI público verde + 82 requisitos VERIFIED pelo Test-Gate; gates N1 ainda pendentes
 
 ## Fonte de verdade
 
@@ -114,6 +114,7 @@ Os documentos V3 também estão na raiz da pasta de trabalho. V3 substitui V1/V2
 - CI público self-verified após QUI-06 e correção de compatibilidade UTF-8 do QUI-08: run `48864483080`, commit público `014330d`, jobs `powershell` e `pwsh` concluídos com sucesso; 74 testes, parser sem erros e PSScriptAnalyzer sem erros nos dois jobs. Avisos do analyzer permanecem registrados; isso não autoriza release sem os demais gates.
 - CI público self-verified após VIA-07: run `48866865314`, commit público `d8d632c`, jobs `powershell` e `pwsh` concluídos com sucesso; 79 testes, parser sem erros e PSScriptAnalyzer sem erros nos dois jobs. Avisos do analyzer permanecem registrados; isso não autoriza release sem os demais gates.
 - CI público self-verified após BKP-05: run `48873699526`, commit público `4bd9fa7`, jobs `powershell` e `pwsh` concluídos com sucesso; 86 testes, parser sem erros e PSScriptAnalyzer sem erros nos dois jobs. Avisos do Node.js das actions permanecem registrados; isso não autoriza release sem os demais gates.
+- CI público self-verified após integração das fatias offline: run `48923792977`, commit público `564769f`, jobs `powershell` e `pwsh` concluídos com sucesso; Pester, parser e PSScriptAnalyzer verdes. Test-Gate local no commit `ed65876` promoveu VIA-02, UPC-05/06/07, UPD-03/04/05/06/07, INS-05 e SUP-04; 82/104 requisitos VERIFIED, 22 pendentes. Itens externos continuam não promovidos.
 
 ## Observação de atualização do Claude
 
