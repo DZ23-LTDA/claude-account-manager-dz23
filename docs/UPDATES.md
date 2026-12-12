@@ -1,23 +1,41 @@
-# Atualizações / Updates
+# Política de atualizações / Update policy
 
-## Estado atual
+**Data do registro desta política:** 2026-12-11
+**Escopo:** Claude Desktop e Claude Contas DZ23 no Windows.
+**Regra de evidência:** a data acima registra esta política; não é uma data de
+publicação da fonte externa. Nenhuma disponibilidade, versão ou comportamento externo
+foi presumido sem verificação específica.
 
-O canal de atualização remota do Claude Contas está **indisponível** nesta distribuição. A
-CLI falha de forma segura e a GUI mantém o botão desativado. Nenhum script remoto é
-executado, nenhuma instalação é alterada e nenhuma operação local é interrompida.
+## Política por canal
 
-The remote Claude Contas update channel is **unavailable** in this distribution. The CLI
-fails closed and the GUI keeps the update button disabled. No remote script is executed,
-no installation is changed, and no local operation is interrupted.
+| Canal relevante | Fonte oficial de referência | Data da referência | Controle do DZ23 | Política observável |
+|---|---|---|---|---|
+| Microsoft Store / pacote MSIX do Claude Desktop, quando aplicável | [Microsoft Learn — MSIX](https://learn.microsoft.com/windows/msix/) | 2026-12-11 (referência registrada; conteúdo externo não consultado nesta mudança) | **Não controlável pelo DZ23** | O Windows/Store pode administrar o pacote. O DZ23 não chama a Store, não substitui o pacote e não promete impedir uma atualização externa. Após uma mudança observada, o fluxo deve executar o smoke/VIA-05 antes de liberar múltiplos perfis. |
+| Download oficial do Claude Desktop | [Claude — download oficial](https://claude.ai/download) | 2026-12-11 (referência registrada; disponibilidade não verificada nesta mudança) | **Não controlável pelo DZ23** | A página oficial é apenas a referência do canal. O DZ23 não baixa nem instala por ela, não afirma qual mecanismo de atualização a instalação usa e não promete controlar ou reverter uma atualização do Claude. |
+| Instalação legada ou outro pacote local do Claude Desktop | [Claude — download oficial](https://claude.ai/download) | 2026-12-11 (referência registrada; variante não verificada nesta mudança) | **Não controlável pelo DZ23** | A presença de um executável local não prova o canal nem a política de atualização. O DZ23 usa o launcher disponível, detecta mudança de versão quando possível e bloqueia o fluxo dependente de compatibilidade quando o smoke não pode ser validado. |
+| Atualização do próprio Claude Contas DZ23 | [Política local `claude-contas.ps1`](../claude-contas.ps1) e [código-fonte do projeto](https://github.com/DZ23-LTDA/claude-account-manager-dz23) | 2026-12-11 (estado deste commit) | **Controlável somente quando um canal DZ23 assinado for provisionado** | Nesta distribuição o canal remoto DZ23 está **indisponível**. CLI e GUI falham de forma segura; nenhum script remoto é executado e o botão permanece desativado. |
 
-## Procedimento futuro obrigatório
+### Aviso ao usuário
 
-Quando houver um canal DZ23 provisionado, a atualização deverá baixar somente um pacote
-de release publicado, comparar o tamanho e o SHA-256 com o manifesto publicado, validar
-metadados e assinatura conforme a política de release, e só então instalar de modo
-transacional com rollback. Falha de rede, hash divergente, assinatura ausente ou versão
-inválida deve preservar a instalação atual.
+> **Atualização externa não controlável pelo DZ23:** o Claude Desktop pode ser
+> atualizado pelo canal de instalação usado no Windows (por exemplo, Store/MSIX ou
+> distribuição oficial). O DZ23 não controla esse atualizador, não altera o binário e
+> não garante rollback. Se a versão mudar, execute o autoteste/VIA-05 antes de abrir
+> múltiplos perfis. A atualização remota do próprio DZ23 está indisponível nesta
+> distribuição.
 
-Until that channel exists, não use comandos irm, iwr, curl ou iex apontando para scripts
-remotos. Use um pacote local de release e confira os arquivos SHA256SUMS, SBOM.cdx.json e
-PROVENANCE.json antes de distribuir internamente.
+The Claude Desktop updater is **external to and not controllable by DZ23**. DZ23 does
+not replace the binary or promise rollback. If the observed version changes, run the
+smoke/VIA-05 check before opening multiple profiles. The DZ23 remote update channel is
+unavailable in this distribution.
+
+## Limites e procedimento futuro
+
+Não use `irm`, `iwr`, `curl` ou `iex` apontando para scripts remotos. Quando houver um
+canal DZ23 provisionado, a atualização deverá aceitar somente um pacote de release
+publicado, comparar tamanho e SHA-256 com o manifesto, validar metadados e assinatura,
+e instalar transacionalmente com rollback. Falha de rede, hash divergente, assinatura
+ausente ou versão inválida deve preservar a instalação atual.
+
+Até esse canal existir, use um pacote local de release e confira
+`SHA256SUMS`, `SBOM.cdx.json` e `PROVENANCE.json` antes de qualquer distribuição interna.

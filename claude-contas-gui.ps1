@@ -35,6 +35,8 @@ $reader = New-Object System.Xml.XmlNodeReader $xaml
 $Window = [Windows.Markup.XamlReader]::Load($reader)
 $names = 'AccountsGrid','SummaryText','VersionText','RefreshButton','OpenButton','OpenAllButton','CloseButton','LoginButton','AddButton','ImportButton','RenameButton','ReorderButton','RemoveButton','DeleteDataButton','BackupButton','RestoreButton','DiagnoseButton','ExportDiagnosticButton','TestButton','RepairButton','UpdateButton','FooterText'
 foreach ($n in $names) { Set-Variable -Name $n -Value $Window.FindName($n) }
+$UpdateButton.Content = 'Atualização externa: não controlável pelo DZ23'
+$UpdateButton.ToolTip = 'O atualizador do Claude Desktop é externo e não controlável pelo DZ23. A atualização remota do próprio DZ23 está indisponível nesta distribuição.'
 
 $script:BusyProcess = $null
 $script:BusyTimer = New-Object Windows.Threading.DispatcherTimer
