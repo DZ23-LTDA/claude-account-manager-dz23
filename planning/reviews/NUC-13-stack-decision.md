@@ -1,0 +1,25 @@
+# NUC-13 — decisão de stack
+
+Data: 2026-12-12  
+Estado: `PROPOSED`; não aprovado pelo dono.
+
+## Decisão provisória
+
+Manter o legado PowerShell como implementação em uso até existir evidência de que uma
+migração reduz defeitos atribuíveis à linguagem sem degradar distribuição, instalador,
+updater ou a biblioteca de backup. Não iniciar uma migração C#/WPF nesta fatia.
+
+## Medições necessárias antes de aprovar
+
+- defeitos do G1 realmente atribuíveis à linguagem;
+- tamanho do runtime por arquitetura e custo de distribuição;
+- impacto no instalador e no updater;
+- binding mantido para BKP-02 em x64 e ARM64;
+- paridade completa da suíte NUC-10 nas duas implementações;
+- preservação do legado até a paridade e rollback demonstrável.
+
+## Limite e blocker
+
+Não há aprovação do dono, build C#/WPF, binding x64/ARM64 ou suíte de paridade nesta
+fatia. `NUC-13` permanece aberto. Um ADR escrito não é uma aprovação e não autoriza
+alterar a stack ou o instalador.
