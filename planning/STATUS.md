@@ -2,7 +2,7 @@
 
 Data: 2026-12-11
 Estado do projeto: NOT_RELEASE_READY
-Gate atual: G0 BASELINE (parcial) + CI público verde + 52 requisitos VERIFIED pelo Test-Gate; gates N1 ainda pendentes
+Gate atual: G0 BASELINE (parcial) + CI público verde + 53 requisitos VERIFIED pelo Test-Gate; gates N1 ainda pendentes
 
 ## Fonte de verdade
 
@@ -36,6 +36,7 @@ Os documentos V3 também estão na raiz da pasta de trabalho. V3 substitui V1/V2
 - SEG-04: diretórios de dados gerenciados e perfis criados/importados recebem ACL exclusiva do usuário atual; teste focado 2/2 passou em PowerShell 5.1 e PowerShell 7, sem elevação ou processo Claude. Após a falha do CI por ACL herdada em subdiretório, a criação de cada diretório passou a aplicar e verificar a ACL; evidência formal regenerada no commit `10317fd`.
 - LOG-02: fechamento de outras instâncias durante callback exige confirmação e é exclusivamente cooperativo; recusa do processo-fantoche aborta a operação. Teste focado 2/2 passou em PowerShell 5.1 e PowerShell 7; Test-Gate promoveu no commit `d2c58c8`.
 - UI-11: exportação de diagnóstico estruturado é sanitizada, possui pré-visualização e exige consentimento antes do salvamento; fixture sensível não aparece no export. Teste focado 2/2 passou em PowerShell 5.1 e PowerShell 7; Test-Gate promoveu no commit `d2c58c8`.
+- LOG-04: identidade do perfil exige confirmação explícita, ignora log antigo e retorna a DESCONHECIDA após reinício até revalidação. Teste focado 1/1 passou em PowerShell 5.1 e PowerShell 7; Test-Gate promoveu no commit `dfbbb59`.
 
 - Parser PowerShell 5.1: 14 arquivos PowerShell analisados, 0 erros.
 - Pester 3.4.0: 35 aprovados, 0 falhas, 0 ignorados; artefato planning/evidence-v3-current.xml; execução concluída com exit code 0.
