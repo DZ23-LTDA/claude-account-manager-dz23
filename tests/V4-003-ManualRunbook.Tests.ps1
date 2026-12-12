@@ -3,7 +3,7 @@ Describe 'V4-003 manual validation runbook' {
         $root = Split-Path $PSScriptRoot -Parent
         $runbook = Get-Content -LiteralPath (Join-Path $root 'docs\V4-MANUAL-VALIDATION-RUNBOOK.md') -Raw -Encoding UTF8
 
-        foreach ($section in @('## E1', '## E2', '## EV1', '## EV2', '## EV3', '## EV4', '## EV5', '## EV6')) {
+        foreach ($section in @('## E1', '## E2', '## EV1', '## EV2', '## EV3', '## EV4', '## EV5', '## EV6', '## EV7', '## EV8', '## EV9', '## EV10', '## EV11', '## EV12')) {
             $runbook | Should -Match ([regex]::Escape($section))
         }
         $runbook | Should -Match '(?i)credenciais'

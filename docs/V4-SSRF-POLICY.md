@@ -7,6 +7,7 @@
 - exceção explícita para loopback autorizado, como Ollama em `127.0.0.1:11434`;
 - bloqueio de endpoints de metadados, esquemas não HTTP(S), userinfo e destinos privados não autorizados.
 - revalidação opcional de endereços resolvidos, rejeitando IP privado para hostname sem autorização explícita;
+- bloqueio de loopback, IPv4-mapped IPv6, IPv6 link-local e unique-local;
 - validação de cada destino de redirecionamento pela mesma allowlist.
 
 Os testes em `tests/V4-SSRFPolicy.Tests.ps1` cobrem destinos positivos e negativos sem realizar conexões de rede.
