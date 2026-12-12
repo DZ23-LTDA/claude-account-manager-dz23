@@ -19,10 +19,10 @@ do corpo do `It`.
 
 ## Resultado reproduzível
 
-**66/82 requisitos N1 têm cobertura comportamental — 80,5%; 16 permanecem sem
+**67/82 requisitos N1 têm cobertura comportamental — 81,7%; 15 permanecem sem
 cobertura. QA-02 não está completo e não deve ser promovido.**
 
-EVIDENCE: `pwsh -NoProfile -File tools/Test-N1BehaviorCoverage.ps1 -Json` → `n1_count=82`, `covered_count=66`, `missing_count=16`, `pass=false` (`tools/Test-N1BehaviorCoverage.ps1`)
+EVIDENCE: `pwsh -NoProfile -File tools/Test-N1BehaviorCoverage.ps1 -Json` → `n1_count=82`, `covered_count=67`, `missing_count=15`, `pass=false` (`tools/Test-N1BehaviorCoverage.ps1`)
 
 ### IDs cobertos
 
@@ -42,7 +42,7 @@ ao verificador sem transformar testes textuais em comportamento.
 ### IDs sem cobertura comportamental
 
 `VIA-03, VIA-04, VIA-07, LOG-05, QUI-06, QUI-08, NUC-10, NUC-12,
-UPC-04, UPD-01, UI-05, UI-07, SEG-01, QA-01, QA-06, SUP-02`.
+UPC-04, UPD-01, UI-05, UI-07, SEG-01, QA-06, SUP-02`.
 
 ## Limites por requisito não coberto
 
@@ -53,7 +53,7 @@ UPC-04, UPD-01, UI-05, UI-07, SEG-01, QA-01, QA-06, SUP-02`.
 | LOG-05 | `tests/LOG-05.Tests.ps1` verifica matriz `NOT_TESTED` | Google, magic link e SSO exigem validação autorizada; nenhum método foi simulado como sucesso |
 | QUI-06, QUI-08, NUC-12, UPC-04, UPD-01, SEG-01, UI-05, SUP-02 | Testes existentes são revisão de texto, documento, XAML ou workflow | Passar o teste estático não satisfaz QA-02 |
 | NUC-10, UI-07 | Não há arquivo de teste comportamental associado ao ID | Não inferir cobertura a partir de testes de requisitos vizinhos |
-| QA-01 | Não há teste ID-específico que execute o contrato completo no escopo exigido | QualityTools/regras adjacentes não provam, sozinhas, o requisito inteiro |
+| QA-01 | `tests/QA-01-Behavior.Tests.ps1` executa parsing e PSScriptAnalyzer nos fontes PowerShell | O teste local/CI prova o contrato automatizável; homologação externa continua separada |
 | QA-06 | `tests/QA-06.Tests.ps1` confirma que baseline está `NOT_RUN`/`NOT_TESTED` | As 30 amostras frias/quentes e p95 ainda não foram medidas |
 
 ## Verificações executadas
@@ -75,6 +75,8 @@ UPC-04, UPD-01, UI-05, UI-07, SEG-01, QA-01, QA-06, SUP-02`.
 EVIDENCE: `Invoke-Pester -Path tests/QA-02.Tests.ps1 -CI` → 2 testes passaram (`tests/QA-02.Tests.ps1`)
 
 EVIDENCE: `Invoke-Pester -Path tests/QA-03.Tests.ps1 -CI` → 1 teste passou, 0 falhas, 0 skips (`tests/QA-03.Tests.ps1`)
+
+EVIDENCE: `Invoke-Pester -Path tests/QA-01-Behavior.Tests.ps1 -CI` → 1 teste passou, 0 falhas, 0 skips (`tests/QA-01-Behavior.Tests.ps1`)
 
 EVIDENCE: `Invoke-ScriptAnalyzer -Path tools/Test-N1BehaviorCoverage.ps1 -Severity Error` → 0 findings (`tools/Test-N1BehaviorCoverage.ps1`)
 
