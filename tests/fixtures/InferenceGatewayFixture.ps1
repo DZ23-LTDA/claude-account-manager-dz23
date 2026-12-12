@@ -6,6 +6,7 @@ param(
     [Parameter(Mandatory)][ValidateNotNullOrEmpty()][string]$Model,
     [Parameter(Mandatory)][ValidateNotNullOrEmpty()][string]$LogPath,
     [Parameter(Mandatory)][ValidateNotNullOrEmpty()][string]$StopFile,
+    [ValidateRange(0,1000)][int]$MaxRequests = 0,
     [int]$MaxBodyBytes = 1048576
 )
 
@@ -74,7 +75,8 @@ try {
     $listener.Start()
     [IO.File]::AppendAllText($LogPath, (([ordered]@{ utc=[DateTime]::UtcNow.ToString('o'); event='started'; bind='127.0.0.1'; port=$Port; model=$Model } | ConvertTo-Json -Compress) + [Environment]::NewLine), (New-Object Text.UTF8Encoding($false)))
 
-    while (-not (Test-Path -LiteralPath $StopFile -PathType Leaf)) {
+    $requestsHandled = 0
+    while (($MaxRequests -eq 0 -or $requestsHandled -lt $MaxRequests) -and -not (Test-Path -LiteralPath $StopFile -PathType Leaf)) {
         # GetContext is intentionally synchronous here. The fixture is one
         # request at a time and avoids accumulating uncancelled async waits in
         # Windows PowerShell 5.1. The test cleanup wakes it with /health.
@@ -134,6 +136,7 @@ try {
             try { Write-JsonResponse $context $status ([ordered]@{ type='error'; error=[ordered]@{ type='invalid_request_error'; message='Fixture request rejected.' } }) } catch { }
         } finally {
             Write-FixtureLog $status $method $path $modelName $toolCount $bodyBytes $errorType
+            $requestsHandled++
         }
     }
 } finally {
