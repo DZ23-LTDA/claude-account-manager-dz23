@@ -19,32 +19,40 @@ if (-not (Test-Path -LiteralPath $Core)) {
     exit 1
 }
 [xml]$xaml = @'
-<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Claude Contas | DZ23" Height="760" Width="1120" MinHeight="650" MinWidth="960" WindowStartupLocation="CenterScreen" Background="#F4F5F7" FontFamily="Segoe UI">
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:AutomationProperties="http://schemas.microsoft.com/client/2007" Title="Claude Contas | DZ23" Height="760" Width="1120" MinHeight="650" MinWidth="960" WindowStartupLocation="CenterScreen" Background="#F4F5F7" FontFamily="Segoe UI" KeyboardNavigation.TabNavigation="Local" AutomationProperties.Name="Claude Contas — Gerenciador de perfis">
+ <Window.Resources>
+  <Style TargetType="Button"><Setter Property="FocusVisualStyle"><Setter.Value><Style><Setter Property="Control.Template"><Setter.Value><ControlTemplate><Border BorderBrush="#1D4ED8" BorderThickness="3" CornerRadius="3" IsHitTestVisible="False"><AdornedElementPlaceholder/></Border></ControlTemplate></Setter.Value></Setter></Style></Setter.Value></Setter></Style>
+ </Window.Resources>
  <Grid Margin="26"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
   <DockPanel Grid.Row="0" Margin="0,0,0,22"><StackPanel><TextBlock Text="CLAUDE CONTAS" FontSize="12" FontWeight="Bold" Foreground="#D97757"/><TextBlock Text="Gerenciador de perfis" FontSize="29" FontWeight="SemiBold" Foreground="#17191D"/><TextBlock Text="Sessões isoladas, manutenção e cópias de segurança locais." Foreground="#667085" FontSize="13" Margin="0,4,0,0"/></StackPanel><StackPanel DockPanel.Dock="Right" HorizontalAlignment="Right" VerticalAlignment="Center"><TextBlock x:Name="VersionText" Text="DZ23 · Windows" Foreground="#667085" HorizontalAlignment="Right"/><Button x:Name="RefreshButton" Content="Atualizar lista" Padding="14,8" Margin="0,8,0,0" Background="#FFFFFF" BorderBrush="#D8DCE3"/></StackPanel></DockPanel>
   <Border Grid.Row="1" Background="#FFFFFF" BorderBrush="#E1E4EA" BorderThickness="1" CornerRadius="10" Padding="15" Margin="0,0,0,14"><DockPanel><StackPanel><TextBlock Text="Perfis cadastrados" FontSize="16" FontWeight="SemiBold"/><TextBlock x:Name="SummaryText" Text="Carregando perfis..." Foreground="#667085" Margin="0,3,0,0"/></StackPanel><TextBlock DockPanel.Dock="Right" Text="ESTADO REAL INSPECIONADO (QUI)" FontSize="10" FontWeight="Bold" Foreground="#98A2B3" VerticalAlignment="Center"/></DockPanel></Border>
   <Grid Grid.Row="2"><Grid.ColumnDefinitions><ColumnDefinition Width="2.1*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="1*"/></Grid.ColumnDefinitions>
    <Border Grid.Column="0" Background="#FFFFFF" BorderBrush="#E1E4EA" BorderThickness="1" CornerRadius="10" Padding="8"><DataGrid x:Name="AccountsGrid" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True" HeadersVisibility="Column" GridLinesVisibility="None" BorderThickness="0" Background="White" RowHeight="48" SelectionMode="Single"><DataGrid.Columns><DataGridTextColumn Header="#" Binding="{Binding numero}" Width="48"/><DataGridTextColumn Header="PERFIL" Binding="{Binding nome}" Width="*"/><DataGridTextColumn Header="SESSÃO" Binding="{Binding status}" Width="130"/><DataGridTextColumn Header="PROCESSO" Binding="{Binding processo}" Width="105"/><DataGridTextColumn Header="TIPO" Binding="{Binding tipo}" Width="85"/></DataGrid.Columns></DataGrid></Border>
-   <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto"><StackPanel><TextBlock Text="AÇÕES DO PERFIL" FontSize="11" FontWeight="Bold" Foreground="#667085" Margin="2,0,0,10"/><Button x:Name="OpenButton" Content="Abrir perfil" Height="42" Background="#D97757" Foreground="White" BorderThickness="0" FontWeight="SemiBold" Margin="0,0,0,8"/><Button x:Name="OpenAllButton" Content="Abrir todos os perfis" Height="40" Margin="0,0,0,8"/><Button x:Name="CloseButton" Content="Fechar perfil" Height="40" Margin="0,0,0,8"/><Button x:Name="LoginButton" Content="Entrar / autenticar" Height="40" Margin="0,0,0,8"/><Button x:Name="AddButton" Content="Adicionar perfil" Height="40" Margin="0,0,0,8"/><Button x:Name="ImportButton" Content="Importar perfil" Height="40" Margin="0,0,0,8"/><Button x:Name="RenameButton" Content="Renomear perfil" Height="40" Margin="0,0,0,8"/><Button x:Name="ReorderButton" Content="Reordenar perfil" Height="40" Margin="0,0,0,8"/><Button x:Name="RemoveButton" Content="Remover cadastro" Height="40" Margin="0,0,0,8"/><Button x:Name="DeleteDataButton" Content="Excluir dados + backup" Height="40" Margin="0,0,0,8"/><Button x:Name="BackupButton" Content="Criar backup protegido" Height="40" Margin="0,0,0,8"/><Button x:Name="RestoreButton" Content="Restaurar backup protegido" Height="40" Margin="0,0,0,18"/><Separator Margin="0,0,0,14"/><TextBlock Text="MANUTENÇÃO" FontSize="11" FontWeight="Bold" Foreground="#667085" Margin="2,0,0,10"/><Button x:Name="DiagnoseButton" Content="Diagnóstico" Height="38" Margin="0,0,0,7"/><Button x:Name="ExportDiagnosticButton" Content="Exportar diagnóstico sanitizado" Height="38" Margin="0,0,0,7"/><Button x:Name="TestButton" Content="Autoteste" Height="38" Margin="0,0,0,7"/><Button x:Name="RepairButton" Content="Reparar atalhos" Height="38" Margin="0,0,0,7"/><Button x:Name="AboutButton" Content="Sobre / licença" Height="38" Margin="0,0,0,7"/><Button x:Name="UpdateButton" Content="Atualização remota indisponível" Height="38" IsEnabled="False" ToolTip="Atualização remota fica desativada até existir distribuição DZ23 com assinatura e manifesto confiável."/></StackPanel></ScrollViewer>
+   <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto" KeyboardNavigation.TabNavigation="Local"><StackPanel><TextBlock Text="AÇÕES DO PERFIL" FontSize="11" FontWeight="Bold" Foreground="#667085" Margin="2,0,0,10"/><Button x:Name="OpenButton" AutomationProperties.Name="Abrir perfil" Content="Abrir perfil" Height="42" Background="#D97757" Foreground="White" BorderThickness="0" FontWeight="SemiBold" Margin="0,0,0,8"/><Button x:Name="OpenAllButton" AutomationProperties.Name="Abrir todos os perfis" Content="Abrir todos os perfis" Height="40" Margin="0,0,0,8"/><Button x:Name="CloseButton" AutomationProperties.Name="Fechar perfil" Content="Fechar perfil" Height="40" Margin="0,0,0,8"/><Button x:Name="LoginButton" AutomationProperties.Name="Entrar ou autenticar" Content="Entrar / autenticar" Height="40" Margin="0,0,0,8"/><Button x:Name="AddButton" AutomationProperties.Name="Adicionar perfil" Content="Adicionar perfil" Height="40" Margin="0,0,0,8"/><Button x:Name="ImportButton" AutomationProperties.Name="Importar perfil" Content="Importar perfil" Height="40" Margin="0,0,0,8"/><Button x:Name="RenameButton" AutomationProperties.Name="Renomear perfil" Content="Renomear perfil" Height="40" Margin="0,0,0,8"/><Button x:Name="ReorderButton" AutomationProperties.Name="Reordenar perfil" Content="Reordenar perfil" Height="40" Margin="0,0,0,8"/><Button x:Name="RemoveButton" AutomationProperties.Name="Remover cadastro" Content="Remover cadastro" Height="40" Margin="0,0,0,8"/><Button x:Name="DeleteDataButton" AutomationProperties.Name="Excluir dados e backup" Content="Excluir dados + backup" Height="40" Margin="0,0,0,8"/><Button x:Name="BackupButton" AutomationProperties.Name="Criar backup protegido" Content="Criar backup protegido" Height="40" Margin="0,0,0,8"/><Button x:Name="RestoreButton" AutomationProperties.Name="Restaurar backup protegido" Content="Restaurar backup protegido" Height="40" Margin="0,0,0,18"/><Separator Margin="0,0,0,14"/><TextBlock Text="MANUTENÇÃO" FontSize="11" FontWeight="Bold" Foreground="#667085" Margin="2,0,0,10"/><Button x:Name="DiagnoseButton" Content="Diagnóstico" Height="38" Margin="0,0,0,7"/><Button x:Name="ExportDiagnosticButton" Content="Exportar diagnóstico sanitizado" Height="38" Margin="0,0,0,7"/><Button x:Name="TestButton" Content="Autoteste" Height="38" Margin="0,0,0,7"/><Button x:Name="RepairButton" Content="Reparar atalhos" Height="38" Margin="0,0,0,7"/><Button x:Name="AboutButton" Content="Sobre / licença" Height="38" Margin="0,0,0,7"/><Button x:Name="UpdateButton" Content="Atualização remota indisponível" Height="38" IsEnabled="False" ToolTip="Atualização remota fica desativada até existir distribuição DZ23 com assinatura e manifesto confiável."/></StackPanel></ScrollViewer>
   </Grid>
-  <DockPanel Grid.Row="3" Margin="0,15,0,0"><TextBlock x:Name="FooterText" Text="Estado derivado da inspeção QUI; autenticação não é inferida por log antigo. Backups contêm dados sensíveis." Foreground="#667085" FontSize="11"/><TextBlock DockPanel.Dock="Right" Text="DZ23 · 2.5.0" FontWeight="Bold" Foreground="#D97757"/></DockPanel>
+  <DockPanel Grid.Row="3" Margin="0,15,0,0"><StackPanel><TextBlock x:Name="FooterText" Text="Estado derivado da inspeção QUI; autenticação não é inferida por log antigo. Backups contêm dados sensíveis." Foreground="#667085" FontSize="11"/><StackPanel Orientation="Horizontal" Margin="0,6,0,0"><ProgressBar x:Name="OperationProgress" Width="180" Height="8" IsIndeterminate="False" IsTabStop="False" AutomationProperties.Name="Progresso da operação"/><TextBlock x:Name="OperationStatus" Text="Pronto" Margin="8,0,0,0" Foreground="#667085" AutomationProperties.LiveSetting="Polite"/><Button x:Name="CancelButton" Content="Cancelar operação" Margin="12,0,0,0" Padding="10,3" Visibility="Collapsed" AutomationProperties.Name="Cancelar operação"/></StackPanel></StackPanel><TextBlock DockPanel.Dock="Right" Text="DZ23 · 2.5.0" FontWeight="Bold" Foreground="#D97757"/></DockPanel>
  </Grid>
 </Window>
 '@
 $reader = New-Object System.Xml.XmlNodeReader $xaml
 $Window = [Windows.Markup.XamlReader]::Load($reader)
-$names = 'AccountsGrid','SummaryText','VersionText','RefreshButton','OpenButton','OpenAllButton','CloseButton','LoginButton','AddButton','ImportButton','RenameButton','ReorderButton','RemoveButton','DeleteDataButton','BackupButton','RestoreButton','DiagnoseButton','ExportDiagnosticButton','TestButton','RepairButton','AboutButton','UpdateButton','FooterText'
+$names = 'AccountsGrid','SummaryText','VersionText','RefreshButton','OpenButton','OpenAllButton','CloseButton','LoginButton','AddButton','ImportButton','RenameButton','ReorderButton','RemoveButton','DeleteDataButton','BackupButton','RestoreButton','DiagnoseButton','ExportDiagnosticButton','TestButton','RepairButton','AboutButton','UpdateButton','FooterText','OperationProgress','OperationStatus','CancelButton'
 foreach ($n in $names) { Set-Variable -Name $n -Value $Window.FindName($n) }
 $UpdateButton.Content = 'Atualização externa: não controlável pelo DZ23'
 $UpdateButton.ToolTip = 'O atualizador do Claude Desktop é externo e não controlável pelo DZ23. A atualização remota do próprio DZ23 está indisponível nesta distribuição.'
 
 $script:BusyProcess = $null
+$script:CancelRequested = $false
 $script:BusyTimer = New-Object Windows.Threading.DispatcherTimer
 $script:BusyTimer.Interval = [TimeSpan]::FromMilliseconds(500)
 $script:ActionButtons = @($OpenButton,$OpenAllButton,$CloseButton,$LoginButton,$AddButton,$ImportButton,$RenameButton,$ReorderButton,$RemoveButton,$DeleteDataButton,$BackupButton,$RestoreButton,$DiagnoseButton,$ExportDiagnosticButton,$TestButton,$RepairButton,$AboutButton,$RefreshButton)
 
 function Set-Busy([bool]$busy, [string]$message = '') {
     foreach ($button in $script:ActionButtons) { $button.IsEnabled = -not $busy }
+    $CancelButton.Visibility = if ($busy) { 'Visible' } else { 'Collapsed' }
+    $OperationProgress.IsIndeterminate = $busy
+    $OperationProgress.Value = 0
+    $OperationStatus.Text = if ($busy) { 'Em andamento; aguarde ou cancele com segurança.' } else { 'Pronto' }
     if ($message) { $FooterText.Text = $message }
 }
 function Get-UiActionDefinitions {
@@ -105,6 +113,7 @@ function Start-Action([string[]]$ArgsText, [string]$Message) {
         return $false
     }
     try {
+        $script:CancelRequested = $false
         Set-Busy $true $Message
         $script:BusyProcess = Invoke-Core $ArgsText
         $script:BusyTimer.Start()
@@ -114,6 +123,31 @@ function Start-Action([string[]]$ArgsText, [string]$Message) {
         [System.Windows.MessageBox]::Show($_.Exception.Message,'Claude Contas','OK','Error') | Out-Null
         return $false
     }
+}
+function Request-ActionCancellation {
+    if (-not $script:BusyProcess -or $script:BusyProcess.HasExited) {
+        $OperationStatus.Text = 'Nenhuma operação em andamento.'
+        return $false
+    }
+    $script:CancelRequested = $true
+    $OperationStatus.Text = 'Cancelamento solicitado; aguardando encerramento seguro...'
+    try {
+        if (-not $script:BusyProcess.CloseMainWindow()) {
+            $OperationStatus.Text = 'O processo não aceitou cancelamento seguro; a operação continua.'
+            $script:CancelRequested = $false
+            return $false
+        }
+        return $true
+    } catch {
+        $OperationStatus.Text = 'Não foi possível solicitar cancelamento seguro: ' + $_.Exception.Message
+        $script:CancelRequested = $false
+        return $false
+    }
+}
+function Get-UiProcessOutcome([int]$ExitCode, [bool]$CancellationRequested) {
+    if ($CancellationRequested) { return [pscustomobject]@{ State = 'CANCELLED'; Message = 'Operação cancelada com segurança; nenhum encerramento forçado foi usado.' } }
+    if ($ExitCode -eq 0) { return [pscustomobject]@{ State = 'SUCCEEDED'; Message = 'Operação concluída. A lista foi atualizada.' } }
+    return [pscustomobject]@{ State = 'ERROR'; Message = ('A operação terminou com erro (código ' + $ExitCode + '). Nenhuma nova mutação foi iniciada. Atualize a lista e tente novamente após revisar o motivo.') }
 }
 function Show-AboutDialog {
     $dialog = New-Object Windows.Window
@@ -203,15 +237,17 @@ $script:BusyTimer.Add_Tick({
             $script:BusyProcess.Dispose()
             $script:BusyProcess = $null
         }
-        if ($exitCode -eq 0) {
-            Set-Busy $false 'Operação concluída. A lista foi atualizada.'
-        } else {
-            Set-Busy $false ('A operação terminou com erro (código ' + $exitCode + '). Consulte a janela PowerShell e o log local.')
-            [System.Windows.MessageBox]::Show(('A operação falhou (código ' + $exitCode + '). Consulte a saída do PowerShell e o arquivo claude-contas.log.'),'Claude Contas','OK','Warning') | Out-Null
+        $outcome = Get-UiProcessOutcome $exitCode $script:CancelRequested
+        Set-Busy $false $outcome.Message
+        $OperationStatus.Text = $outcome.State
+        if ($outcome.State -eq 'ERROR') {
+            [System.Windows.MessageBox]::Show($outcome.Message,'Claude Contas','OK','Warning') | Out-Null
         }
+        $script:CancelRequested = $false
         Refresh-Accounts
     }
 })
+$CancelButton.Add_Click({ [void](Request-ActionCancellation) })
 function Get-Selected { return $AccountsGrid.SelectedItem }
 function Test-UnderManagedRoot([string]$candidate) {
     if (-not $UsingDataRoot) { return $true }
