@@ -697,6 +697,115 @@ function Get-DefaultInstance {
     Get-MainProcesses | Where-Object { $_.CommandLine -notmatch '--user-data-dir' }
 }
 
+function Ensure-RestartManagerNativeType {
+    if ('DZ23.RestartManagerNative' -as [type]) { return }
+    Add-Type -TypeDefinition @'
+using System;
+using System.Text;
+using System.Runtime.InteropServices;
+
+namespace DZ23 {
+    public static class RestartManagerNative {
+        public const int ERROR_MORE_DATA = 234;
+
+        [StructLayout(LayoutKind.Sequential)]
+        public struct RM_UNIQUE_PROCESS {
+            public int dwProcessId;
+            public System.Runtime.InteropServices.ComTypes.FILETIME ProcessStartTime;
+        }
+
+        public enum RM_APP_TYPE : uint {
+            RmUnknownApp = 0,
+            RmMainWindow = 1,
+            RmOtherWindow = 2,
+            RmService = 3,
+            RmExplorer = 4,
+            RmConsole = 5,
+            RmCritical = 1000
+        }
+
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+        public struct RM_PROCESS_INFO {
+            public RM_UNIQUE_PROCESS Process;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 256)] public string strAppName;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 64)] public string strServiceShortName;
+            public RM_APP_TYPE ApplicationType;
+            public uint AppStatus;
+            public uint TSSessionId;
+            [MarshalAs(UnmanagedType.Bool)] public bool bRestartable;
+        }
+
+        [DllImport("rstrtmgr.dll", CharSet = CharSet.Unicode)]
+        public static extern int RmStartSession(out uint pSessionHandle, int dwSessionFlags, StringBuilder strSessionKey);
+
+        [DllImport("rstrtmgr.dll")]
+        public static extern int RmEndSession(uint dwSessionHandle);
+
+        [DllImport("rstrtmgr.dll", CharSet = CharSet.Unicode)]
+        public static extern int RmRegisterResources(
+            uint dwSessionHandle,
+            uint nFiles,
+            [MarshalAs(UnmanagedType.LPArray, ArraySubType = UnmanagedType.LPWStr)] string[] rgsFileNames,
+            uint nApplications,
+            RM_UNIQUE_PROCESS[] rgApplications,
+            uint nServices,
+            [MarshalAs(UnmanagedType.LPArray, ArraySubType = UnmanagedType.LPWStr)] string[] rgsServiceNames);
+
+        [DllImport("rstrtmgr.dll")]
+        public static extern int RmGetList(
+            uint dwSessionHandle,
+            out uint pnProcInfoNeeded,
+            ref uint pnProcInfo,
+            [In, Out] RM_PROCESS_INFO[] rgAffectedApps,
+            out uint lpdwRebootReasons);
+    }
+}
+'@ -ErrorAction Stop
+}
+
+function Get-RestartManagerOwners([string[]]$Paths) {
+    if ([Environment]::OSVersion.Platform -ne [PlatformID]::Win32NT) { return @() }
+    $files = @($Paths | Where-Object { -not [string]::IsNullOrWhiteSpace([string]$_) } | ForEach-Object {
+        $full = [IO.Path]::GetFullPath([string]$_)
+        if (Test-Path -LiteralPath $full -PathType Leaf) { $full }
+    } | Select-Object -Unique)
+    if ($files.Count -eq 0) { return @() }
+
+    Ensure-RestartManagerNativeType
+    $session = [uint32]0
+    $key = New-Object Text.StringBuilder 33
+    $status = [DZ23.RestartManagerNative]::RmStartSession([ref]$session, 0, $key)
+    if ($status -ne 0) { throw "Restart Manager RmStartSession failed with code $status." }
+    try {
+        $status = [DZ23.RestartManagerNative]::RmRegisterResources($session, [uint32]$files.Count, [string[]]$files, 0, $null, 0, $null)
+        if ($status -ne 0) { throw "Restart Manager RmRegisterResources failed with code $status." }
+
+        [uint32]$needed = 0
+        [uint32]$count = 0
+        [uint32]$reasons = 0
+        $status = [DZ23.RestartManagerNative]::RmGetList($session, [ref]$needed, [ref]$count, $null, [ref]$reasons)
+        if ($status -eq 0 -and $needed -eq 0) { return @() }
+        if ($status -ne [DZ23.RestartManagerNative]::ERROR_MORE_DATA) { throw "Restart Manager RmGetList failed with code $status." }
+
+        $count = $needed
+        $records = New-Object 'DZ23.RestartManagerNative+RM_PROCESS_INFO[]' $count
+        $status = [DZ23.RestartManagerNative]::RmGetList($session, [ref]$needed, [ref]$count, $records, [ref]$reasons)
+        if ($status -ne 0) { throw "Restart Manager RmGetList failed with code $status." }
+        return @($records | ForEach-Object {
+            [pscustomobject]@{
+                ProcessId = [int]$_.Process.dwProcessId
+                ApplicationName = [string]$_.strAppName
+                ServiceName = [string]$_.strServiceShortName
+                ApplicationType = [string]$_.ApplicationType
+                Restartable = [bool]$_.bRestartable
+                RebootReasons = [uint32]$reasons
+            }
+        })
+    } finally {
+        [void][DZ23.RestartManagerNative]::RmEndSession($session)
+    }
+}
+
 function Get-TestLaunches {
     $path = Join-Path $Base 'test-launches.json'
     if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { return @() }
@@ -1099,9 +1208,16 @@ function Get-ProfileFolderByName([string]$nome) {
 
 function Assert-ProfileClosed([string]$folder) {
     if ($TestMode) { return }
+    if (-not (Test-Path -LiteralPath $folder -PathType Container)) { return }
     $running = @(Get-DesktopProcesses)
     if ($running.Count -gt 0) {
         throw (T 'Feche esta instância do Claude antes de fazer backup ou restauração. Use Sair no ícone perto do relógio.' 'Close this Claude instance before backup or restore. Use Quit from the tray icon.')
+    }
+    $resourceFiles = @(Get-ChildItem -LiteralPath $folder -File -Force -Recurse -ErrorAction Stop | ForEach-Object FullName)
+    $restartOwners = @(Get-RestartManagerOwners $resourceFiles)
+    if ($restartOwners.Count -gt 0) {
+        $owners = ($restartOwners | ForEach-Object { "#$($_.ProcessId) $($_.ApplicationName)" }) -join '; '
+        throw (T "Operação bloqueada: o Restart Manager detectou recursos em uso ($owners). Feche os aplicativos envolvidos e tente novamente." "Operation blocked: Restart Manager detected resources in use ($owners). Close the affected applications and retry.")
     }
 }
 
@@ -1804,6 +1920,7 @@ function Backup-Profile([string]$nome) {
 }
 
 function Restore-Profile([string]$nome, [string]$archivePath) {
+    Assert-VersionCompatibilityForMutation
     $lifecycleLock = Enter-ExclusiveFileLock (Join-Path (Join-Path $Base 'locks') 'lifecycle.lock') 'operação de perfil'
     try {
     if ([string]::IsNullOrWhiteSpace($archivePath) -or -not (Test-Path -LiteralPath $archivePath -PathType Leaf)) {
@@ -2196,6 +2313,13 @@ function Invoke-VersionCompatibilityGate([switch]$Quiet) {
     return $true
 }
 
+function Assert-VersionCompatibilityForMutation {
+    if (-not (Invoke-VersionCompatibilityGate -Quiet)) {
+        throw (T 'Operação bloqueada: a versão do Claude não foi aprovada pelo smoke VIA-05. Código de bloqueio: 1.' 'Operation blocked: the Claude version was not approved by the VIA-05 smoke. Block code: 1.')
+    }
+    return $true
+}
+
 # What the scheduled task runs: quiet, no windows, balloon only when it matters.
 function Invoke-Manutencao {
     Write-Log 'manutencao: inicio'
@@ -2566,6 +2690,7 @@ function Invoke-Importar([string]$nome, [string]$pastaExistente) {
 }
 
 function Invoke-ExcluirDados([string]$nome) {
+    Assert-VersionCompatibilityForMutation
     if (-not $ConfirmarExclusao) {
         throw (T 'A exclusão exige -ConfirmarExclusao explícito.' 'Deletion requires explicit -ConfirmarExclusao.')
     }
@@ -2610,6 +2735,7 @@ function Invoke-ExcluirDados([string]$nome) {
 }
 
 function Invoke-Remover([string]$nome) {
+    Assert-VersionCompatibilityForMutation
     $lifecycleLock = Enter-ExclusiveFileLock (Join-Path (Join-Path $Base 'locks') 'lifecycle.lock') 'operação de perfil'
     try {
     $cfg = Get-Config
