@@ -5,8 +5,8 @@
 **Um perfil independente por conta, com atalho e ícone próprios. As instâncias podem ficar abertas lado a lado quando a versão do Claude Desktop mantém suporte ao parâmetro usado.****
 
 ![Plataforma: Windows](https://img.shields.io/badge/plataforma-Windows%2010%20%7C%2011-0078D6?logo=windows&logoColor=white)
-![Versão](https://img.shields.io/badge/vers%C3%A3o-2.4.1-blue)
-![Validação](https://img.shields.io/badge/valida%C3%A7%C3%A3o-Windows%20pendente-orange)
+![Versão](https://img.shields.io/badge/vers%C3%A3o-2.5.0-blue)
+![Validação](https://img.shields.io/badge/valida%C3%A7%C3%A3o-fixtures%20verificadas%20%7C%20externa%20pendente-orange)
 ![Não oficial](https://img.shields.io/badge/Anthropic-n%C3%A3o%20oficial-lightgrey)
 ![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-green)
 

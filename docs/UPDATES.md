@@ -39,3 +39,18 @@ ausente ou versão inválida deve preservar a instalação atual.
 
 Até esse canal existir, use um pacote local de release e confira
 `SHA256SUMS`, `SBOM.cdx.json` e `PROVENANCE.json` antes de qualquer distribuição interna.
+
+## Estado de implementação do canal DZ23
+
+O núcleo offline de atualização já implementa e testa:
+
+- manifesto `DZ23-UPDATE-1` com canal, versão monotônica, validade e `keyId`;
+- rejeição de downgrade, expiração, chave revogada, caminhos inseguros e artefatos duplicados;
+- validação de tamanho, SHA-256 e política Authenticode;
+- staging, health check pré-troca, troca atômica e rollback pós-troca;
+- bloqueio de marcadores de chave de teste no código de produção.
+
+O canal remoto permanece desativado até existir um pacote de produção publicado pela
+DZ23, uma chave pública confiável embutida no produto, assinatura verificável e
+artefatos `SHA256SUMS`, `SBOM.cdx.json` e `PROVENANCE.json`. Os testes offline não
+promovem automaticamente o canal nem provam a existência de uma release assinada.

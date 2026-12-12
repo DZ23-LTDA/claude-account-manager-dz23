@@ -5,8 +5,8 @@
 **One independent profile per account, each with its own shortcut and icon. Instances can run side by side when the installed Claude Desktop version continues to support the required command-line option.**
 
 ![Platform: Windows](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D6?logo=windows&logoColor=white)
-![Version](https://img.shields.io/badge/version-2.4.1-blue)
-![Validation](https://img.shields.io/badge/validation-Windows%20pending-orange)
+![Version](https://img.shields.io/badge/version-2.5.0-blue)
+![Validation](https://img.shields.io/badge/validation-fixtures%20verified%20%7C%20external%20pending-orange)
 ![Unofficial](https://img.shields.io/badge/Anthropic-unofficial-lightgrey)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
