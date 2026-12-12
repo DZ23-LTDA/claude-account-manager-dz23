@@ -23,18 +23,27 @@ resultado de homologação nem autorização para alterar o Claude Desktop.
 5. Anthropic documenta Claude em Amazon Bedrock com várias ferramentas, mas também enumera
    diferenças: agent infrastructure/MCP connector e browser/computer-use toolsets não devem ser
    assumidos como equivalentes. Fonte: [Claude on Amazon Bedrock](https://docs.anthropic.com/en/api/claude-on-amazon-bedrock).
+6. A documentação atual da Anthropic também descreve o **Claude Desktop on third-party (3P)**:
+   a aplicação pode rotear a inferência para um provedor configurado, incluindo um gateway LLM
+   próprio, e pode coexistir com a experiência Enterprise durante uma migração. Isso confirma
+   a existência de um mecanismo oficial de terceiros, mas não confirma suporte para a instalação
+   legada deste computador, nem que qualquer modelo arbitrário seja aceito. Fontes: [Move from
+   Claude Enterprise to Claude Desktop on a cloud provider](https://support.claude.com/en/articles/18426225-move-from-claude-enterprise-to-claude-desktop-on-a-cloud-provider),
+   [Compare cloud providers](https://support.claude.com/en/articles/18466110-compare-cloud-providers)
+   e [Built-in browser now available on third-party](https://claude.com/changelog/desktop-3p-built-in-browser).
 
 ## Decisão provisória
 
-Há viabilidade oficial para ampliar Skills/MCPs por extensões/conectores e para configurar
-provedores de terceiros em superfícies compatíveis do Claude Code. Não há evidência, nesta
-consulta, de um mecanismo oficial para substituir o modelo de inferência dentro da interface
-original do Claude Desktop autenticado por DeepSeek, Qwen ou Gemini. Portanto essa célula fica
-`BLOCKED_BY_EXTERNAL_DEPENDENCY`/`NOT_TESTED`, não `ADAPTED`.
+Há viabilidade oficial documentada para o Claude Desktop on 3P com provedor/gateway configurado,
+além das extensões/conectores MCP. Isso corrige a conclusão anterior de que não havia mecanismo
+oficial. Ainda não há prova local de que a instalação legada e a versão em execução deste
+computador exponham o modo 3P, nem de que DeepSeek, Qwen, Gemini ou Ollama cumpram o contrato
+exigido pelo gateway. As células de uso real permanecem `BLOCKED_BY_EXTERNAL_DEPENDENCY`/
+`NOT_TESTED`, não `ADAPTED`, até EV1–EV6 autorizados e reproduzidos.
 
 O próximo experimento autorizado é inventariar uma instalação real e comparar, por perfil, as
 superfícies oficiais disponíveis. Nenhuma configuração real, credencial ou processo do usuário
 foi tocado nesta auditoria.
 
-EVIDENCE: fontes oficiais acima -> MCP/desktop extensions e limites de third-party providers
-documentados; prova de paridade dentro da UI original ainda ausente.
+EVIDENCE: fontes oficiais acima -> Claude Desktop on 3P/gateway e limites documentados; prova de
+viabilidade/paridade nesta instalação e com os modelos-alvo ainda ausente.
