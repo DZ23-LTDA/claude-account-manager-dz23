@@ -11,7 +11,7 @@ BeforeAll {
     }
 }
 
-Describe 'Restore journal recovery' {
+Describe 'NUC-06 restore journal recovery' {
     It 'restores the rollback after a crash during swapping' {
         $base = Join-Path $env:TEMP ('dz23-journal-test-' + [guid]::NewGuid().ToString('N'))
         $script:Base = $base

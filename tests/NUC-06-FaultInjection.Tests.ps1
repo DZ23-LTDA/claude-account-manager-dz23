@@ -86,7 +86,7 @@ BeforeAll {
     }
 }
 
-Describe 'Restore journal fault injection and restart recovery' {
+Describe 'NUC-06 restore journal fault injection and restart recovery' {
     It 'recovers a crash in PREPARED by removing a partial stage' {
         $scenario = New-FaultJournalScenario 'PREPARED'
         try {
