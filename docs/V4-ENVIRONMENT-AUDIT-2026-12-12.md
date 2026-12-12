@@ -17,6 +17,8 @@ Auditoria somente leitura para preparar EV1–EV12. Não houve alteração na in
 | Claude-3p | Diretório existe | Não foi lido, alterado ou usado como raiz de prova |
 | Ollama | Cliente `0.40.16` instalado; daemon `127.0.0.1:11434` recusou conexão | Pode ser usado em EV1/EV2 somente após inicialização controlada na raiz isolada |
 | Docker | CLI instalada; daemon Linux indisponível | Não usar Docker como premissa da primeira prova |
+| Hyper-V services | `vmms` e `vmcompute` em execução; `hns` em execução; Docker service parado | O host tem serviços de virtualização ativos, mas a enumeração/criação ainda exige elevação |
+| Windows Sandbox/WSL | `WindowsSandbox.exe` não encontrado; `wsl.exe` presente, distribuição padrão Docker Desktop | WSL não substitui a VM Windows necessária para a prova do Claude Desktop |
 | Processos | Nenhum processo Claude/Ollama observado na consulta | Não há sessão detectada para preservar nessa checagem; isso não prova ausência histórica |
 
 ## Comandos e evidências
@@ -32,6 +34,8 @@ EVIDENCE: `Get-VM` -> cmdlet disponível, mas consulta recusada por falta de per
 EVIDENCE: `ollama --version; ollama list` -> cliente `0.40.16`; instância não acessível em `127.0.0.1:11434`.
 
 EVIDENCE: `docker info` -> daemon Docker indisponível; nenhum container ou imagem foi iniciado.
+
+EVIDENCE: `Get-Service vmms,vmcompute,hns,com.docker.service; Test-Path C:\Windows\System32\WindowsSandbox.exe; Test-Path C:\Windows\System32\wsl.exe` -> serviços Hyper-V/HNS ativos, Windows Sandbox ausente e WSL presente.
 
 EVIDENCE: busca somente por nomes/tamanho em `AppData\Local\AnthropicClaude` e `AppData\Local\Claude-3p` -> binários encontrados; nenhum conteúdo de sessão ou credencial foi lido.
 
