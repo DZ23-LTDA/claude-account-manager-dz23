@@ -1,7 +1,8 @@
 # NUC-13 — decisão de stack
 
 Data: 2026-12-12  
-Estado: `PROPOSED`; não aprovado pelo dono.
+Estado: `N1-ACCEPTED / N2-PROPOSED`; a autorização do Adendo Executivo V3.1 cobre a manutenção
+PowerShell/WPF no N1, mas não aprova migração nem fecha o requisito N2.
 
 ## Decisão provisória
 
@@ -20,6 +21,6 @@ updater ou a biblioteca de backup. Não iniciar uma migração C#/WPF nesta fati
 
 ## Limite e blocker
 
-Não há aprovação do dono, build C#/WPF, binding x64/ARM64 ou suíte de paridade nesta
-fatia. `NUC-13` permanece aberto. Um ADR escrito não é uma aprovação e não autoriza
-alterar a stack ou o instalador.
+Não há build C#/WPF, binding x64/ARM64 ou suíte de paridade nesta fatia. `NUC-13` permanece
+aberto para o aceite N2. O ADR aprovado para N1 não autoriza alterar a stack N2 nem o
+instalador.
