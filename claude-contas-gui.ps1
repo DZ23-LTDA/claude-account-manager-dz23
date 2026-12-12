@@ -16,6 +16,8 @@ $Core = Join-Path $Base 'claude-contas.ps1'
 $Config = Join-Path $Base 'contas.json'
 $BackupRoot = Join-Path $Base 'backups'
 $MainProfile = if ($UsingDataRoot) { Join-Path $Base 'principal' } else { Join-Path $env:LOCALAPPDATA 'Claude' }
+$ResourceLibraryTool = Join-Path $PSScriptRoot 'tools\ResourceLibrary.ps1'
+if (Test-Path -LiteralPath $ResourceLibraryTool -PathType Leaf) { . $ResourceLibraryTool }
 if (-not (Test-Path -LiteralPath $BackupRoot)) { New-Item -ItemType Directory -Path $BackupRoot -Force | Out-Null }
 if (-not (Test-Path -LiteralPath $Core)) {
     [System.Windows.MessageBox]::Show((Get-UiText CoreMissing),(Get-UiText AppTitle)) | Out-Null
@@ -28,7 +30,7 @@ if (-not (Test-Path -LiteralPath $Core)) {
  </Window.Resources>
  <Grid Margin="26"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
   <DockPanel Grid.Row="0" Margin="0,0,0,18"><StackPanel><TextBlock x:Name="AppTitleText" Text="" FontSize="12" FontWeight="Bold" Foreground="#D97757"/><TextBlock x:Name="SubtitleText" Text="" FontSize="29" FontWeight="SemiBold" Foreground="#17191D"/><TextBlock x:Name="DescriptionText" Text="" Foreground="#667085" FontSize="13" Margin="0,4,0,0"/></StackPanel><StackPanel DockPanel.Dock="Right" HorizontalAlignment="Right" VerticalAlignment="Center"><TextBlock x:Name="VersionText" Text="" Foreground="#667085" HorizontalAlignment="Right"/><Button x:Name="RefreshButton" Content="" Padding="14,8" Margin="0,8,0,0" Background="#FFFFFF" BorderBrush="#D8DCE3"/></StackPanel></DockPanel>
-  <Border Grid.Row="1" Background="#FFFFFF" BorderBrush="#E1E4EA" BorderThickness="1" CornerRadius="10" Padding="8" Margin="0,0,0,12"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="300"/></Grid.ColumnDefinitions><StackPanel Orientation="Horizontal"><Button x:Name="ProfilesNavButton" Content="" Height="34" Padding="12,4" Margin="0,0,6,0"/><Button x:Name="BackupsNavButton" Content="" Height="34" Padding="12,4" Margin="0,0,6,0"/><Button x:Name="DiagnosticsNavButton" Content="" Height="34" Padding="12,4" Margin="0,0,6,0"/><Button x:Name="SettingsNavButton" Content="" Height="34" Padding="12,4" Margin="0,0,6,0"/><Button x:Name="UpdatesNavButton" Content="" Height="34" Padding="12,4" Margin="0,0,6,0"/><Button x:Name="HelpNavButton" Content="" Height="34" Padding="12,4"/></StackPanel><StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right"><TextBox x:Name="ProfileSearchBox" Width="220" Height="30" Padding="8,4" VerticalContentAlignment="Center" AutomationProperties.Name="Pesquisar perfis"/><Button x:Name="ClearSearchButton" Content="" Height="30" Padding="8,4" Margin="6,0,0,0"/></StackPanel></Grid></Border>
+  <Border Grid.Row="1" Background="#FFFFFF" BorderBrush="#E1E4EA" BorderThickness="1" CornerRadius="10" Padding="8" Margin="0,0,0,12"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="300"/></Grid.ColumnDefinitions><StackPanel Orientation="Horizontal"><Button x:Name="ProfilesNavButton" Content="" Height="34" Padding="12,4" Margin="0,0,6,0"/><Button x:Name="BackupsNavButton" Content="" Height="34" Padding="12,4" Margin="0,0,6,0"/><Button x:Name="ResourcesNavButton" Content="" Height="34" Padding="12,4" Margin="0,0,6,0"/><Button x:Name="DiagnosticsNavButton" Content="" Height="34" Padding="12,4" Margin="0,0,6,0"/><Button x:Name="SettingsNavButton" Content="" Height="34" Padding="12,4" Margin="0,0,6,0"/><Button x:Name="UpdatesNavButton" Content="" Height="34" Padding="12,4" Margin="0,0,6,0"/><Button x:Name="HelpNavButton" Content="" Height="34" Padding="12,4"/></StackPanel><StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right"><TextBox x:Name="ProfileSearchBox" Width="220" Height="30" Padding="8,4" VerticalContentAlignment="Center" AutomationProperties.Name="Pesquisar perfis"/><Button x:Name="ClearSearchButton" Content="" Height="30" Padding="8,4" Margin="6,0,0,0"/></StackPanel></Grid></Border>
   <Border Grid.Row="2" Background="#FFFFFF" BorderBrush="#E1E4EA" BorderThickness="1" CornerRadius="10" Padding="15" Margin="0,0,0,14"><DockPanel><StackPanel><TextBlock x:Name="RegisteredText" Text="" FontSize="16" FontWeight="SemiBold"/><TextBlock x:Name="SummaryText" Text="" Foreground="#667085" Margin="0,3,0,0"/></StackPanel><TextBlock x:Name="InspectionText" DockPanel.Dock="Right" Text="" FontSize="10" FontWeight="Bold" Foreground="#98A2B3" VerticalAlignment="Center"/></DockPanel></Border>
   <Grid Grid.Row="3"><Grid.ColumnDefinitions><ColumnDefinition Width="2.1*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="1*"/></Grid.ColumnDefinitions>
    <Border Grid.Column="0" Background="#FFFFFF" BorderBrush="#E1E4EA" BorderThickness="1" CornerRadius="10" Padding="8"><Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions><TextBlock x:Name="NavigationViewTitle" Text="" FontSize="18" FontWeight="SemiBold" Margin="8,5,8,10"/><DataGrid x:Name="AccountsGrid" Grid.Row="1" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True" HeadersVisibility="Column" GridLinesVisibility="None" BorderThickness="0" Background="White" RowHeight="48" SelectionMode="Single"><DataGrid.Columns><DataGridTextColumn Header="" Binding="{Binding numero}" Width="48"/><DataGridTextColumn Header="" Binding="{Binding nome}" Width="*"/><DataGridTextColumn Header="" Binding="{Binding status}" Width="130"/><DataGridTextColumn Header="" Binding="{Binding processo}" Width="105"/><DataGridTextColumn Header="" Binding="{Binding tipo}" Width="85"/><DataGridTextColumn Header="" Binding="{Binding cpu}" Width="105"/><DataGridTextColumn Header="" Binding="{Binding ram}" Width="105"/></DataGrid.Columns></DataGrid><ContentControl x:Name="NavigationContent" Grid.Row="1" Background="White" Visibility="Collapsed"/></Grid></Border>
@@ -40,7 +42,7 @@ if (-not (Test-Path -LiteralPath $Core)) {
 '@
 $reader = New-Object System.Xml.XmlNodeReader $xaml
 $Window = [Windows.Markup.XamlReader]::Load($reader)
-$names = 'AccountsGrid','AppTitleText','SubtitleText','DescriptionText','RegisteredText','InspectionText','ActionsHeadingText','MaintenanceHeadingText','SummaryText','VersionText','RefreshButton','ProfilesNavButton','BackupsNavButton','DiagnosticsNavButton','SettingsNavButton','UpdatesNavButton','HelpNavButton','ProfileSearchBox','ClearSearchButton','NavigationViewTitle','NavigationContent','OpenButton','OpenAllButton','CloseButton','LoginButton','AddButton','ImportButton','RenameButton','ReorderButton','RemoveButton','DeleteDataButton','BackupButton','RestoreButton','DiagnoseButton','ExportDiagnosticButton','TestButton','RepairButton','AboutButton','UpdateButton','FooterText','OperationProgress','OperationStatus','CancelButton'
+$names = 'AccountsGrid','AppTitleText','SubtitleText','DescriptionText','RegisteredText','InspectionText','ActionsHeadingText','MaintenanceHeadingText','SummaryText','VersionText','RefreshButton','ProfilesNavButton','BackupsNavButton','ResourcesNavButton','DiagnosticsNavButton','SettingsNavButton','UpdatesNavButton','HelpNavButton','ProfileSearchBox','ClearSearchButton','NavigationViewTitle','NavigationContent','OpenButton','OpenAllButton','CloseButton','LoginButton','AddButton','ImportButton','RenameButton','ReorderButton','RemoveButton','DeleteDataButton','BackupButton','RestoreButton','DiagnoseButton','ExportDiagnosticButton','TestButton','RepairButton','AboutButton','UpdateButton','FooterText','OperationProgress','OperationStatus','CancelButton'
 foreach ($n in $names) { Set-Variable -Name $n -Value $Window.FindName($n) }
 function Get-UiText([string]$key) {
     $catalog = @{
@@ -50,16 +52,17 @@ function Get-UiText([string]$key) {
         ActionsHeading = @{ pt = 'AÇÕES DO PERFIL'; en = 'PROFILE ACTIONS' }; MaintenanceHeading = @{ pt = 'MANUTENÇÃO'; en = 'MAINTENANCE' }
         Version = @{ pt = 'Claude Contas 2.5.0 · DZ23'; en = 'Claude Accounts 2.5.0 · DZ23' }
         Refresh = @{ pt = 'Atualizar lista'; en = 'Refresh list' }
-        NavProfiles = @{ pt = 'Perfis'; en = 'Profiles' }; NavBackups = @{ pt = 'Backups'; en = 'Backups' }; NavDiagnostics = @{ pt = 'Diagnóstico'; en = 'Diagnostics' }
+        NavProfiles = @{ pt = 'Perfis'; en = 'Profiles' }; NavBackups = @{ pt = 'Backups'; en = 'Backups' }; NavResources = @{ pt = 'Skills / MCPs'; en = 'Skills / MCPs' }; NavDiagnostics = @{ pt = 'Diagnóstico'; en = 'Diagnostics' }
         NavSettings = @{ pt = 'Configurações'; en = 'Settings' }; NavUpdates = @{ pt = 'Atualizações'; en = 'Updates' }; NavHelp = @{ pt = 'Ajuda'; en = 'Help' }
         SearchProfiles = @{ pt = 'Pesquisar perfis'; en = 'Search profiles' }; ClearSearch = @{ pt = 'Limpar pesquisa'; en = 'Clear search' }
         ProfilesViewTitle = @{ pt = 'Perfis'; en = 'Profiles' }; BackupsViewTitle = @{ pt = 'Backups locais'; en = 'Local backups' }; DiagnosticsViewTitle = @{ pt = 'Diagnóstico'; en = 'Diagnostics' }
-        SettingsViewTitle = @{ pt = 'Configurações'; en = 'Settings' }; UpdatesViewTitle = @{ pt = 'Atualizações'; en = 'Updates' }; HelpViewTitle = @{ pt = 'Ajuda'; en = 'Help' }
+        SettingsViewTitle = @{ pt = 'Configurações'; en = 'Settings' }; ResourcesViewTitle = @{ pt = 'Skills e MCPs'; en = 'Skills and MCPs' }; UpdatesViewTitle = @{ pt = 'Atualizações'; en = 'Updates' }; HelpViewTitle = @{ pt = 'Ajuda'; en = 'Help' }
         BackupsViewBody = @{ pt = 'Os backups locais aparecem abaixo. Criar e restaurar continuam disponíveis nas ações laterais e exigem seleção e confirmação.'; en = 'Local backups appear below. Create and restore remain available in the side actions and require selection and confirmation.' }
         DiagnosticsViewBody = @{ pt = 'Use Diagnóstico para executar uma inspeção ou exportar uma prévia sanitizada. A exportação exige consentimento explícito.'; en = 'Use Diagnostics to run an inspection or export a sanitized preview. Export requires explicit consent.' }
         SettingsViewBody = @{ pt = 'Estas configurações são somente informativas nesta distribuição. Nenhuma alteração é aplicada sem um fluxo explícito e seguro.'; en = 'These settings are informational only in this distribution. No change is applied without an explicit safe flow.' }
         UpdatesViewBody = @{ pt = 'Atualizações remotas do DZ23 estão indisponíveis nesta distribuição. O atualizador externo do Claude não é controlado pelo DZ23.'; en = 'DZ23 remote updates are unavailable in this distribution. Claude external updating is not controlled by DZ23.' }
         HelpViewBody = @{ pt = 'Selecione Perfis para pesquisar e gerenciar contas. Backups exigem o Claude fechado. Diagnóstico sanitiza dados antes de exportar. Em caso de dúvida, nenhuma ação destrutiva é iniciada.'; en = 'Select Profiles to search and manage accounts. Backups require Claude to be closed. Diagnostics sanitizes data before export. When uncertain, no destructive action is started.' }
+        ResourcesViewBody = @{ pt = 'Biblioteca local de Skills e MCPs: catálogo, versões, integridade e atribuições por perfil. Credenciais, cookies, sessões e execução automática nunca são importados.'; en = 'Local Skills and MCP library: catalog, versions, integrity and per-profile assignments. Credentials, cookies, sessions and automatic execution are never imported.' }
         OnboardingTitle = @{ pt = 'Primeiros passos'; en = 'Getting started' }; OnboardingBody = @{ pt = 'Bem-vindo ao Claude Contas. Use Perfis para localizar e gerenciar contas isoladas; use Backups para cópias protegidas; e use Diagnóstico para verificar o estado real. Ações destrutivas pedem confirmação e permanecem bloqueadas quando os pré-requisitos não são comprovados.'; en = 'Welcome to Claude Accounts. Use Profiles to find and manage isolated accounts; Backups for protected copies; and Diagnostics to inspect real state. Destructive actions require confirmation and remain blocked when prerequisites are not proven.' }; OnboardingDone = @{ pt = 'Entendi'; en = 'Got it' }
         Summary = @{ pt = 'Carregando perfis...'; en = 'Loading profiles...' }
         Open = @{ pt = 'Abrir perfil'; en = 'Open profile' }; OpenAll = @{ pt = 'Abrir todos os perfis'; en = 'Open all profiles' }
@@ -109,7 +112,7 @@ function Get-UiText([string]$key) {
 }
 function Format-UiText([string]$key, [object[]]$arguments) { return (Get-UiText $key) -f $arguments }
 $AppTitleText.Text = Get-UiText AppTitle; $SubtitleText.Text = Get-UiText Subtitle; $DescriptionText.Text = Get-UiText Description; $RegisteredText.Text = Get-UiText Registered; $InspectionText.Text = Get-UiText Inspection; $ActionsHeadingText.Text = Get-UiText ActionsHeading; $MaintenanceHeadingText.Text = Get-UiText MaintenanceHeading
-$ProfilesNavButton.Content = Get-UiText NavProfiles; $BackupsNavButton.Content = Get-UiText NavBackups; $DiagnosticsNavButton.Content = Get-UiText NavDiagnostics; $SettingsNavButton.Content = Get-UiText NavSettings; $UpdatesNavButton.Content = Get-UiText NavUpdates; $HelpNavButton.Content = Get-UiText NavHelp; $ProfileSearchBox.ToolTip = Get-UiText SearchProfiles; $ClearSearchButton.Content = '×'; $ClearSearchButton.ToolTip = Get-UiText ClearSearch; $NavigationViewTitle.Text = Get-UiText ProfilesViewTitle
+$ProfilesNavButton.Content = Get-UiText NavProfiles; $BackupsNavButton.Content = Get-UiText NavBackups; $ResourcesNavButton.Content = Get-UiText NavResources; $DiagnosticsNavButton.Content = Get-UiText NavDiagnostics; $SettingsNavButton.Content = Get-UiText NavSettings; $UpdatesNavButton.Content = Get-UiText NavUpdates; $HelpNavButton.Content = Get-UiText NavHelp; $ProfileSearchBox.ToolTip = Get-UiText SearchProfiles; $ClearSearchButton.Content = '×'; $ClearSearchButton.ToolTip = Get-UiText ClearSearch; $NavigationViewTitle.Text = Get-UiText ProfilesViewTitle
 $VersionText.Text = Get-UiText Version; $RefreshButton.Content = Get-UiText Refresh; $SummaryText.Text = Get-UiText Summary; $OperationStatus.Text = Get-UiText Ready
 $OpenButton.Content = Get-UiText Open; $OpenAllButton.Content = Get-UiText OpenAll; $CloseButton.Content = Get-UiText Close; $LoginButton.Content = Get-UiText Login
 $AddButton.Content = Get-UiText Add; $ImportButton.Content = Get-UiText Import; $RenameButton.Content = Get-UiText Rename; $ReorderButton.Content = Get-UiText Reorder
@@ -129,7 +132,7 @@ $script:OnboardingShown = $false
 $OnboardingMarker = Join-Path $Base 'onboarding-v1.complete'
 $script:BusyTimer = New-Object Windows.Threading.DispatcherTimer
 $script:BusyTimer.Interval = [TimeSpan]::FromMilliseconds(500)
-$script:ActionButtons = @($OpenButton,$OpenAllButton,$CloseButton,$LoginButton,$AddButton,$ImportButton,$RenameButton,$ReorderButton,$RemoveButton,$DeleteDataButton,$BackupButton,$RestoreButton,$DiagnoseButton,$ExportDiagnosticButton,$TestButton,$RepairButton,$AboutButton,$RefreshButton,$ProfilesNavButton,$BackupsNavButton,$DiagnosticsNavButton,$SettingsNavButton,$UpdatesNavButton,$HelpNavButton)
+$script:ActionButtons = @($OpenButton,$OpenAllButton,$CloseButton,$LoginButton,$AddButton,$ImportButton,$RenameButton,$ReorderButton,$RemoveButton,$DeleteDataButton,$BackupButton,$RestoreButton,$DiagnoseButton,$ExportDiagnosticButton,$TestButton,$RepairButton,$AboutButton,$RefreshButton,$ProfilesNavButton,$BackupsNavButton,$ResourcesNavButton,$DiagnosticsNavButton,$SettingsNavButton,$UpdatesNavButton,$HelpNavButton)
 
 function Set-Busy([bool]$busy, [string]$message = '') {
     foreach ($button in $script:ActionButtons) { $button.IsEnabled = -not $busy }
@@ -267,11 +270,12 @@ function New-NavigationPanel([string]$body, [string[]]$items = @()) {
     }
     return $panel
 }
-function Set-NavigationView([ValidateSet('Profiles','Backups','Diagnostics','Settings','Updates','Help')][string]$View) {
+function Set-NavigationView([ValidateSet('Profiles','Backups','Resources','Diagnostics','Settings','Updates','Help')][string]$View) {
     $script:CurrentNavigation = $View
     $NavigationViewTitle.Text = switch ($View) {
         'Profiles' { Get-UiText ProfilesViewTitle }
         'Backups' { Get-UiText BackupsViewTitle }
+        'Resources' { Get-UiText ResourcesViewTitle }
         'Diagnostics' { Get-UiText DiagnosticsViewTitle }
         'Settings' { Get-UiText SettingsViewTitle }
         'Updates' { Get-UiText UpdatesViewTitle }
@@ -290,6 +294,21 @@ function Set-NavigationView([ValidateSet('Profiles','Backups','Diagnostics','Set
             $names = @((Get-ChildItem -LiteralPath $BackupRoot -Filter '*.dzbackup' -File -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -ExpandProperty Name))
             if ($names.Count -eq 0) { $names = @((Get-UiText NoBackups)) }
             $NavigationContent.Content = New-NavigationPanel (Get-UiText BackupsViewBody) $names
+        }
+        'Resources' {
+            $items = @()
+            $libraryRoot = Join-Path $Base 'resource-library'
+            if (-not (Test-Path -LiteralPath $libraryRoot -PathType Container)) {
+                $items = if ($UsePT) { @('Biblioteca ainda não inicializada.') } else { @('Library is not initialized yet.') }
+            } elseif (Get-Command Get-ResourceCatalog -ErrorAction SilentlyContinue) {
+                try {
+                    $catalog = @(Get-ResourceCatalog -DataRoot $Base)
+                    if ($catalog.Count -eq 0) { $items = if ($UsePT) { @('Nenhum recurso importado.') } else { @('No imported resources.') } }
+                    else { $items = @($catalog | ForEach-Object { '{0} · {1} · {2}' -f $_.type, $_.name, $_.version }) }
+                } catch { $items = if ($UsePT) { @('Não foi possível ler o catálogo com segurança.') } else { @('The catalog could not be read safely.') } }
+            }
+            $items += if ($UsePT) { 'Execução automática: desativada. Importação, atribuição e restauração exigem ação explícita.' } else { 'Automatic execution: disabled. Import, assignment and restore require explicit action.' }
+            $NavigationContent.Content = New-NavigationPanel (Get-UiText ResourcesViewBody) $items
         }
         'Diagnostics' { $NavigationContent.Content = New-NavigationPanel (Get-UiText DiagnosticsViewBody) @((Get-UiText Diagnose), (Get-UiText ExportDiagnostic)) }
         'Settings' {
@@ -519,6 +538,7 @@ function Refresh-Accounts {
 $RefreshButton.Add_Click({ Refresh-Accounts })
 $ProfilesNavButton.Add_Click({ Set-NavigationView 'Profiles' })
 $BackupsNavButton.Add_Click({ Set-NavigationView 'Backups' })
+$ResourcesNavButton.Add_Click({ Set-NavigationView 'Resources' })
 $DiagnosticsNavButton.Add_Click({ Set-NavigationView 'Diagnostics' })
 $SettingsNavButton.Add_Click({ Set-NavigationView 'Settings' })
 $UpdatesNavButton.Add_Click({ Set-NavigationView 'Updates' })

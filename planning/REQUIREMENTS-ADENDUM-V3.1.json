@@ -1,0 +1,8 @@
+[
+  {"id":"RES-01","description":"Central catalog for Skills and MCP definitions without credentials","acceptanceTest":"Fixture import creates catalog metadata and never executes imported resources","level":"N1","type":"A","area":"RES","status":"NOT_STARTED"},
+  {"id":"RES-02","description":"Selective resource assignment by profile","acceptanceTest":"Fixture assigns one resource to one profile and leaves another unchanged","level":"N1","type":"A","area":"RES","status":"NOT_STARTED"},
+  {"id":"RES-03","description":"Version, integrity hash and conflict detection for resources","acceptanceTest":"Same id with different content is rejected","level":"N1","type":"A","area":"RES","status":"NOT_STARTED"},
+  {"id":"RES-04","description":"Backup, restore and rollback of the resource library","acceptanceTest":"Fixture backup restores catalog and assignments with rollback copy","level":"N1","type":"A","area":"RES","status":"NOT_STARTED"},
+  {"id":"RES-05","description":"Credential/session secret-name rejection on MCP import","acceptanceTest":"Fixture containing secret-bearing field is rejected without persisting it","level":"N1","type":"A","area":"RES","status":"NOT_STARTED"},
+  {"id":"RES-06","description":"No automatic execution or uncontrolled synchronization of imported resources","acceptanceTest":"Imported catalog entries are marked non-executable and only explicit assignment mutates fixture metadata","level":"N1","type":"A","area":"RES","status":"NOT_STARTED"}
+]
