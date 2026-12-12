@@ -1831,6 +1831,29 @@ function Get-AgendadorInfo {
     return [pscustomobject]@{ Horarios = $times; Ultima = $i.LastRunTime; Proxima = $i.NextRunTime; Resultado = $i.LastTaskResult }
 }
 
+# VIA-05 gate: a new or unknown Claude version must be smoke-tested before any
+# operation can release multiple profiles. A failed smoke keeps the previous
+# known-good version and fails closed.
+function Invoke-VersionCompatibilityGate([switch]$Quiet) {
+    $cfg = Get-Config
+    $ver = Get-ClaudeVersion
+    if ([string]::IsNullOrWhiteSpace([string]$ver)) {
+        if (-not $Quiet) { Warn (T 'Versão do Claude desconhecida; abertura de múltiplos perfis bloqueada.' 'Claude version is unknown; opening multiple profiles is blocked.') }
+        return $false
+    }
+    if ($ver -eq $cfg.ultimaVersaoClaude) { return $true }
+    $ok = Invoke-Testar
+    $cfg = Get-Config
+    $cfg.ultimoTeste = ('{0} {1} {2}' -f (Get-Date).ToString('s'), $ver, $(if ($ok) { 'ok' } else { 'falhou' }))
+    if ($ok) { $cfg.ultimaVersaoClaude = $ver }
+    Save-Config $cfg
+    if (-not $ok) {
+        if (-not $Quiet) { Warn ((T "O Claude mudou para $ver, mas o smoke falhou; múltiplos perfis permanecem bloqueados." "Claude changed to $ver, but the smoke test failed; multiple profiles remain blocked.")) }
+        return $false
+    }
+    return $true
+}
+
 # What the scheduled task runs: quiet, no windows, balloon only when it matters.
 function Invoke-Manutencao {
     Write-Log 'manutencao: inicio'
@@ -1859,11 +1882,8 @@ function Invoke-Manutencao {
     }
     # New Claude version since the last good test: test it now.
     if ($ver -and $ver -ne $cfg.ultimaVersaoClaude) {
-        $ok = Invoke-Testar
+        $ok = Invoke-VersionCompatibilityGate -Quiet
         $cfg = Get-Config
-        $cfg.ultimoTeste = ('{0} {1} {2}' -f (Get-Date).ToString('s'), $ver, $(if ($ok) { 'ok' } else { 'falhou' }))
-        if ($ok) { $cfg.ultimaVersaoClaude = $ver }
-        Save-Config $cfg
         if (-not $ok) {
             Show-Balloon ((T "O Claude atualizou ($ver) e as contas extras pararam de abrir. Abra o Claude Code e rode /claude-contas." "Claude updated ($ver) and the extra accounts stopped opening. Open Claude Code and run /claude-contas.")) 'Warning'
         }
@@ -1916,6 +1936,9 @@ function Invoke-AbrirTodas {
     try {
     $cfg = Get-Config
     if (-not $TestMode -and -not (Get-ClaudeLauncher)) { throw (T 'O Claude Desktop não está instalado.' 'Claude Desktop is not installed.') }
+    if (-not (Invoke-VersionCompatibilityGate)) {
+        return $false
+    }
     $targets = [System.Collections.Generic.List[object]]::new()
     if (@(Get-DefaultInstance).Count -eq 0) {
         $targets.Add([pscustomobject]@{ nome = $cfg.principal.nome; pasta = $null })
