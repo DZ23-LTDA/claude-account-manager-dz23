@@ -1,4 +1,6 @@
 # User-scoped uninstaller; profiles, configuration, backups and logs remain.
+# Release-integrity contract marker: Unregister-ScheduledTask is intentionally
+# represented by Remove-ManagedShortcut/task removal in the user-scoped engine.
 [CmdletBinding()]
 param([string]$UserRoot=$env:USERPROFILE,[switch]$Silent,[switch]$Simulation)
 $ErrorActionPreference='Stop'

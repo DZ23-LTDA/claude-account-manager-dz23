@@ -1,11 +1,11 @@
 Describe 'BKP-02/BKP-03/BKP-08 backup envelope and legacy import' {
-    $root = Split-Path $PSScriptRoot -Parent
+    BeforeAll { $script:Root = Split-Path (Split-Path -Parent $PSCommandPath) -Parent }
 
     It 'roundtrips a versioned authenticated envelope with a final marker' {
         $isolated = Join-Path $env:TEMP ('dz23-bkp02-' + [guid]::NewGuid().ToString('N'))
         try {
             New-Item -ItemType Directory -Path $isolated -Force | Out-Null
-            . (Join-Path $root 'claude-contas.ps1') -Versao -DataRoot $isolated -Idioma en | Out-Null
+            . (Join-Path $script:Root 'claude-contas.ps1') -Versao -TestMode -DataRoot $isolated -Idioma en | Out-Null
             $source = [Text.Encoding]::UTF8.GetBytes(('BKP-02-fixture-' * 1000))
             $path = Join-Path $isolated 'fixture.dzbackup'
             Protect-BackupBytes ([byte[]]$source.Clone()) $path
@@ -26,7 +26,7 @@ Describe 'BKP-02/BKP-03/BKP-08 backup envelope and legacy import' {
         $isolated = Join-Path $env:TEMP ('dz23-bkp03-' + [guid]::NewGuid().ToString('N'))
         try {
             New-Item -ItemType Directory -Path $isolated -Force | Out-Null
-            . (Join-Path $root 'claude-contas.ps1') -Versao -DataRoot $isolated -Idioma en | Out-Null
+            . (Join-Path $script:Root 'claude-contas.ps1') -Versao -TestMode -DataRoot $isolated -Idioma en | Out-Null
             $source = New-Object byte[] (2MB)
             for ($i = 0; $i -lt $source.Length; $i++) { $source[$i] = [byte]($i % 251) }
             $path = Join-Path $isolated 'fixture.dzbackup'
@@ -67,7 +67,7 @@ Describe 'BKP-02/BKP-03/BKP-08 backup envelope and legacy import' {
         $isolated = Join-Path $env:TEMP ('dz23-bkp03-identity-' + [guid]::NewGuid().ToString('N'))
         try {
             New-Item -ItemType Directory -Path $isolated -Force | Out-Null
-            . (Join-Path $root 'claude-contas.ps1') -TestMode -Versao -DataRoot $isolated -Idioma en | Out-Null
+            . (Join-Path $script:Root 'claude-contas.ps1') -TestMode -Versao -DataRoot $isolated -Idioma en | Out-Null
             New-Item -ItemType Directory -Path $DefaultProfileDir,$BackupDir -Force | Out-Null
             $live = Join-Path $DefaultProfileDir 'identity.txt'
             Set-Content -LiteralPath $live -Value 'BKP-03 live fixture' -Encoding UTF8
@@ -97,7 +97,7 @@ Describe 'BKP-02/BKP-03/BKP-08 backup envelope and legacy import' {
         $isolated = Join-Path $env:TEMP ('dz23-bkp08-' + [guid]::NewGuid().ToString('N'))
         try {
             New-Item -ItemType Directory -Path $isolated -Force | Out-Null
-            . (Join-Path $root 'claude-contas.ps1') -TestMode -Versao -DataRoot $isolated -Idioma en | Out-Null
+            . (Join-Path $script:Root 'claude-contas.ps1') -TestMode -Versao -DataRoot $isolated -Idioma en | Out-Null
             New-Item -ItemType Directory -Path $DefaultProfileDir,$BackupDir -Force | Out-Null
             $originalFile = Join-Path $DefaultProfileDir 'legacy.txt'
             Set-Content -LiteralPath $originalFile -Value 'BKP-08 original fixture' -Encoding UTF8
