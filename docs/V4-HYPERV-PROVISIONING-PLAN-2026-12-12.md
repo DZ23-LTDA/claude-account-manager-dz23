@@ -34,16 +34,26 @@ EVIDENCE: `Get-AuthenticodeSignature C:\Users\lmpra\Downloads\DZ23-V4\MediaCreat
 
 O script não inicia o host, não reinicia o computador, não lê credenciais, não toca `%LOCALAPPDATA%\Claude-3p`, não altera binários e não instala nada no host.
 
+## Evidência nova — mídia real validada
+
+- A mídia real em `D:\` é um volume fixo FAT32 `ESD-USB`, não um arquivo ISO.
+- O JSON elevado registra índices 1–4, assinatura válida da Microsoft para `setup.exe`, hashes de `boot.wim`, `install.swm` e `install2.swm`, e `mutationPerformed=false`.
+- Verificação independente confirmou os hashes, os quatro índices, assinatura válida, `setup.exe` PE machine `0x8664` (x64), ausência de mutação e 26,9 GB livres.
+- `D:\` não comporta o VHDX de 100 GB mais margem de segurança. O provisionador usa `E:\DZ23-V4-EV` por padrão; a checagem encontrou aproximadamente 169,7 GB livres em `E:\`.
+
+EVIDENCE: `Get-Content artifacts\external-proof\evidence\windows-media-validation.json | ConvertFrom-Json` → índices 1–4, assinatura `Valid`, `mutationPerformed=false` (`artifacts\external-proof\evidence\windows-media-validation.json`).
+EVIDENCE: verificador independente de mídia → `root/setupSig/indexes/noMutation/bootHash/installHash/install2Hash/setupPEMachine/freeDisk=True` (sessão de validação 2026-12-12).
+
 ## Ação mínima pendente
 
-Executar o provisionador em PowerShell elevado, apontando para uma ISO Windows 11 x64 oficial validada:
+Executar o provisionador em PowerShell elevado, apontando para a mídia real já validada. O script aplica o índice 4 (Windows 11 Pro) diretamente dos arquivos SWM em um VHDX dedicado, sem modificar `D:\`:
 
 ```powershell
 Set-Location 'C:\Users\lmpra\projetos\Claude Account Manager DZ23\DZ23-V2'
-& .\tools\Invoke-V4HyperVProvision.ps1 -ISOPath 'C:\caminho\Windows11.iso'
+& .\tools\Invoke-V4HyperVProvision.ps1 -MediaRoot 'D:\' -VMRoot 'E:\DZ23-V4-EV' -ImageIndex 4 -Apply
 ```
 
-Essa é a única etapa que exige elevação administrativa. Depois que a VM existir, a instalação dentro dela e os experimentos EV1–EV12 poderão prosseguir sem tocar na instalação real.
+Essa é a etapa administrativa que cria o VHDX e a VM. O host não é reiniciado, a mídia é somente leitura, a VM permanece desligada ao final e a instalação real do Claude Desktop não é tocada. Depois que a VM existir, a homologação EV1–EV12 poderá prosseguir isoladamente.
 
 ## Não verificado
 

@@ -38,4 +38,13 @@ Describe 'V4 Hyper-V provisioner safety boundary' {
         Assert-V4 $text.Contains('if (-not $Apply)') 'Plan gate is missing.'
         Assert-V4 $text.Contains('Checkpoint-VM -Name $VMName') 'Baseline checkpoint is missing.'
     }
+
+    It 'supports validated split Windows media without treating the USB root as an ISO' {
+        Assert-V4 ($text -match '\[string\]\$MediaRoot') 'MediaRoot input is missing.'
+        Assert-V4 ($text -match 'MEDIA_INPUT_REQUIRED') 'Exclusive media input guard is missing.'
+        Assert-V4 ($text -match 'install2\\swm|install2\.swm') 'Split install media validation is missing.'
+        Assert-V4 ($text -match 'Apply-Image') 'Offline image application is missing.'
+        Assert-V4 ($text -match 'SWMFile') 'Split WIM continuation parameter is missing.'
+        Assert-V4 ($text -match 'E:\\DZ23-V4-EV') 'Validated storage default is not the authorized drive with sufficient space.'
+    }
 }
