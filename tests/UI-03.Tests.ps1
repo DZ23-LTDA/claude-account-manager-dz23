@@ -14,7 +14,7 @@ Describe 'UI-03 asynchronous operation recovery in TestMode' {
         (Get-UiProcessOutcome 7 $false).State | Should -Be 'ERROR'
         (Get-UiProcessOutcome 7 $true).State | Should -Be 'CANCELLED'
         (Get-UiProcessOutcome 7 $false).Message | Should -Match 'nenhuma nova mutação|Atualize a lista'
-        (Get-UiProcessOutcome 7 $true).Message | Should -Match 'segurança'
+        (Get-UiProcessOutcome 7 $true).Message | Should -Match ('seguran' + [char]0x00E7 + 'a')
     }
 
     It 'uses process lifetime as progress and requests cooperative cancellation only' {
@@ -27,7 +27,7 @@ Describe 'UI-03 asynchronous operation recovery in TestMode' {
     }
 
     It 'keeps failure recovery conservative and visible' {
-        $script:GuiText | Should -Match 'A operação terminou com erro'
+        $script:GuiText | Should -Match ('A opera' + [char]0x00E7 + [char]0x00E3 + 'o terminou com erro')
         $script:GuiText | Should -Match 'Nenhuma nova mutação foi iniciada'
         $script:GuiText | Should -Match 'Refresh-Accounts'
         $script:GuiText | Should -Match 'OperationStatus\.Text = \$outcome\.State'

@@ -20,7 +20,7 @@ Describe 'UI-05 keyboard and visual clarity contract' {
     }
 
     It 'exposes named controls to assistive technology and keeps progress out of tab order' {
-        foreach ($name in @('Abrir perfil','Fechar perfil','Entrar ou autenticar','Criar backup protegido','Restaurar backup protegido','Cancelar operação')) {
+        foreach ($name in @('Abrir perfil','Fechar perfil','Entrar ou autenticar','Criar backup protegido','Restaurar backup protegido',('Cancelar opera' + [char]0x00E7 + [char]0x00E3 + 'o'))) {
             $script:GuiText | Should -Match ([regex]::Escape(('AutomationProperties.Name="' + $name + '"')))
         }
         $script:GuiText | Should -Match 'ProgressBar x:Name="OperationProgress"[^>]*IsTabStop="False"'

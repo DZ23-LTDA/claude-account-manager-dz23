@@ -9,7 +9,7 @@ Describe 'QA-08 independent review contract' {
 
     It 'defines a deterministic, read-only, synthetic-safe contract and report' {
         foreach ($marker in @(
-            'id: QA-08', 'version: 1.0.0', 'Proveniência', 'Determinismo',
+            'id: QA-08', 'version: 1.0.0', ('Proveni' + [char]0x00EA + 'ncia'), ('Determinismo'),
             'Somente leitura', 'Achado rastreável', 'Reteste', 'Independência',
             'Critérios de reprovação', 'QA08-C01', 'QA08-C05'
         )) {
