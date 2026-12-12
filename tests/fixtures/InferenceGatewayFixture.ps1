@@ -118,6 +118,7 @@ try {
             $context.Response.StatusCode = 200
             $context.Response.ContentType = 'text/event-stream'
             $context.Response.Headers['Cache-Control'] = 'no-cache'
+            $context.Response.KeepAlive = $false
             $context.Response.SendChunked = $true
             Write-SseEvent $context 'message_start' ([ordered]@{ type='message_start'; message=[ordered]@{ id='msg_fixture'; type='message'; role='assistant'; model=$Model; content=@(); stop_reason=$null } })
             Write-SseEvent $context 'content_block_start' ([ordered]@{ type='content_block_start'; index=0; content_block=[ordered]@{ type='text'; text='' } })
