@@ -47,6 +47,46 @@ function Set-Busy([bool]$busy, [string]$message = '') {
     foreach ($button in $script:ActionButtons) { $button.IsEnabled = -not $busy }
     if ($message) { $FooterText.Text = $message }
 }
+function Get-UiActionDefinitions {
+    return @{
+        Open = [pscustomobject]@{ Name = 'Open'; RequiresSelection = $true; Destructive = $false }
+        OpenAll = [pscustomobject]@{ Name = 'OpenAll'; RequiresSelection = $false; Destructive = $false }
+        Close = [pscustomobject]@{ Name = 'Close'; RequiresSelection = $true; Destructive = $false }
+        Login = [pscustomobject]@{ Name = 'Login'; RequiresSelection = $true; Destructive = $false }
+        Add = [pscustomobject]@{ Name = 'Add'; RequiresSelection = $false; Destructive = $false }
+        Import = [pscustomobject]@{ Name = 'Import'; RequiresSelection = $false; Destructive = $false }
+        Rename = [pscustomobject]@{ Name = 'Rename'; RequiresSelection = $true; Destructive = $false }
+        Reorder = [pscustomobject]@{ Name = 'Reorder'; RequiresSelection = $true; Destructive = $false }
+        Remove = [pscustomobject]@{ Name = 'Remove'; RequiresSelection = $true; Destructive = $true }
+        DeleteData = [pscustomobject]@{ Name = 'DeleteData'; RequiresSelection = $true; Destructive = $true }
+        Backup = [pscustomobject]@{ Name = 'Backup'; RequiresSelection = $true; Destructive = $false }
+        Restore = [pscustomobject]@{ Name = 'Restore'; RequiresSelection = $true; Destructive = $true }
+        Diagnose = [pscustomobject]@{ Name = 'Diagnose'; RequiresSelection = $false; Destructive = $false }
+        ExportDiagnostic = [pscustomobject]@{ Name = 'ExportDiagnostic'; RequiresSelection = $false; Destructive = $false }
+        Test = [pscustomobject]@{ Name = 'Test'; RequiresSelection = $false; Destructive = $false }
+        Repair = [pscustomobject]@{ Name = 'Repair'; RequiresSelection = $false; Destructive = $false }
+        About = [pscustomobject]@{ Name = 'About'; RequiresSelection = $false; Destructive = $false }
+        Refresh = [pscustomobject]@{ Name = 'Refresh'; RequiresSelection = $false; Destructive = $false }
+    }
+}
+function Resolve-UiAction([string]$Name, [object]$Selected, [bool]$Busy, [bool]$Confirmed = $false) {
+    $definition = (Get-UiActionDefinitions)[$Name]
+    if ($null -eq $definition) { throw "Ação GUI desconhecida: $Name" }
+    if ($Busy) {
+        return [pscustomobject]@{ Status = 'BLOCKED'; Message = 'Outra operação está em andamento. Aguarde a conclusão.'; Args = @(); Definition = $definition }
+    }
+    if ($definition.RequiresSelection -and $null -eq $Selected) {
+        return [pscustomobject]@{ Status = 'BLOCKED'; Message = 'Selecione um perfil antes de continuar.'; Args = @(); Definition = $definition }
+    }
+    if ($definition.Destructive -and -not $Confirmed) {
+        return [pscustomobject]@{ Status = 'CONFIRMATION_REQUIRED'; Message = 'Esta ação destrutiva exige confirmação específica.'; Args = @(); Definition = $definition }
+    }
+    return [pscustomobject]@{ Status = 'READY'; Message = ''; Args = @(); Definition = $definition }
+}
+function Show-UiActionError([string]$Message, [string]$Title = 'Claude Contas') {
+    $FooterText.Text = $Message
+    [System.Windows.MessageBox]::Show($Message, $Title, 'OK', 'Warning') | Out-Null
+}
 function Invoke-Core([string[]]$ArgsText, [bool]$Visible = $true) {
     $rootArgs = if ($UsingDataRoot) { @('-DataRoot', $Base) } else { @() }
     if ($TestMode) { $rootArgs += '-TestMode' }
@@ -60,14 +100,19 @@ function Invoke-Core([string[]]$ArgsText, [bool]$Visible = $true) {
     return (Start-Process @startOptions)
 }
 function Start-Action([string[]]$ArgsText, [string]$Message) {
-    if ($script:BusyProcess -and -not $script:BusyProcess.HasExited) { return }
+    if ($script:BusyProcess -and -not $script:BusyProcess.HasExited) {
+        Show-UiActionError 'Outra operação está em andamento. Aguarde a conclusão.'
+        return $false
+    }
     try {
         Set-Busy $true $Message
         $script:BusyProcess = Invoke-Core $ArgsText
         $script:BusyTimer.Start()
+        return $true
     } catch {
         Set-Busy $false ('Falha ao iniciar operação: ' + $_.Exception.Message)
         [System.Windows.MessageBox]::Show($_.Exception.Message,'Claude Contas','OK','Error') | Out-Null
+        return $false
     }
 }
 function Show-AboutDialog {
@@ -254,10 +299,10 @@ function Refresh-Accounts {
     } catch { $AccountsGrid.ItemsSource = $null; $SummaryText.Text = $_.Exception.Message }
 }
 $RefreshButton.Add_Click({ Refresh-Accounts })
-$OpenButton.Add_Click({ $a=Get-Selected; if($a){Start-Action @('-Abrir',[string]$a.nome) ('Abrindo perfil '+$a.nome+'...')} })
-$OpenAllButton.Add_Click({ Start-Action '-AbrirTodas' 'Abrindo todos os perfis cadastrados...' })
-$CloseButton.Add_Click({ $a=Get-Selected; if($a){Start-Action @('-Fechar',[string]$a.nome) ('Fechando perfil '+$a.nome+'...')} })
-$LoginButton.Add_Click({ $a=Get-Selected; if($a -and [int]$a.numero -ne 1){Start-Action @('-Entrar',[string]$a.nome) ('Aguardando autenticação de '+$a.nome+'...')} elseif($a){[System.Windows.MessageBox]::Show('A conta principal usa o login normal do Claude.','Informação')|Out-Null} })
+$OpenButton.Add_Click({ $a=Get-Selected; $d=Resolve-UiAction 'Open' $a $false; if($d.Status -eq 'READY'){Start-Action @('-Abrir',[string]$a.nome) ('Abrindo perfil '+$a.nome+'...')}else{Show-UiActionError $d.Message} })
+$OpenAllButton.Add_Click({ $d=Resolve-UiAction 'OpenAll' $null $false; if($d.Status -eq 'READY'){Start-Action '-AbrirTodas' 'Abrindo todos os perfis cadastrados...'}else{Show-UiActionError $d.Message} })
+$CloseButton.Add_Click({ $a=Get-Selected; $d=Resolve-UiAction 'Close' $a $false; if($d.Status -eq 'READY'){Start-Action @('-Fechar',[string]$a.nome) ('Fechando perfil '+$a.nome+'...')}else{Show-UiActionError $d.Message} })
+$LoginButton.Add_Click({ $a=Get-Selected; $d=Resolve-UiAction 'Login' $a $false; if($d.Status -ne 'READY'){Show-UiActionError $d.Message}elseif([int]$a.numero -ne 1){Start-Action @('-Entrar',[string]$a.nome) ('Aguardando autenticação de '+$a.nome+'...')}else{[System.Windows.MessageBox]::Show('A conta principal usa o login normal do Claude.','Informação')|Out-Null} })
 $AddButton.Add_Click({
     $name=[Microsoft.VisualBasic.Interaction]::InputBox('Nome do novo perfil (até 40 caracteres):','Adicionar perfil','Trabalho')
     if($name){ if($name -notmatch '^[\p{L}\p{N} _.-]{1,40}$'){[System.Windows.MessageBox]::Show('Nome inválido.','Validação')|Out-Null}else{Start-Action @('-Adicionar',$name) 'Criando perfil...'} }
@@ -271,40 +316,50 @@ $ImportButton.Add_Click({
     if($dialog.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK){Start-Action @('-Importar',$name,'-Pasta',[string]$dialog.SelectedPath) 'Importando perfil...'}
     $dialog.Dispose()
 })
-$RenameButton.Add_Click({ $a=Get-Selected; if($a){$name=[Microsoft.VisualBasic.Interaction]::InputBox('Novo nome:','Renomear perfil',[string]$a.nome); if($name -and $name -ne $a.nome){if($name -notmatch '^[\p{L}\p{N} _.-]{1,40}$'){[System.Windows.MessageBox]::Show('Nome inválido.','Validação')|Out-Null;return};Start-Action @('-Renomear',[string]$a.nome,'-Para',$name) 'Renomeando perfil...'} } })
+$RenameButton.Add_Click({ $a=Get-Selected; $d=Resolve-UiAction 'Rename' $a $false; if($d.Status -ne 'READY'){Show-UiActionError $d.Message;return}; $name=[Microsoft.VisualBasic.Interaction]::InputBox('Novo nome:','Renomear perfil',[string]$a.nome); if($name -and $name -ne $a.nome){if($name -notmatch '^[\p{L}\p{N} _.-]{1,40}$'){[System.Windows.MessageBox]::Show('Nome inválido.','Validação')|Out-Null;return};Start-Action @('-Renomear',[string]$a.nome,'-Para',$name) 'Renomeando perfil...'} })
 $ReorderButton.Add_Click({
     $a=Get-Selected
-    if($a -and [int]$a.numero -ne 1){
+    $d=Resolve-UiAction 'Reorder' $a $false
+    if($d.Status -ne 'READY'){Show-UiActionError $d.Message;return}
+    if([int]$a.numero -ne 1){
         $position=[Microsoft.VisualBasic.Interaction]::InputBox('Nova posição numérica:','Reordenar perfil',[string]$a.numero)
         $parsed=0
         if($position -and [int]::TryParse($position,[ref]$parsed) -and $parsed -ge 2){Start-Action @('-Reordenar',[string]$a.nome,'-Posicao',[string]$parsed) 'Reordenando perfil...'} elseif($position){[System.Windows.MessageBox]::Show('A posição deve ser um número maior ou igual a 2.','Validação')|Out-Null}
     }
 })
-$RemoveButton.Add_Click({ $a=Get-Selected; if($a -and [int]$a.numero -ne 1){$ans=[System.Windows.MessageBox]::Show(('Remover o cadastro e os atalhos de "{0}"? Os dados locais serão preservados por padrão.' -f $a.nome),'Confirmar remoção','YesNo','Warning'); if($ans -eq 'Yes'){Start-Action @('-Remover',[string]$a.nome) 'Removendo cadastro...'}} elseif($a){[System.Windows.MessageBox]::Show('A conta principal não pode ser removida por este painel.','Proteção')|Out-Null} })
+$RemoveButton.Add_Click({ $a=Get-Selected; $d=Resolve-UiAction 'Remove' $a $false; if($d.Status -eq 'BLOCKED'){Show-UiActionError $d.Message;return}; if([int]$a.numero -ne 1){$ans=[System.Windows.MessageBox]::Show(('Remover o cadastro e os atalhos de "{0}"? Os dados locais serão preservados por padrão.' -f $a.nome),'Confirmar remoção','YesNo','Warning'); $d=Resolve-UiAction 'Remove' $a $false ($ans -eq 'Yes'); if($d.Status -eq 'READY'){Start-Action @('-Remover',[string]$a.nome) 'Removendo cadastro...'}} else{[System.Windows.MessageBox]::Show('A conta principal não pode ser removida por este painel.','Proteção')|Out-Null} })
 $DeleteDataButton.Add_Click({
     $a=Get-Selected
-    if($a -and [int]$a.numero -ne 1){
+    $d=Resolve-UiAction 'DeleteData' $a $false
+    if($d.Status -eq 'BLOCKED'){Show-UiActionError $d.Message;return}
+    if([int]$a.numero -ne 1){
         $ans=[System.Windows.MessageBox]::Show(('Isto cria e verifica um backup e depois exclui os dados locais de "{0}". A ação não pode ser desfeita automaticamente. Continuar?' -f $a.nome),'Excluir dados','YesNo','Warning')
-        if($ans -eq 'Yes'){Start-Action @('-ExcluirDados','-Remover',[string]$a.nome,'-ConfirmarExclusao') 'Criando backup e excluindo dados...'}
+        $d=Resolve-UiAction 'DeleteData' $a $false ($ans -eq 'Yes')
+        if($d.Status -eq 'READY'){Start-Action @('-ExcluirDados','-Remover',[string]$a.nome,'-ConfirmarExclusao') 'Criando backup e excluindo dados...'}
     } elseif($a){[System.Windows.MessageBox]::Show('Os dados da conta principal não podem ser excluídos por este painel.','Proteção')|Out-Null}
 })
 $BackupButton.Add_Click({
     $a=Get-Selected
-    if($a){
+    $d=Resolve-UiAction 'Backup' $a $false
+    if($d.Status -eq 'BLOCKED'){Show-UiActionError $d.Message;return}
+    if($d.Status -eq 'READY'){
         $ans=[System.Windows.MessageBox]::Show(('O backup inclui cookies, sessões, credenciais locais, histórico e configurações de "{0}". Feche o Claude deste perfil antes de continuar. Guarde o arquivo .dzbackup em local protegido. O lock não garante exclusão mútua contra o Claude ou outro aplicativo externo. Continuar?' -f $a.nome),'Backup sensível','YesNo','Warning')
         if($ans -eq 'Yes'){Start-Action @('-Backup',[string]$a.nome) ('Criando backup de '+$a.nome+'...')}
     }
 })
 $RestoreButton.Add_Click({
     $a=Get-Selected
-    if($a){
+    $d=Resolve-UiAction 'Restore' $a $false
+    if($d.Status -eq 'BLOCKED'){Show-UiActionError $d.Message;return}
+    if($d.Status -eq 'READY'){
         $dialog=New-Object Microsoft.Win32.OpenFileDialog
         $dialog.Title='Selecione um backup criado pelo Claude Contas'
         $dialog.Filter='Backups Claude Contas (*.dzbackup)|*.dzbackup'
         $dialog.InitialDirectory=$BackupRoot
         if($dialog.ShowDialog() -eq $true){
             $ans=[System.Windows.MessageBox]::Show(('A restauração substitui o conteúdo atual de "{0}". O diretório atual será preservado como cópia de rollback. O Claude precisa estar fechado. O lock não garante exclusão mútua contra o Claude ou outro aplicativo externo. Continuar?' -f $a.nome),'Confirmar restauração','YesNo','Warning')
-            if($ans -eq 'Yes'){Start-Action @('-Restaurar',[string]$a.nome,'-De',$dialog.FileName) 'Restaurando perfil...'}
+            $d=Resolve-UiAction 'Restore' $a $false ($ans -eq 'Yes')
+            if($d.Status -eq 'READY'){Start-Action @('-Restaurar',[string]$a.nome,'-De',$dialog.FileName) 'Restaurando perfil...'}
         }
     }
 })
