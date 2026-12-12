@@ -47,8 +47,8 @@
     "areas": ["VIA", "LOG", "QUI", "NUC", "BKP", "RST", "UPC", "UPD", "INS", "UI", "SEG", "QA", "SUP"],
     "duplicate_ids": 0,
     "all_status": "MIXED",
-    "verified_count": 57,
-    "not_started_count": 47
+    "verified_count": 60,
+    "not_started_count": 44
   },
   "observations": [
     {
@@ -131,7 +131,7 @@
       "note": "Invalid JSON is preserved, copied to a corruption backup, and rejected without silent reset."
     }
   ],
-  "verified": ["BKP-01", "BKP-05", "BKP-06", "BKP-07", "BKP-10", "BKP-11", "INS-04", "LOG-01", "LOG-02", "LOG-03", "LOG-04", "NUC-01", "NUC-02", "NUC-03", "NUC-04", "NUC-05", "NUC-06", "NUC-07", "NUC-08", "NUC-09", "NUC-10", "NUC-11", "NUC-12", "QA-01", "QA-03", "QA-04", "QUI-01", "QUI-02", "QUI-03", "QUI-04", "QUI-05", "QUI-06", "QUI-08", "RST-01", "RST-02", "RST-03", "RST-04", "RST-05", "RST-06", "SEG-01", "SEG-02", "SEG-03", "SEG-04", "SEG-06", "SUP-01", "SUP-02", "SUP-03", "SUP-05", "UI-11", "UPC-01", "UPC-02", "UPC-03", "UPC-04", "UPD-01", "UPD-02", "VIA-01", "VIA-07"],
+  "verified": ["BKP-01", "BKP-04", "BKP-05", "BKP-06", "BKP-07", "BKP-10", "BKP-11", "INS-04", "LOG-01", "LOG-02", "LOG-03", "LOG-04", "NUC-01", "NUC-02", "NUC-03", "NUC-04", "NUC-05", "NUC-06", "NUC-07", "NUC-08", "NUC-09", "NUC-10", "NUC-11", "NUC-12", "QA-01", "QA-03", "QA-04", "QUI-01", "QUI-02", "QUI-03", "QUI-04", "QUI-05", "QUI-06", "QUI-08", "RST-01", "RST-02", "RST-03", "RST-04", "RST-05", "RST-06", "RST-07", "SEG-01", "SEG-02", "SEG-03", "SEG-04", "SEG-06", "SUP-01", "SUP-02", "SUP-03", "SUP-05", "UI-01", "UI-11", "UPC-01", "UPC-02", "UPC-03", "UPC-04", "UPD-01", "UPD-02", "VIA-01", "VIA-07"],
   "not_verified": [
     "PSScriptAnalyzer local run",
     "PowerShell 7 parser and Pester",
@@ -152,6 +152,6 @@
   ],
   "next_experiment": "Continue bounded N1 slices for remaining process/backup/UX/security requirements. Do not run E1 until an isolated test launch cannot affect the owner's active Claude sessions.",
   "secrets_scan": "PASS_NAME_ONLY_SCAN_NO_VALUES_RECORDED",
-  "tree_state": "CLEAN_AFTER_26CCC58"
+  "tree_state": "CLEAN_AFTER_A28080E"
 }
 

@@ -330,7 +330,7 @@
     "level": "N1/N2",
     "type": "A",
     "area": "BKP",
-    "status": "NOT_STARTED"
+    "status": "VERIFIED"
   },
   {
     "id": "BKP-05",
@@ -456,7 +456,7 @@
     "level": "N1",
     "type": "A",
     "area": "RST",
-    "status": "NOT_STARTED"
+    "status": "VERIFIED"
   },
   {
     "id": "UPC-01",
@@ -672,7 +672,7 @@
     "level": "N1",
     "type": "A",
     "area": "UI",
-    "status": "NOT_STARTED"
+    "status": "VERIFIED"
   },
   {
     "id": "UI-02",
