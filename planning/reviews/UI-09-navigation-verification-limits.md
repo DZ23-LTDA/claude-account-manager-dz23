@@ -5,7 +5,7 @@ Estado: implementação local self-verified; requisito ainda não promovido.
 
 ## Evidência executada
 
-`Invoke-Pester -Path .\tests\UI-09.Tests.ps1` valida os seis destinos de navegação, pesquisa de perfis, limpeza da pesquisa, atualização da fonte de dados e onboarding protegido por `TestMode`.
+`Invoke-Pester -Path .\tests\UI-09.Tests.ps1` executa 4 testes: valida os seis destinos de navegação, executa `Set-NavigationView` com controles fixture, filtra linhas de perfil comportamentalmente, verifica limpeza/pesquisa, atualização da fonte de dados e onboarding protegido por `TestMode`.
 
 `git diff --check` e o parser PowerShell validam a integridade sintática da alteração.
 
