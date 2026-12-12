@@ -1124,24 +1124,58 @@ function Test-BackupExcludedItem([string]$fullPath, [string]$basePath) {
 }
 
 function Protect-BackupFile([string]$source, [string]$destination) {
-    Add-Type -AssemblyName System.Security
     if ((Get-Item -LiteralPath $source -ErrorAction Stop).Length -gt 67108864) { throw 'Backup criptografado limitado a 64 MiB compactados nesta versão.' }
     $plain = [IO.File]::ReadAllBytes($source)
-    try {
-        $cipher = [Security.Cryptography.ProtectedData]::Protect($plain, [Text.Encoding]::UTF8.GetBytes('DZ23.Backup.v1'), [Security.Cryptography.DataProtectionScope]::CurrentUser)
-        $out = [IO.File]::Open($destination, [IO.FileMode]::CreateNew, [IO.FileAccess]::Write, [IO.FileShare]::None)
-        try { $out.Write($cipher,0,$cipher.Length); $out.Flush($true) } finally { $out.Dispose() }
-    } finally { [Array]::Clear($plain,0,$plain.Length) }
+    try { Protect-BackupBytes $plain $destination } finally { [Array]::Clear($plain,0,$plain.Length) }
 }
 function Protect-BackupBytes([byte[]]$plain, [string]$destination) {
     Add-Type -AssemblyName System.Security
     if ($plain.Length -gt 67108864) { throw 'Backup criptografado limitado a 64 MiB compactados nesta versão.' }
+    $headerEntropy = [Text.Encoding]::UTF8.GetBytes('DZ23.Backup.Envelope.Header.v2')
+    $key = New-Object byte[] 32
+    $rng = [Security.Cryptography.RandomNumberGenerator]::Create()
+    $out = $null
     try {
-        $cipher = [Security.Cryptography.ProtectedData]::Protect($plain, [Text.Encoding]::UTF8.GetBytes('DZ23.Backup.v1'), [Security.Cryptography.DataProtectionScope]::CurrentUser)
+        $rng.GetBytes($key)
+        $header = [pscustomobject]@{
+            format = 'dz23-backup-envelope'; version = 2; blockSize = 1048576
+            key = [Convert]::ToBase64String($key); backupId = ([guid]::NewGuid()).ToString('D')
+        } | ConvertTo-Json -Compress
+        $protectedHeader = [Security.Cryptography.ProtectedData]::Protect(
+            [Text.Encoding]::UTF8.GetBytes($header), $headerEntropy,
+            [Security.Cryptography.DataProtectionScope]::CurrentUser)
+        $magic = [Text.Encoding]::ASCII.GetBytes("DZ23-ENVELOPE-2`n")
         $out = [IO.File]::Open($destination, [IO.FileMode]::CreateNew, [IO.FileAccess]::Write, [IO.FileShare]::None)
-        try { $out.Write($cipher,0,$cipher.Length); $out.Flush($true) } finally { $out.Dispose() }
-        [Array]::Clear($cipher,0,$cipher.Length)
-    } finally { [Array]::Clear($plain,0,$plain.Length) }
+        $out.Write($magic, 0, $magic.Length)
+        $out.Write([BitConverter]::GetBytes([int]$protectedHeader.Length), 0, 4)
+        $out.Write($protectedHeader, 0, $protectedHeader.Length)
+        $offset = 0; $index = 0
+        while ($offset -lt $plain.Length) {
+            $count = [Math]::Min(1048576, $plain.Length - $offset)
+            $chunk = New-Object byte[] $count
+            [Array]::Copy($plain, $offset, $chunk, 0, $count)
+            $entropy = [Text.Encoding]::UTF8.GetBytes("DZ23.Backup.Envelope.Block.v2:${index}:" + [Convert]::ToBase64String($key))
+            $cipher = [Security.Cryptography.ProtectedData]::Protect($chunk, $entropy, [Security.Cryptography.DataProtectionScope]::CurrentUser)
+            $out.Write([BitConverter]::GetBytes([int]$index), 0, 4)
+            $out.Write([BitConverter]::GetBytes([int]$cipher.Length), 0, 4)
+            $out.Write($cipher, 0, $cipher.Length)
+            [Array]::Clear($chunk, 0, $chunk.Length); [Array]::Clear($cipher, 0, $cipher.Length)
+            $offset += $count; $index++
+        }
+        $final = [Text.Encoding]::ASCII.GetBytes('DZ23-BACKUP-FINAL-2')
+        $finalEntropy = [Text.Encoding]::UTF8.GetBytes("DZ23.Backup.Envelope.Block.v2:-1:" + [Convert]::ToBase64String($key))
+        $finalCipher = [Security.Cryptography.ProtectedData]::Protect($final, $finalEntropy, [Security.Cryptography.DataProtectionScope]::CurrentUser)
+        $out.Write([BitConverter]::GetBytes(-1), 0, 4)
+        $out.Write([BitConverter]::GetBytes([int]$finalCipher.Length), 0, 4)
+        $out.Write($finalCipher, 0, $finalCipher.Length)
+        $out.Flush($true)
+        [Array]::Clear($final, 0, $final.Length); [Array]::Clear($finalCipher, 0, $finalCipher.Length)
+    } finally {
+        if ($out) { $out.Dispose() }
+        if ($rng) { $rng.Dispose() }
+        [Array]::Clear($key, 0, $key.Length)
+        [Array]::Clear($plain,0,$plain.Length)
+    }
 }
 
 function Ensure-ChunkedBackupStreamType {
@@ -1212,6 +1246,53 @@ function Open-ProtectedBackup([string]$path) {
     Add-Type -AssemblyName System.Security
     $script:LastProtectedBackupTempPath = $null
     if ((Get-Item -LiteralPath $path -ErrorAction Stop).Length -gt 5368709120) { throw 'Backup criptografado excede o limite de 5 GB.' }
+    $envelopeMagic = [Text.Encoding]::ASCII.GetBytes("DZ23-ENVELOPE-2`n")
+    $envelopeProbe = [IO.File]::OpenRead($path)
+    try {
+        $envelopeHeader = New-Object byte[] $envelopeMagic.Length
+        $envelopeRead = $envelopeProbe.Read($envelopeHeader, 0, $envelopeHeader.Length)
+    } finally { $envelopeProbe.Dispose() }
+    if ($envelopeRead -eq $envelopeMagic.Length -and [Linq.Enumerable]::SequenceEqual($envelopeHeader, $envelopeMagic)) {
+        $input = [IO.File]::OpenRead($path)
+        $plainStream = [IO.MemoryStream]::new()
+        try {
+            [void]$input.Seek($envelopeMagic.Length, [IO.SeekOrigin]::Begin)
+            $lengthBytes = New-Object byte[] 4
+            if ($input.Read($lengthBytes, 0, 4) -ne 4) { throw 'Envelope de backup truncado antes do cabeçalho.' }
+            $headerLength = [BitConverter]::ToInt32($lengthBytes, 0)
+            if ($headerLength -lt 1 -or $headerLength -gt 1048576) { throw 'Envelope de backup contém cabeçalho inválido.' }
+            $protectedHeader = New-Object byte[] $headerLength
+            if ($input.Read($protectedHeader, 0, $headerLength) -ne $headerLength) { throw 'Envelope de backup contém cabeçalho truncado.' }
+            $headerBytes = [Security.Cryptography.ProtectedData]::Unprotect($protectedHeader, [Text.Encoding]::UTF8.GetBytes('DZ23.Backup.Envelope.Header.v2'), [Security.Cryptography.DataProtectionScope]::CurrentUser)
+            $header = ([Text.Encoding]::UTF8.GetString($headerBytes) | ConvertFrom-Json -ErrorAction Stop)
+            if ($header.format -ne 'dz23-backup-envelope' -or [int]$header.version -ne 2 -or [int]$header.blockSize -ne 1048576) { throw 'Envelope de backup incompatível.' }
+            $key = [Convert]::FromBase64String([string]$header.key)
+            if ($key.Length -ne 32) { throw 'Envelope de backup contém chave inválida.' }
+            $expectedIndex = 0; $sawFinal = $false
+            while ($input.Position -lt $input.Length) {
+                if ($input.Read($lengthBytes, 0, 4) -ne 4) { throw 'Envelope de backup truncado no índice.' }
+                $index = [BitConverter]::ToInt32($lengthBytes, 0)
+                if ($input.Read($lengthBytes, 0, 4) -ne 4) { throw 'Envelope de backup truncado no tamanho do bloco.' }
+                $cipherLength = [BitConverter]::ToInt32($lengthBytes, 0)
+                if ($cipherLength -lt 1 -or $cipherLength -gt 20971520) { throw 'Envelope de backup contém bloco inválido.' }
+                $cipher = New-Object byte[] $cipherLength
+                if ($input.Read($cipher, 0, $cipherLength) -ne $cipherLength) { throw 'Envelope de backup truncado no bloco.' }
+                $entropy = [Text.Encoding]::UTF8.GetBytes("DZ23.Backup.Envelope.Block.v2:${index}:" + [Convert]::ToBase64String($key))
+                $chunk = [Security.Cryptography.ProtectedData]::Unprotect($cipher, $entropy, [Security.Cryptography.DataProtectionScope]::CurrentUser)
+                if ($index -eq -1) {
+                    if ($sawFinal -or $expectedIndex -lt 0 -or [Text.Encoding]::ASCII.GetString($chunk) -cne 'DZ23-BACKUP-FINAL-2') { throw 'Envelope de backup sem marcador final válido.' }
+                    $sawFinal = $true
+                } else {
+                    if ($sawFinal -or $index -ne $expectedIndex -or $chunk.Length -gt 1048576) { throw 'Envelope de backup contém bloco fora de ordem.' }
+                    $plainStream.Write($chunk, 0, $chunk.Length); $expectedIndex++
+                }
+                [Array]::Clear($cipher, 0, $cipher.Length); [Array]::Clear($chunk, 0, $chunk.Length)
+            }
+            if (-not $sawFinal) { throw 'Envelope de backup truncado: marcador final ausente.' }
+            $plainStream.Position = 0
+            return $plainStream
+        } catch { $plainStream.Dispose(); throw } finally { $input.Dispose() }
+    }
     $magic = [Text.Encoding]::ASCII.GetBytes('DZ23-STREAM-1' + [char]10)
     $probe = [IO.File]::OpenRead($path)
     try {
@@ -1762,7 +1843,18 @@ function Restore-Profile([string]$nome, [string]$archivePath) {
         Assert-NoProfileReparsePoints $folder
 
         Add-Type -AssemblyName System.IO.Compression
-        $fs = if ([IO.Path]::GetExtension($archiveFull) -eq '.dzbackup') { Open-ProtectedBackup $archiveFull } else { throw 'Backup legado sem criptografia: restaure usando a versão anterior em ambiente isolado.' }
+        $extension = [IO.Path]::GetExtension($archiveFull).ToLowerInvariant()
+        if ($extension -eq '.dzbackup') {
+            # RC5 used a DPAPI-wrapped ZIP. Keep this import path explicit and
+            # read-only with respect to the source artifact.
+            $fs = Open-ProtectedBackup $archiveFull
+        } elseif ($extension -eq '.zip') {
+            # ZIP v1-v3 were unwrapped legacy fixtures. They still require the
+            # manifest/profile checks below before any live-profile mutation.
+            $fs = [IO.File]::Open($archiveFull, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::Read)
+        } else {
+            throw 'Formato de backup legado não suportado; use .dzbackup RC5 ou ZIP v1-v3.'
+        }
         $decryptedTempPath = $script:LastProtectedBackupTempPath
         $archive = [IO.Compression.ZipArchive]::new($fs, [IO.Compression.ZipArchiveMode]::Read, $true)
         if ($archive.Entries.Count -gt 50001) { throw (T 'ZIP bloqueado: quantidade excessiva de arquivos.' 'ZIP blocked: excessive number of entries.') }
