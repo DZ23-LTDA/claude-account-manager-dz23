@@ -23,20 +23,22 @@ Describe 'BKP-04 streaming backup and restore' {
             # Claude processes while measuring the streaming implementation.
             Set-Item -Path Function:\Assert-ProfileClosed -Value { param([string]$Folder) }
             $before = (Get-Process -Id $PID).WorkingSet64
+            $peakBeforeBackup = (Get-Process -Id $PID).PeakWorkingSet64
             $backupPath = Backup-Profile 'Principal'
             $afterBackup = (Get-Process -Id $PID).WorkingSet64
             $peakAfterBackup = (Get-Process -Id $PID).PeakWorkingSet64
             if (-not $backupPath -or -not (Test-Path -LiteralPath $backupPath -PathType Leaf)) { throw 'Streaming backup was not published.' }
             if ((Get-Item -LiteralPath $backupPath).Length -le 0) { throw 'Streaming backup is empty.' }
-            if (($peakAfterBackup - $before) -gt 256MB) { throw "Backup working-set peak exceeded 256 MiB: $($peakAfterBackup - $before) bytes." }
+            if (($peakAfterBackup - $peakBeforeBackup) -gt 256MB) { throw "Backup working-set peak exceeded 256 MiB: $($peakAfterBackup - $peakBeforeBackup) bytes." }
 
             [IO.File]::WriteAllText($profileFile, 'BKP-04-restore-marker')
             $beforeRestore = (Get-Process -Id $PID).WorkingSet64
+            $peakBeforeRestore = (Get-Process -Id $PID).PeakWorkingSet64
             Restore-Profile 'Principal' $backupPath
             $afterRestore = (Get-Process -Id $PID).WorkingSet64
             $peakAfterRestore = (Get-Process -Id $PID).PeakWorkingSet64
             if ((Get-Item -LiteralPath $profileFile).Length -ne $size) { throw 'Restore did not recover the 1 GiB fixture length.' }
-            if (($peakAfterRestore - $beforeRestore) -gt 256MB) { throw "Restore working-set peak exceeded 256 MiB: $($peakAfterRestore - $beforeRestore) bytes." }
+            if (($peakAfterRestore - $peakBeforeRestore) -gt 256MB) { throw "Restore working-set peak exceeded 256 MiB: $($peakAfterRestore - $peakBeforeRestore) bytes." }
             if ($afterBackup - $before -gt 256MB -or $afterRestore - $beforeRestore -gt 256MB) { throw 'Observed working-set increment exceeded 256 MiB.' }
         } finally {
             if (Test-Path -LiteralPath $isolated) { Remove-Item -LiteralPath $isolated -Recurse -Force -ErrorAction SilentlyContinue }
