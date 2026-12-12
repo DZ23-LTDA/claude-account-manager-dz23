@@ -2,7 +2,9 @@
 
 Data: 2026-12-12
 Estado do projeto: NOT_RELEASE_READY
-Gate atual: G0 BASELINE (parcial) + CI público verde + 86 requisitos VERIFIED pelo Test-Gate; gates N1 ainda pendentes
+Gate atual: G0 BASELINE (parcial) + CI público em execução + 87 requisitos VERIFIED pelo Test-Gate; gates N1 ainda pendentes
+
+Atualização 2026-12-12: UI-09 promovida pelo Test-Gate no commit `ee84aa7` após 4 testes, incluindo execução fixture dos seis destinos de navegação e filtro comportamental. DPI, Narrator, contraste e temas permanecem nos limites de UI-07/UI-08.
 
 Atualização 2026-12-12: VIA-05 e QUI-07 promovidos pelo Test-Gate. VIA-05 agora bloqueia abertura múltipla e mutações quando o smoke de versão falha; QUI-07 integra Restart Manager para detectar arquivos em uso. A validação não toca processos Claude reais.
 
