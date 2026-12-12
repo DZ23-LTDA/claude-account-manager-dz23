@@ -168,6 +168,70 @@ Para cada EV, preencher:
 | EV5 | | | | | |
 | EV6 | | | | | |
 
+## EV7 — Cowork com inferência externa
+
+Pré-condições: VM Windows descartável, instalação MSIX isolada, gateway de fixture
+ou provedor autorizado, e confirmação de que nenhum perfil real está aberto.
+
+1. Registrar versão do Windows, MSIX, Claude em execução, gateway/modelo e hashes
+   das fixtures.
+2. Executar uma tarefa de várias etapas que crie somente arquivos descartáveis.
+3. Repetir com Skill e MCP de fixture, navegação de teste e gateway interrompido.
+4. Observar inicialização, planejamento, arquivos, ferramentas, recuperação e
+   encerramento; registrar cada um dos dez itens separadamente.
+5. Verificar que nenhuma credencial ou conteúdo real saiu da VM.
+
+Aceite: todos os itens têm resultado observável e logs sanitizados. Sem VM/MSIX,
+estado `BLOCKED_EXTERNAL`; não substituir por simulação no CI.
+
+## EV8 — Navegação por alternativa
+
+Executar, separadamente, navegador embutido, Playwright MCP, Chrome DevTools MCP e
+Browser MCP em um site de teste local. Para cada alternativa registrar abrir,
+navegar entre abas, clicar, preencher formulário, rolar, capturar tela e ler página.
+
+Aceite: cada alternativa recebe linha própria na matriz, com versão, ambiente,
+resultado e limitações. Falha de uma alternativa não prova incompatibilidade das
+demais.
+
+## EV9 — Computer Use
+
+Em VM isolada, testar recurso nativo se disponível e, separadamente, alternativa
+por MCP autorizado: screenshot, mouse, teclado, abertura e controle de aplicativo.
+Usar somente aplicativos e arquivos de fixture. Confirmar política humana para
+apagar, enviar ou executar fora da raiz.
+
+Aceite: nativo e alternativa são classificados separadamente; sem VM, `BLOCKED_EXTERNAL`.
+
+## EV10 — Aba Code
+
+Em repositório descartável, usar a aba Code para ler, editar e testar uma mudança
+inofensiva. Registrar modelo/provedor, comandos solicitados, confirmações humanas,
+diff e resultado dos testes. Não abrir o repositório de produção nem dados reais.
+
+Aceite: leitura, edição e teste têm evidência separada; qualquer comando fora da
+raiz exige confirmação e é registrado como intervenção humana.
+
+## EV11 — Múltiplas instâncias
+
+Medir em sequência controlada: diretórios independentes, usuários Windows
+separados, processos independentes com gateway compartilhado e VM. Para cada opção
+registrar isolamento de dados, porta, autenticação por perfil, simultaneidade,
+encerramento e recuperação.
+
+Aceite: ADR compara todas as opções medidas antes de responder D7. Se uma opção
+não puder ser testada, fica `BLOCKED_EXTERNAL`, sem inferir arquitetura definitiva.
+
+## EV12 — Equivalentes autorizados de B-função
+
+Inventariar com o proprietário os conectores, Skills, memória, projetos e tarefas
+que ele usa. Para cada item testar, em fixture, memória por MCP, projeto local,
+conector MCP autorizado, tarefa agendada local e biblioteca de Skills. Registrar
+capacidade, qualidade, intervenção humana, limitação e evidência individual.
+
+Aceite: cada B-função entra na matriz como linha própria. Ausência de inventário do
+proprietário deixa a linha `NOT_TESTED`; não declarar equivalência por documentação.
+
 Um roteiro preenchido não promove sozinho nenhum requisito. A promoção exige
 evidência sanitizada, commit/árvore verificáveis, revisão independente quando
 prevista e execução do `Test-Gate.ps1`. Consulte também a documentação oficial
