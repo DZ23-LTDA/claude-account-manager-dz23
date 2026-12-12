@@ -19,10 +19,10 @@ do corpo do `It`.
 
 ## Resultado reproduzível
 
-**61/82 requisitos N1 têm cobertura comportamental — 74,4%; 21 permanecem sem
+**62/82 requisitos N1 têm cobertura comportamental — 75,6%; 20 permanecem sem
 cobertura. QA-02 não está completo e não deve ser promovido.**
 
-EVIDENCE: `pwsh -NoProfile -File tools/Test-N1BehaviorCoverage.ps1 -Json` → `n1_count=82`, `covered_count=61`, `missing_count=21`, `pass=false` (`tools/Test-N1BehaviorCoverage.ps1`)
+EVIDENCE: `pwsh -NoProfile -File tools/Test-N1BehaviorCoverage.ps1 -Json` → `n1_count=82`, `covered_count=62`, `missing_count=20`, `pass=false` (`tools/Test-N1BehaviorCoverage.ps1`)
 
 ### IDs cobertos
 
@@ -41,7 +41,7 @@ ao verificador sem transformar testes textuais em comportamento.
 
 ### IDs sem cobertura comportamental
 
-`VIA-03, VIA-04, VIA-05, VIA-07, LOG-05, QUI-06, QUI-08, NUC-03, NUC-06,
+`VIA-03, VIA-04, VIA-07, LOG-05, QUI-06, QUI-08, NUC-03, NUC-06,
 NUC-10, NUC-12, UPC-04, UPD-01, UI-05, UI-06, UI-07, SEG-01, QA-01, QA-03,
 QA-06, SUP-02`.
 
@@ -50,7 +50,6 @@ QA-06, SUP-02`.
 | IDs | Situação verificada | Limite |
 |---|---|---|
 | VIA-03, VIA-04 | Não há teste comportamental local para contas distintas, reinício do app/Windows e quantidade real de perfis | Requer roteiro manual assinado e contas autorizadas; não promover por fixture |
-| VIA-05 | Não existe teste dedicado `VIA-05.Tests.ps1` | É potencialmente verificável em fixture de versão, mas a evidência atual é insuficiente |
 | VIA-07 | `tests/VIA-07.Tests.ps1` só lê nota/ADR e aplica regex | Revisão documental não cobre comportamento do gerenciador |
 | LOG-05 | `tests/LOG-05.Tests.ps1` verifica matriz `NOT_TESTED` | Google, magic link e SSO exigem validação autorizada; nenhum método foi simulado como sucesso |
 | QUI-06, QUI-08, NUC-12, UPC-04, UPD-01, SEG-01, UI-05, UI-06, SUP-02 | Testes existentes são revisão de texto, documento, XAML ou workflow | Passar o teste estático não satisfaz QA-02 |
@@ -77,7 +76,7 @@ EVIDENCE: `Invoke-ScriptAnalyzer -Path tools/Test-N1BehaviorCoverage.ps1 -Severi
 
 QA-02 permanece **NOT_STARTED / não promovido**. O verificador ficou mais preciso
 sem inflar a cobertura: reconhece operações reais em processo e associa somente
-arquivos compostos explicitamente identificáveis. Os 21 IDs acima continuam
+arquivos compostos explicitamente identificáveis. Os 20 IDs acima continuam
 pendentes até existir comportamento executado e asserção correspondente, ou até
 que a validação externa/manual exigida seja realmente realizada.
 
