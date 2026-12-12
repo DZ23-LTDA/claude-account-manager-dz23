@@ -4,7 +4,8 @@ Describe 'V4.2.1 addendum requirements' {
     It 'keeps the approved addendum requirements explicit and unique' {
         $root = Split-Path $PSScriptRoot -Parent
         $path = Join-Path $root 'planning\REQUIREMENTS-V4.2.1-ADENDO.json'
-        $items = @(Get-Content -LiteralPath $path -Raw -Encoding UTF8 | ConvertFrom-Json)
+        $json = Get-Content -LiteralPath $path -Raw -Encoding UTF8
+        $items = @(($json | ConvertFrom-Json))
         $items.Count | Should -Be 21
         (@($items | Where-Object { $_.id -notmatch '^V421-[A-Z0-9]+-\d{2}$' })).Count | Should -Be 0
         (@($items | ForEach-Object id | Sort-Object -Unique)).Count | Should -Be 21

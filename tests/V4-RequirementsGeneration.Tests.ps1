@@ -7,7 +7,8 @@ Describe 'V4.2 requirements generation' {
         $output = Join-Path ([IO.Path]::GetTempPath()) ('requirements-v4-' + [guid]::NewGuid().ToString('N') + '.json')
         try {
             & pwsh -NoProfile -File $script -OutputPath $output | Out-Null
-            $items = @(Get-Content -LiteralPath $output -Raw -Encoding UTF8 | ConvertFrom-Json)
+            $json = Get-Content -LiteralPath $output -Raw -Encoding UTF8
+            $items = @(($json | ConvertFrom-Json))
             $items.Count | Should -Be 123
             (@($items | ForEach-Object id | Sort-Object -Unique)).Count | Should -Be 123
             (@($items | Where-Object { $_.gate -notmatch '^V4-G[0-9]+$' })).Count | Should -Be 0
