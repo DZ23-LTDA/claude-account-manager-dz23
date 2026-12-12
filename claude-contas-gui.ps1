@@ -26,20 +26,21 @@ if (-not (Test-Path -LiteralPath $Core)) {
  <Window.Resources>
   <Style TargetType="Button"><Setter Property="FocusVisualStyle"><Setter.Value><Style><Setter Property="Control.Template"><Setter.Value><ControlTemplate><Border BorderBrush="#1D4ED8" BorderThickness="3" CornerRadius="3" IsHitTestVisible="False"><AdornedElementPlaceholder/></Border></ControlTemplate></Setter.Value></Setter></Style></Setter.Value></Setter></Style>
  </Window.Resources>
- <Grid Margin="26"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-  <DockPanel Grid.Row="0" Margin="0,0,0,22"><StackPanel><TextBlock x:Name="AppTitleText" Text="" FontSize="12" FontWeight="Bold" Foreground="#D97757"/><TextBlock x:Name="SubtitleText" Text="" FontSize="29" FontWeight="SemiBold" Foreground="#17191D"/><TextBlock x:Name="DescriptionText" Text="" Foreground="#667085" FontSize="13" Margin="0,4,0,0"/></StackPanel><StackPanel DockPanel.Dock="Right" HorizontalAlignment="Right" VerticalAlignment="Center"><TextBlock x:Name="VersionText" Text="" Foreground="#667085" HorizontalAlignment="Right"/><Button x:Name="RefreshButton" Content="" Padding="14,8" Margin="0,8,0,0" Background="#FFFFFF" BorderBrush="#D8DCE3"/></StackPanel></DockPanel>
-  <Border Grid.Row="1" Background="#FFFFFF" BorderBrush="#E1E4EA" BorderThickness="1" CornerRadius="10" Padding="15" Margin="0,0,0,14"><DockPanel><StackPanel><TextBlock x:Name="RegisteredText" Text="" FontSize="16" FontWeight="SemiBold"/><TextBlock x:Name="SummaryText" Text="" Foreground="#667085" Margin="0,3,0,0"/></StackPanel><TextBlock x:Name="InspectionText" DockPanel.Dock="Right" Text="" FontSize="10" FontWeight="Bold" Foreground="#98A2B3" VerticalAlignment="Center"/></DockPanel></Border>
-  <Grid Grid.Row="2"><Grid.ColumnDefinitions><ColumnDefinition Width="2.1*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="1*"/></Grid.ColumnDefinitions>
-   <Border Grid.Column="0" Background="#FFFFFF" BorderBrush="#E1E4EA" BorderThickness="1" CornerRadius="10" Padding="8"><DataGrid x:Name="AccountsGrid" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True" HeadersVisibility="Column" GridLinesVisibility="None" BorderThickness="0" Background="White" RowHeight="48" SelectionMode="Single"><DataGrid.Columns><DataGridTextColumn Header="" Binding="{Binding numero}" Width="48"/><DataGridTextColumn Header="" Binding="{Binding nome}" Width="*"/><DataGridTextColumn Header="" Binding="{Binding status}" Width="130"/><DataGridTextColumn Header="" Binding="{Binding processo}" Width="105"/><DataGridTextColumn Header="" Binding="{Binding tipo}" Width="85"/><DataGridTextColumn Header="" Binding="{Binding cpu}" Width="105"/><DataGridTextColumn Header="" Binding="{Binding ram}" Width="105"/></DataGrid.Columns></DataGrid></Border>
+ <Grid Margin="26"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <DockPanel Grid.Row="0" Margin="0,0,0,18"><StackPanel><TextBlock x:Name="AppTitleText" Text="" FontSize="12" FontWeight="Bold" Foreground="#D97757"/><TextBlock x:Name="SubtitleText" Text="" FontSize="29" FontWeight="SemiBold" Foreground="#17191D"/><TextBlock x:Name="DescriptionText" Text="" Foreground="#667085" FontSize="13" Margin="0,4,0,0"/></StackPanel><StackPanel DockPanel.Dock="Right" HorizontalAlignment="Right" VerticalAlignment="Center"><TextBlock x:Name="VersionText" Text="" Foreground="#667085" HorizontalAlignment="Right"/><Button x:Name="RefreshButton" Content="" Padding="14,8" Margin="0,8,0,0" Background="#FFFFFF" BorderBrush="#D8DCE3"/></StackPanel></DockPanel>
+  <Border Grid.Row="1" Background="#FFFFFF" BorderBrush="#E1E4EA" BorderThickness="1" CornerRadius="10" Padding="8" Margin="0,0,0,12"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="300"/></Grid.ColumnDefinitions><StackPanel Orientation="Horizontal"><Button x:Name="ProfilesNavButton" Content="" Height="34" Padding="12,4" Margin="0,0,6,0"/><Button x:Name="BackupsNavButton" Content="" Height="34" Padding="12,4" Margin="0,0,6,0"/><Button x:Name="DiagnosticsNavButton" Content="" Height="34" Padding="12,4" Margin="0,0,6,0"/><Button x:Name="SettingsNavButton" Content="" Height="34" Padding="12,4" Margin="0,0,6,0"/><Button x:Name="UpdatesNavButton" Content="" Height="34" Padding="12,4" Margin="0,0,6,0"/><Button x:Name="HelpNavButton" Content="" Height="34" Padding="12,4"/></StackPanel><StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right"><TextBox x:Name="ProfileSearchBox" Width="220" Height="30" Padding="8,4" VerticalContentAlignment="Center" AutomationProperties.Name="Pesquisar perfis"/><Button x:Name="ClearSearchButton" Content="" Height="30" Padding="8,4" Margin="6,0,0,0"/></StackPanel></Grid></Border>
+  <Border Grid.Row="2" Background="#FFFFFF" BorderBrush="#E1E4EA" BorderThickness="1" CornerRadius="10" Padding="15" Margin="0,0,0,14"><DockPanel><StackPanel><TextBlock x:Name="RegisteredText" Text="" FontSize="16" FontWeight="SemiBold"/><TextBlock x:Name="SummaryText" Text="" Foreground="#667085" Margin="0,3,0,0"/></StackPanel><TextBlock x:Name="InspectionText" DockPanel.Dock="Right" Text="" FontSize="10" FontWeight="Bold" Foreground="#98A2B3" VerticalAlignment="Center"/></DockPanel></Border>
+  <Grid Grid.Row="3"><Grid.ColumnDefinitions><ColumnDefinition Width="2.1*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="1*"/></Grid.ColumnDefinitions>
+   <Border Grid.Column="0" Background="#FFFFFF" BorderBrush="#E1E4EA" BorderThickness="1" CornerRadius="10" Padding="8"><Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions><TextBlock x:Name="NavigationViewTitle" Text="" FontSize="18" FontWeight="SemiBold" Margin="8,5,8,10"/><DataGrid x:Name="AccountsGrid" Grid.Row="1" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True" HeadersVisibility="Column" GridLinesVisibility="None" BorderThickness="0" Background="White" RowHeight="48" SelectionMode="Single"><DataGrid.Columns><DataGridTextColumn Header="" Binding="{Binding numero}" Width="48"/><DataGridTextColumn Header="" Binding="{Binding nome}" Width="*"/><DataGridTextColumn Header="" Binding="{Binding status}" Width="130"/><DataGridTextColumn Header="" Binding="{Binding processo}" Width="105"/><DataGridTextColumn Header="" Binding="{Binding tipo}" Width="85"/><DataGridTextColumn Header="" Binding="{Binding cpu}" Width="105"/><DataGridTextColumn Header="" Binding="{Binding ram}" Width="105"/></DataGrid.Columns></DataGrid><ContentControl x:Name="NavigationContent" Grid.Row="1" Background="White" Visibility="Collapsed"/></Grid></Border>
    <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto" KeyboardNavigation.TabNavigation="Local"><StackPanel><TextBlock x:Name="ActionsHeadingText" Text="" FontSize="11" FontWeight="Bold" Foreground="#667085" Margin="2,0,0,10"/><Button x:Name="OpenButton" AutomationProperties.Name="Abrir perfil" Content="" Height="42" Background="#D97757" Foreground="White" BorderThickness="0" FontWeight="SemiBold" Margin="0,0,0,8"/><Button x:Name="OpenAllButton" AutomationProperties.Name="Abrir todos os perfis" Content="" Height="40" Margin="0,0,0,8"/><Button x:Name="CloseButton" AutomationProperties.Name="Fechar perfil" Content="" Height="40" Margin="0,0,0,8"/><Button x:Name="LoginButton" AutomationProperties.Name="Entrar ou autenticar" Content="" Height="40" Margin="0,0,0,8"/><Button x:Name="AddButton" AutomationProperties.Name="Adicionar perfil" Content="" Height="40" Margin="0,0,0,8"/><Button x:Name="ImportButton" AutomationProperties.Name="Importar perfil" Content="" Height="40" Margin="0,0,0,8"/><Button x:Name="RenameButton" AutomationProperties.Name="Renomear perfil" Content="" Height="40" Margin="0,0,0,8"/><Button x:Name="ReorderButton" AutomationProperties.Name="Reordenar perfil" Content="" Height="40" Margin="0,0,0,8"/><Button x:Name="RemoveButton" AutomationProperties.Name="Remover cadastro" Content="" Height="40" Margin="0,0,0,8"/><Button x:Name="DeleteDataButton" AutomationProperties.Name="Excluir dados e backup" Content="" Height="40" Margin="0,0,0,8"/><Button x:Name="BackupButton" AutomationProperties.Name="Criar backup protegido" Content="" Height="40" Margin="0,0,0,8"/><Button x:Name="RestoreButton" AutomationProperties.Name="Restaurar backup protegido" Content="" Height="40" Margin="0,0,0,18"/><Separator Margin="0,0,0,14"/><TextBlock x:Name="MaintenanceHeadingText" Text="" FontSize="11" FontWeight="Bold" Foreground="#667085" Margin="2,0,0,10"/><Button x:Name="DiagnoseButton" Content="" Height="38" Margin="0,0,0,7"/><Button x:Name="ExportDiagnosticButton" Content="" Height="38" Margin="0,0,0,7"/><Button x:Name="TestButton" Content="" Height="38" Margin="0,0,0,7"/><Button x:Name="RepairButton" Content="" Height="38" Margin="0,0,0,7"/><Button x:Name="AboutButton" Content="" Height="38" Margin="0,0,0,7"/><Button x:Name="UpdateButton" Content="" Height="38" IsEnabled="False" ToolTip=""/></StackPanel></ScrollViewer>
   </Grid>
-     <DockPanel Grid.Row="3" Margin="0,15,0,0"><StackPanel><TextBlock x:Name="FooterText" Text="" Foreground="#667085" FontSize="11"/><StackPanel Orientation="Horizontal" Margin="0,6,0,0"><ProgressBar x:Name="OperationProgress" Width="180" Height="8" IsIndeterminate="False" IsTabStop="False" AutomationProperties.Name="Progresso da operação"/><TextBlock x:Name="OperationStatus" Text="" Margin="8,0,0,0" Foreground="#667085" AutomationProperties.LiveSetting="Polite"/><Button x:Name="CancelButton" Content="" Margin="12,0,0,0" Padding="10,3" Visibility="Collapsed" AutomationProperties.Name="Cancelar operação"/></StackPanel></StackPanel><TextBlock DockPanel.Dock="Right" Text="DZ23 · 2.5.0" FontWeight="Bold" Foreground="#D97757"/></DockPanel>
+  <DockPanel Grid.Row="4" Margin="0,15,0,0"><StackPanel><TextBlock x:Name="FooterText" Text="" Foreground="#667085" FontSize="11"/><StackPanel Orientation="Horizontal" Margin="0,6,0,0"><ProgressBar x:Name="OperationProgress" Width="180" Height="8" IsIndeterminate="False" IsTabStop="False" AutomationProperties.Name="Progresso da operação"/><TextBlock x:Name="OperationStatus" Text="" Margin="8,0,0,0" Foreground="#667085" AutomationProperties.LiveSetting="Polite"/><Button x:Name="CancelButton" Content="" Margin="12,0,0,0" Padding="10,3" Visibility="Collapsed" AutomationProperties.Name="Cancelar operação"/></StackPanel></StackPanel><TextBlock DockPanel.Dock="Right" Text="DZ23 · 2.5.0" FontWeight="Bold" Foreground="#D97757"/></DockPanel>
  </Grid>
 </Window>
 '@
 $reader = New-Object System.Xml.XmlNodeReader $xaml
 $Window = [Windows.Markup.XamlReader]::Load($reader)
-$names = 'AccountsGrid','AppTitleText','SubtitleText','DescriptionText','RegisteredText','InspectionText','ActionsHeadingText','MaintenanceHeadingText','SummaryText','VersionText','RefreshButton','OpenButton','OpenAllButton','CloseButton','LoginButton','AddButton','ImportButton','RenameButton','ReorderButton','RemoveButton','DeleteDataButton','BackupButton','RestoreButton','DiagnoseButton','ExportDiagnosticButton','TestButton','RepairButton','AboutButton','UpdateButton','FooterText','OperationProgress','OperationStatus','CancelButton'
+$names = 'AccountsGrid','AppTitleText','SubtitleText','DescriptionText','RegisteredText','InspectionText','ActionsHeadingText','MaintenanceHeadingText','SummaryText','VersionText','RefreshButton','ProfilesNavButton','BackupsNavButton','DiagnosticsNavButton','SettingsNavButton','UpdatesNavButton','HelpNavButton','ProfileSearchBox','ClearSearchButton','NavigationViewTitle','NavigationContent','OpenButton','OpenAllButton','CloseButton','LoginButton','AddButton','ImportButton','RenameButton','ReorderButton','RemoveButton','DeleteDataButton','BackupButton','RestoreButton','DiagnoseButton','ExportDiagnosticButton','TestButton','RepairButton','AboutButton','UpdateButton','FooterText','OperationProgress','OperationStatus','CancelButton'
 foreach ($n in $names) { Set-Variable -Name $n -Value $Window.FindName($n) }
 function Get-UiText([string]$key) {
     $catalog = @{
@@ -49,6 +50,17 @@ function Get-UiText([string]$key) {
         ActionsHeading = @{ pt = 'AÇÕES DO PERFIL'; en = 'PROFILE ACTIONS' }; MaintenanceHeading = @{ pt = 'MANUTENÇÃO'; en = 'MAINTENANCE' }
         Version = @{ pt = 'Claude Contas 2.5.0 · DZ23'; en = 'Claude Accounts 2.5.0 · DZ23' }
         Refresh = @{ pt = 'Atualizar lista'; en = 'Refresh list' }
+        NavProfiles = @{ pt = 'Perfis'; en = 'Profiles' }; NavBackups = @{ pt = 'Backups'; en = 'Backups' }; NavDiagnostics = @{ pt = 'Diagnóstico'; en = 'Diagnostics' }
+        NavSettings = @{ pt = 'Configurações'; en = 'Settings' }; NavUpdates = @{ pt = 'Atualizações'; en = 'Updates' }; NavHelp = @{ pt = 'Ajuda'; en = 'Help' }
+        SearchProfiles = @{ pt = 'Pesquisar perfis'; en = 'Search profiles' }; ClearSearch = @{ pt = 'Limpar pesquisa'; en = 'Clear search' }
+        ProfilesViewTitle = @{ pt = 'Perfis'; en = 'Profiles' }; BackupsViewTitle = @{ pt = 'Backups locais'; en = 'Local backups' }; DiagnosticsViewTitle = @{ pt = 'Diagnóstico'; en = 'Diagnostics' }
+        SettingsViewTitle = @{ pt = 'Configurações'; en = 'Settings' }; UpdatesViewTitle = @{ pt = 'Atualizações'; en = 'Updates' }; HelpViewTitle = @{ pt = 'Ajuda'; en = 'Help' }
+        BackupsViewBody = @{ pt = 'Os backups locais aparecem abaixo. Criar e restaurar continuam disponíveis nas ações laterais e exigem seleção e confirmação.'; en = 'Local backups appear below. Create and restore remain available in the side actions and require selection and confirmation.' }
+        DiagnosticsViewBody = @{ pt = 'Use Diagnóstico para executar uma inspeção ou exportar uma prévia sanitizada. A exportação exige consentimento explícito.'; en = 'Use Diagnostics to run an inspection or export a sanitized preview. Export requires explicit consent.' }
+        SettingsViewBody = @{ pt = 'Estas configurações são somente informativas nesta distribuição. Nenhuma alteração é aplicada sem um fluxo explícito e seguro.'; en = 'These settings are informational only in this distribution. No change is applied without an explicit safe flow.' }
+        UpdatesViewBody = @{ pt = 'Atualizações remotas do DZ23 estão indisponíveis nesta distribuição. O atualizador externo do Claude não é controlado pelo DZ23.'; en = 'DZ23 remote updates are unavailable in this distribution. Claude external updating is not controlled by DZ23.' }
+        HelpViewBody = @{ pt = 'Selecione Perfis para pesquisar e gerenciar contas. Backups exigem o Claude fechado. Diagnóstico sanitiza dados antes de exportar. Em caso de dúvida, nenhuma ação destrutiva é iniciada.'; en = 'Select Profiles to search and manage accounts. Backups require Claude to be closed. Diagnostics sanitizes data before export. When uncertain, no destructive action is started.' }
+        OnboardingTitle = @{ pt = 'Primeiros passos'; en = 'Getting started' }; OnboardingBody = @{ pt = 'Bem-vindo ao Claude Contas. Use Perfis para localizar e gerenciar contas isoladas; use Backups para cópias protegidas; e use Diagnóstico para verificar o estado real. Ações destrutivas pedem confirmação e permanecem bloqueadas quando os pré-requisitos não são comprovados.'; en = 'Welcome to Claude Accounts. Use Profiles to find and manage isolated accounts; Backups for protected copies; and Diagnostics to inspect real state. Destructive actions require confirmation and remain blocked when prerequisites are not proven.' }; OnboardingDone = @{ pt = 'Entendi'; en = 'Got it' }
         Summary = @{ pt = 'Carregando perfis...'; en = 'Loading profiles...' }
         Open = @{ pt = 'Abrir perfil'; en = 'Open profile' }; OpenAll = @{ pt = 'Abrir todos os perfis'; en = 'Open all profiles' }
         Close = @{ pt = 'Fechar perfil'; en = 'Close profile' }; Login = @{ pt = 'Entrar / autenticar'; en = 'Sign in / authenticate' }
@@ -71,7 +83,7 @@ function Get-UiText([string]$key) {
         SelectProfile = @{ pt = 'Selecione um perfil antes de continuar.'; en = 'Select a profile before continuing.' }
         ConfirmRequired = @{ pt = 'Esta ação destrutiva exige confirmação específica.'; en = 'This destructive action requires specific confirmation.' }
         InvalidArgument = @{ pt = 'Argumento inválido.'; en = 'Invalid argument.' }; AboutTitle = @{ pt = 'Sobre o Claude Account Manager DZ23'; en = 'About Claude Account Manager DZ23' }
-        AboutClose = @{ pt = 'Fechar'; en = 'Close' }; DiagnosticPrepareFailed = @{ pt = 'Não foi possível preparar o diagnóstico sanitizado.'; en = 'Could not prepare the sanitized diagnostic.' }; FolderDescription = @{ pt = 'Selecione a pasta existente do perfil a importar'; en = 'Select the existing profile folder to import' }; BackupFilter = @{ pt = 'Backups Claude Contas (*.dzbackup)|*.dzbackup'; en = 'Claude Accounts backups (*.dzbackup)|*.dzbackup' }
+        AboutClose = @{ pt = 'Fechar'; en = 'Close' }; DiagnosticPrepareFailed = @{ pt = 'Não foi possível preparar o diagnóstico sanitizado.'; en = 'Could not prepare the sanitized diagnostic.' }; FolderDescription = @{ pt = 'Selecione a pasta existente do perfil a importar'; en = 'Select the existing profile folder to import' }; BackupFilter = @{ pt = 'Backups Claude Contas (*.dzbackup)|*.dzbackup'; en = 'Claude Accounts backups (*.dzbackup)|*.dzbackup' }; NoBackups = @{ pt = 'Nenhum backup local encontrado.'; en = 'No local backups found.' }
         DiagnosticPreview = @{ pt = 'Pré-visualização do diagnóstico sanitizado'; en = 'Sanitized diagnostic preview' }
         DiagnosticIntro = @{ pt = 'Revise o conteúdo abaixo. Nenhum log, nome de perfil, caminho, token, cookie, URL de callback ou conteúdo de sessão é incluído.'; en = 'Review the content below. No log, profile name, path, token, cookie, callback URL, or session content is included.' }
         DiagnosticConsent = @{ pt = 'Confirmo que desejo exportar este diagnóstico sanitizado.'; en = 'I confirm that I want to export this sanitized diagnostic.' }
@@ -97,6 +109,7 @@ function Get-UiText([string]$key) {
 }
 function Format-UiText([string]$key, [object[]]$arguments) { return (Get-UiText $key) -f $arguments }
 $AppTitleText.Text = Get-UiText AppTitle; $SubtitleText.Text = Get-UiText Subtitle; $DescriptionText.Text = Get-UiText Description; $RegisteredText.Text = Get-UiText Registered; $InspectionText.Text = Get-UiText Inspection; $ActionsHeadingText.Text = Get-UiText ActionsHeading; $MaintenanceHeadingText.Text = Get-UiText MaintenanceHeading
+$ProfilesNavButton.Content = Get-UiText NavProfiles; $BackupsNavButton.Content = Get-UiText NavBackups; $DiagnosticsNavButton.Content = Get-UiText NavDiagnostics; $SettingsNavButton.Content = Get-UiText NavSettings; $UpdatesNavButton.Content = Get-UiText NavUpdates; $HelpNavButton.Content = Get-UiText NavHelp; $ProfileSearchBox.ToolTip = Get-UiText SearchProfiles; $ClearSearchButton.Content = '×'; $ClearSearchButton.ToolTip = Get-UiText ClearSearch; $NavigationViewTitle.Text = Get-UiText ProfilesViewTitle
 $VersionText.Text = Get-UiText Version; $RefreshButton.Content = Get-UiText Refresh; $SummaryText.Text = Get-UiText Summary; $OperationStatus.Text = Get-UiText Ready
 $OpenButton.Content = Get-UiText Open; $OpenAllButton.Content = Get-UiText OpenAll; $CloseButton.Content = Get-UiText Close; $LoginButton.Content = Get-UiText Login
 $AddButton.Content = Get-UiText Add; $ImportButton.Content = Get-UiText Import; $RenameButton.Content = Get-UiText Rename; $ReorderButton.Content = Get-UiText Reorder
@@ -110,9 +123,13 @@ $UpdateButton.ToolTip = if ($UsePT) { 'O atualizador do Claude Desktop é extern
 
 $script:BusyProcess = $null
 $script:CancelRequested = $false
+$script:AllAccountRows = @()
+$script:CurrentNavigation = 'Profiles'
+$script:OnboardingShown = $false
+$OnboardingMarker = Join-Path $Base 'onboarding-v1.complete'
 $script:BusyTimer = New-Object Windows.Threading.DispatcherTimer
 $script:BusyTimer.Interval = [TimeSpan]::FromMilliseconds(500)
-$script:ActionButtons = @($OpenButton,$OpenAllButton,$CloseButton,$LoginButton,$AddButton,$ImportButton,$RenameButton,$ReorderButton,$RemoveButton,$DeleteDataButton,$BackupButton,$RestoreButton,$DiagnoseButton,$ExportDiagnosticButton,$TestButton,$RepairButton,$AboutButton,$RefreshButton)
+$script:ActionButtons = @($OpenButton,$OpenAllButton,$CloseButton,$LoginButton,$AddButton,$ImportButton,$RenameButton,$ReorderButton,$RemoveButton,$DeleteDataButton,$BackupButton,$RestoreButton,$DiagnoseButton,$ExportDiagnosticButton,$TestButton,$RepairButton,$AboutButton,$RefreshButton,$ProfilesNavButton,$BackupsNavButton,$DiagnosticsNavButton,$SettingsNavButton,$UpdatesNavButton,$HelpNavButton)
 
 function Set-Busy([bool]$busy, [string]$message = '') {
     foreach ($button in $script:ActionButtons) { $button.IsEnabled = -not $busy }
@@ -235,6 +252,82 @@ function Show-AboutDialog {
     $close.Add_Click({ $dialog.Close() })
     [void]$panel.Children.Add($title); [void]$panel.Children.Add($body); [void]$panel.Children.Add($close)
     $dialog.Content = $panel
+    [void]$dialog.ShowDialog()
+}
+function New-NavigationPanel([string]$body, [string[]]$items = @()) {
+    $panel = New-Object Windows.Controls.StackPanel
+    $panel.Margin = New-Object Windows.Thickness(18,4,18,18)
+    $intro = New-Object Windows.Controls.TextBlock
+    $intro.Text = $body; $intro.TextWrapping = 'Wrap'; $intro.FontSize = 14; $intro.Foreground = '#475467'; $intro.Margin = New-Object Windows.Thickness(0,0,0,18)
+    [void]$panel.Children.Add($intro)
+    foreach ($item in $items) {
+        $line = New-Object Windows.Controls.TextBlock
+        $line.Text = [string]$item; $line.TextWrapping = 'Wrap'; $line.Margin = New-Object Windows.Thickness(0,0,0,10); $line.Foreground = '#344054'
+        [void]$panel.Children.Add($line)
+    }
+    return $panel
+}
+function Set-NavigationView([ValidateSet('Profiles','Backups','Diagnostics','Settings','Updates','Help')][string]$View) {
+    $script:CurrentNavigation = $View
+    $NavigationViewTitle.Text = switch ($View) {
+        'Profiles' { Get-UiText ProfilesViewTitle }
+        'Backups' { Get-UiText BackupsViewTitle }
+        'Diagnostics' { Get-UiText DiagnosticsViewTitle }
+        'Settings' { Get-UiText SettingsViewTitle }
+        'Updates' { Get-UiText UpdatesViewTitle }
+        'Help' { Get-UiText HelpViewTitle }
+    }
+    if ($View -eq 'Profiles') {
+        $AccountsGrid.Visibility = 'Visible'
+        $NavigationContent.Visibility = 'Collapsed'
+        Apply-ProfileFilter
+        return
+    }
+    $AccountsGrid.Visibility = 'Collapsed'
+    $NavigationContent.Visibility = 'Visible'
+    switch ($View) {
+        'Backups' {
+            $names = @((Get-ChildItem -LiteralPath $BackupRoot -Filter '*.dzbackup' -File -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -ExpandProperty Name))
+            if ($names.Count -eq 0) { $names = @((Get-UiText NoBackups)) }
+            $NavigationContent.Content = New-NavigationPanel (Get-UiText BackupsViewBody) $names
+        }
+        'Diagnostics' { $NavigationContent.Content = New-NavigationPanel (Get-UiText DiagnosticsViewBody) @((Get-UiText Diagnose), (Get-UiText ExportDiagnostic)) }
+        'Settings' {
+            $mode = if ($UsingDataRoot) { 'Test/data-root isolado' } else { 'Perfil de usuário atual' }
+            $NavigationContent.Content = New-NavigationPanel (Get-UiText SettingsViewBody) @($mode, (Get-UiText Update), (Get-UiText Footer))
+        }
+        'Updates' { $NavigationContent.Content = New-NavigationPanel (Get-UiText UpdatesViewBody) @((Get-UiText Update)) }
+        'Help' { $NavigationContent.Content = New-NavigationPanel (Get-UiText HelpViewBody) @((Get-UiText Open), (Get-UiText Backup), (Get-UiText Diagnose)) }
+    }
+}
+function Apply-ProfileFilter {
+    $query = [string]$ProfileSearchBox.Text
+    $rows = @($script:AllAccountRows)
+    if (-not [string]::IsNullOrWhiteSpace($query)) {
+        $needle = $query.Trim()
+        $rows = @($rows | Where-Object { ([string]$_.nome).IndexOf($needle, [StringComparison]::OrdinalIgnoreCase) -ge 0 })
+    }
+    $AccountsGrid.ItemsSource = $rows
+    $total = @($script:AllAccountRows).Count
+    $extra = @($script:AllAccountRows | Where-Object { [string]$_.tipo -eq 'Extra' }).Count
+    if ([string]::IsNullOrWhiteSpace($query)) {
+        $SummaryText.Text = if ($UsePT) { '{0} perfil(is) · {1} extra(s)' -f $total, $extra } else { '{0} profile(s) · {1} extra(s)' -f $total, $extra }
+    } else {
+        $SummaryText.Text = if ($UsePT) { '{0} de {1} perfil(is) correspondem à pesquisa' -f $rows.Count, $total } else { '{0} of {1} profile(s) match the search' -f $rows.Count, $total }
+    }
+}
+function Show-Onboarding {
+    # The marker is local application state; TestMode never writes it.
+    if ($TestMode -or $script:OnboardingShown -or (Test-Path -LiteralPath $OnboardingMarker -PathType Leaf)) { return }
+    $script:OnboardingShown = $true
+    $dialog = New-Object Windows.Window
+    $dialog.Title = Get-UiText OnboardingTitle; $dialog.Width = 620; $dialog.Height = 360; $dialog.WindowStartupLocation = 'CenterOwner'; $dialog.Owner = $Window
+    $panel = New-Object Windows.Controls.StackPanel; $panel.Margin = New-Object Windows.Thickness(24)
+    $title = New-Object Windows.Controls.TextBlock; $title.Text = Get-UiText OnboardingTitle; $title.FontSize = 22; $title.FontWeight = 'SemiBold'; $title.Margin = New-Object Windows.Thickness(0,0,0,16)
+    $body = New-Object Windows.Controls.TextBlock; $body.Text = Get-UiText OnboardingBody; $body.TextWrapping = 'Wrap'; $body.FontSize = 14
+    $done = New-Object Windows.Controls.Button; $done.Content = Get-UiText OnboardingDone; $done.Width = 110; $done.HorizontalAlignment = 'Right'; $done.Margin = New-Object Windows.Thickness(0,22,0,0); $done.Padding = New-Object Windows.Thickness(12,6,12,6)
+    $done.Add_Click({ try { New-Item -ItemType File -Path $OnboardingMarker -Force -ErrorAction Stop | Out-Null } catch { $FooterText.Text = (Get-UiText SettingsViewBody) }; $dialog.Close() })
+    [void]$panel.Children.Add($title); [void]$panel.Children.Add($body); [void]$panel.Children.Add($done); $dialog.Content = $panel
     [void]$dialog.ShowDialog()
 }
 function Invoke-CoreAndWait([string[]]$ArgsText) {
@@ -418,12 +511,20 @@ function Refresh-Accounts {
             $metrics = Get-UiResourceMetrics $probe
             $rows += [pscustomobject]@{numero=$c.numero;nome=$c.nome;status=$state;processo='QUI';tipo='Extra';cpu=$metrics.Cpu;ram=$metrics.Ram}
         }
-        $AccountsGrid.ItemsSource = $rows
-        $SummaryText.Text = if ($UsePT) { '{0} perfil(is) · {1} extra(s)' -f $rows.Count, @($cfg.contas).Count } else { '{0} profile(s) · {1} extra(s)' -f $rows.Count, @($cfg.contas).Count }
+        $script:AllAccountRows = @($rows)
+        if ($script:CurrentNavigation -eq 'Profiles') { Apply-ProfileFilter }
         $VersionText.Text = Get-UiText Version
-    } catch { $AccountsGrid.ItemsSource = $null; $SummaryText.Text = $_.Exception.Message }
+    } catch { $script:AllAccountRows = @(); $AccountsGrid.ItemsSource = $null; $SummaryText.Text = $_.Exception.Message }
 }
 $RefreshButton.Add_Click({ Refresh-Accounts })
+$ProfilesNavButton.Add_Click({ Set-NavigationView 'Profiles' })
+$BackupsNavButton.Add_Click({ Set-NavigationView 'Backups' })
+$DiagnosticsNavButton.Add_Click({ Set-NavigationView 'Diagnostics' })
+$SettingsNavButton.Add_Click({ Set-NavigationView 'Settings' })
+$UpdatesNavButton.Add_Click({ Set-NavigationView 'Updates' })
+$HelpNavButton.Add_Click({ Set-NavigationView 'Help' })
+$ProfileSearchBox.Add_TextChanged({ if ($script:CurrentNavigation -eq 'Profiles') { Apply-ProfileFilter } })
+$ClearSearchButton.Add_Click({ $ProfileSearchBox.Clear(); $ProfileSearchBox.Focus() })
 $OpenButton.Add_Click({ $a=Get-Selected; $d=Resolve-UiAction 'Open' $a $false; if($d.Status -eq 'READY'){Start-Action @('-Abrir',[string]$a.nome) (Format-UiText OpenProgress @($a.nome))}else{Show-UiActionError $d.Message} })
 $OpenAllButton.Add_Click({ $d=Resolve-UiAction 'OpenAll' $null $false; if($d.Status -eq 'READY'){Start-Action '-AbrirTodas' (Get-UiText OpenAllProgress)}else{Show-UiActionError $d.Message} })
 $CloseButton.Add_Click({ $a=Get-Selected; $d=Resolve-UiAction 'Close' $a $false; if($d.Status -eq 'READY'){Start-Action @('-Fechar',[string]$a.nome) (Format-UiText CloseProgress @($a.nome))}else{Show-UiActionError $d.Message} })
@@ -494,4 +595,6 @@ $TestButton.Add_Click({Start-Action '-Testar' (Get-UiText TestProgress)})
 $RepairButton.Add_Click({Start-Action '-Reparar' (Get-UiText RepairProgress)})
 $AboutButton.Add_Click({Show-AboutDialog})
 Refresh-Accounts
+Set-NavigationView 'Profiles'
+Show-Onboarding
 [void]$Window.ShowDialog()
