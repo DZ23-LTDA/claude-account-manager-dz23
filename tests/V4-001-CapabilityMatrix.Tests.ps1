@@ -27,4 +27,17 @@ Describe 'V4-001 capability matrix truth boundary' {
         $matrix = New-InferenceCapabilityMatrix
         { Add-InferenceCapability -Matrix $matrix -Provider 'fixture' -Model 'x' -ModelVersion '1' -ClaudeVersion '2.5' -Environment 'fixture' -Feature 'chat' -Classification 'ADAPTED' -Evidence 'report' -ParityPercent 101 } | Should -Throw
     }
+
+    It 'keeps cause, quality sample and baseline separate' {
+        $matrix = New-InferenceCapabilityMatrix
+        $entry = Add-InferenceCapability -Matrix $matrix -Provider 'fixture' -Model 'x' -ModelVersion '1' -ClaudeVersion '2.5' -Environment 'authorized-test' -Feature 'chat' -Classification 'PARTIAL' -Evidence 'report' -Cause 'model-quality' -Runs 20 -Successes 17 -HumanInterventions 1 -BaselineRef 'claude-baseline-1' -RequirementType 'M'
+        $entry.cause | Should -Be 'model-quality'
+        $entry.runs | Should -Be 20
+        $entry.parityPercent | Should -Be $null
+    }
+
+    It 'rejects a sample whose successes exceed runs' {
+        $matrix = New-InferenceCapabilityMatrix
+        { Add-InferenceCapability -Matrix $matrix -Provider 'fixture' -Model 'x' -ModelVersion '1' -ClaudeVersion '2.5' -Environment 'authorized-test' -Feature 'chat' -Classification 'PARTIAL' -Evidence 'report' -Runs 10 -Successes 11 -BaselineRef 'baseline' } | Should -Throw
+    }
 }
