@@ -8,6 +8,7 @@ Describe 'UI-04 specific confirmation for destructive actions' {
         $definitions = [regex]::Match($script:GuiText, '(?s)(function Get-UiActionDefinitions[\s\S]*?\n\})\s*function Resolve-UiAction')
         $resolver = [regex]::Match($script:GuiText, '(?s)(function Resolve-UiAction[\s\S]*?\n\})\s*function Show-UiActionError')
         if (-not $definitions.Success -or -not $resolver.Success) { throw 'UI action contract could not be isolated.' }
+        function Get-UiText([string]$key) { return $key }
         . ([scriptblock]::Create($definitions.Groups[1].Value))
         . ([scriptblock]::Create($resolver.Groups[1].Value))
         $script:SelectedFixture = [pscustomobject]@{ numero = 2; nome = 'Fixture' }

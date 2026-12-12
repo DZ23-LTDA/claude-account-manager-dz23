@@ -10,7 +10,7 @@ Describe 'UPD-02 update safety state' {
             if (-not $failedClosed) { throw 'Update-Tool did not fail closed.' }
             $gui = Get-Content -LiteralPath (Join-Path $root 'claude-contas-gui.ps1') -Raw -Encoding UTF8
             $doc = Get-Content -LiteralPath (Join-Path $root 'docs\UPDATES.md') -Raw -Encoding UTF8
-            if ($gui -notmatch '(?i)Atualiza.{0,20}remota.{0,20}indispon' -or $gui -notmatch 'IsEnabled="False"') {
+            if ($gui -notmatch '(?i)Atualiza.{0,40}(?:remota|externa).{0,40}(?:indispon|control[aá]vel)' -or $gui -notmatch 'IsEnabled\s*=\s*"False"') {
                 throw 'GUI does not expose the disabled update state.'
             }
             foreach ($term in @('SHA-256', 'manifesto', 'rollback', 'indispon')) {

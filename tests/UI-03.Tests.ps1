@@ -6,6 +6,17 @@ Describe 'UI-03 asynchronous operation recovery in TestMode' {
         $script:GuiText = Get-Content -LiteralPath (Join-Path (Split-Path $PSScriptRoot -Parent) 'claude-contas-gui.ps1') -Raw -Encoding UTF8
         $outcomeMatch = [regex]::Match($script:GuiText, '(?s)(function Get-UiProcessOutcome[\s\S]*?\n\})\s*function Show-AboutDialog')
         if (-not $outcomeMatch.Success) { throw 'UI-03 process outcome contract could not be isolated.' }
+        function Get-UiText([string]$key) {
+            switch ($key) {
+                'OperationCancelled' { return 'Cancelamento solicitado com segurança.' }
+                'OperationSucceeded' { return 'Nenhuma nova mutação foi iniciada.' }
+                default { return $key }
+            }
+        }
+        function Format-UiText([string]$key, [object[]]$values) {
+            if ($key -eq 'OperationError') { return 'A operação terminou com erro; nenhuma nova mutação foi iniciada. Código: {0}' -f $values[0] }
+            return $key
+        }
         . ([scriptblock]::Create($outcomeMatch.Groups[1].Value))
     }
 

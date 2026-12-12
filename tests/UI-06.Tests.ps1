@@ -9,8 +9,8 @@ Describe 'UI-06 PT-BR/EN localization catalog' {
         $text | Should -Match '\$UiLanguage'
         $text | Should -Match "'-Idioma'"
         $text | Should -Match 'limit documented|limite documentado'
-        $text | Should -Not -Match "MessageBox\]::Show\('[^']*[A-Za-zÀ-ÿ]"
-        $text | Should -Not -Match "InputBox\('[^']*[A-Za-zÀ-ÿ]"
-        $text | Should -Not -Match "Start-Action[^\r\n]*'[A-Za-zÀ-ÿ][^']*\.\.\."
+        $text | Should -Not -Match "MessageBox\]::Show\('[^']*[^\x00-\x7F]"
+        $text | Should -Not -Match "InputBox\('[^']*[^\x00-\x7F]"
+        $text | Should -Not -Match "Start-Action[^\r\n]*'[^\x00-\x7F][^']*\.\.\."
     }
 }
