@@ -690,7 +690,7 @@
     "level": "N1",
     "type": "A",
     "area": "UI",
-    "status": "NOT_STARTED"
+    "status": "VERIFIED"
   },
   {
     "id": "UI-04",
@@ -708,7 +708,7 @@
     "level": "N1/N2",
     "type": "M+A",
     "area": "UI",
-    "status": "NOT_STARTED"
+    "status": "VERIFIED"
   },
   {
     "id": "UI-06",
@@ -888,7 +888,7 @@
     "level": "N1",
     "type": "A",
     "area": "QA",
-    "status": "NOT_STARTED"
+    "status": "VERIFIED"
   },
   {
     "id": "SUP-01",

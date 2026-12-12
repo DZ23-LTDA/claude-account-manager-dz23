@@ -2,7 +2,7 @@
 
 Data: 2026-12-11
 Estado do projeto: NOT_RELEASE_READY
-Gate atual: G0 BASELINE (parcial) + CI público verde + 68 requisitos VERIFIED pelo Test-Gate; gates N1 ainda pendentes
+Gate atual: G0 BASELINE (parcial) + CI público verde + 71 requisitos VERIFIED pelo Test-Gate; gates N1 ainda pendentes
 
 ## Fonte de verdade
 
@@ -47,6 +47,8 @@ Os documentos V3 também estão na raiz da pasta de trabalho. V3 substitui V1/V2
 - UI-02/UI-04: ações da GUI têm estados visíveis para bloqueio, busy, sucesso/erro e confirmações específicas para remoção, exclusão e restauração. Testes focados 3/3 e 2/2 passaram em Pester 3.4/6.3; Test-Gate promoveu com evidência formal no commit `3c38d6c`.
 - INS-01/02/03: instalação, desinstalação preservando dados e rollback determinístico por usuário foram cobertos em fixtures. Testes focados 3/3 passaram; Test-Gate promoveu com evidência formal no commit `3c38d6c`.
 - BKP-02/03/08: envelope v2 autenticado, rejeição de adulteração/reordenação, identidade do perfil e importação legada v1–v3 foram cobertos. Testes focados 4/4 passaram; Test-Gate promoveu com evidência formal no commit `3c38d6c`. BKP-04 não foi recontado nesta fatia.
+- QA-08: contrato documental de revisão independente foi reconciliado após parecer independente; contagem de 2 testes, reteste fechado e C05 limitado ao que o teste comprova. Teste 2/2 passou; Test-Gate promoveu com `reviewer=independent` no commit `6ed002d5`.
+- UI-03/UI-05: recuperação conservadora, cancelamento cooperativo, foco/teclado, nomes de automação e status acessível foram cobertos em fixtures. Testes 3/3 e 3/3 passaram; Test-Gate promoveu no commit `6ed002d5`. Renderização WPF real/UI Automation continuam limites declarados.
 
 - Parser PowerShell 5.1: 14 arquivos PowerShell analisados, 0 erros.
 - Pester 3.4.0: 35 aprovados, 0 falhas, 0 ignorados; artefato planning/evidence-v3-current.xml; execução concluída com exit code 0.
