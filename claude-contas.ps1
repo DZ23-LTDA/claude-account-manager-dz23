@@ -812,6 +812,60 @@ function Get-ProfileState([string]$folder) {
     return $st
 }
 
+# ---------------------------------------------------------------- user-confirmed profile identity
+# This state is deliberately independent from Claude logs. A log line can be
+# stale or copied; only an explicit user confirmation in the current session
+# can make identity known. A new session marker therefore invalidates the
+# previous confirmation until the user revalidates it.
+function Get-ProfileIdentityState([string]$ProfileId, [string]$SessionMarker) {
+    if ([string]::IsNullOrWhiteSpace($ProfileId) -or [string]::IsNullOrWhiteSpace($SessionMarker)) {
+        return 'DESCONHECIDA'
+    }
+    $statePath = Join-Path $Base 'identity-confirmations.json'
+    if (-not (Test-Path -LiteralPath $statePath -PathType Leaf)) { return 'DESCONHECIDA' }
+    try {
+        $records = @(Get-Content -LiteralPath $statePath -Raw -Encoding UTF8 | ConvertFrom-Json -ErrorAction Stop)
+        $record = @($records | Where-Object { [string]$_.profileId -eq $ProfileId } | Select-Object -First 1)
+        if ($record.Count -ne 1) { return 'DESCONHECIDA' }
+        if ([string]$record[0].sessionMarker -ne $SessionMarker -or $record[0].userConfirmed -ne $true) {
+            return 'DESCONHECIDA'
+        }
+        return 'CONFIRMADA'
+    } catch {
+        return 'DESCONHECIDA'
+    }
+}
+
+function Confirm-ProfileIdentity([string]$ProfileId, [string]$SessionMarker, [scriptblock]$ConfirmAction) {
+    if ([string]::IsNullOrWhiteSpace($ProfileId) -or [string]::IsNullOrWhiteSpace($SessionMarker)) {
+        throw 'Não é possível confirmar identidade sem perfil e sessão.'
+    }
+    if (-not $ConfirmAction) { $ConfirmAction = { param($message) AskYes $message $false } }
+    $question = T 'Confirme que a conta exibida pertence a este perfil. Nenhum log antigo será usado como confirmação.' 'Confirm that the displayed account belongs to this profile. Old logs are not used as confirmation.'
+    if (-not (& $ConfirmAction $question)) { return 'DESCONHECIDA' }
+
+    $statePath = Join-Path $Base 'identity-confirmations.json'
+    $records = @()
+    if (Test-Path -LiteralPath $statePath -PathType Leaf) {
+        try { $records = @(Get-Content -LiteralPath $statePath -Raw -Encoding UTF8 | ConvertFrom-Json -ErrorAction Stop) } catch { $records = @() }
+    }
+    $records = @($records | Where-Object { [string]$_.profileId -ne $ProfileId })
+    $records += [pscustomobject]@{
+        profileId = $ProfileId
+        sessionMarker = $SessionMarker
+        userConfirmed = $true
+        confirmedAtUtc = [DateTime]::UtcNow.ToString('o')
+    }
+    $temporary = $statePath + '.partial-' + [guid]::NewGuid().ToString('N')
+    try {
+        [IO.File]::WriteAllText($temporary, (@($records) | ConvertTo-Json -Depth 5) + [Environment]::NewLine, (New-Object Text.UTF8Encoding($false)))
+        Move-Item -LiteralPath $temporary -Destination $statePath -Force
+    } finally {
+        if (Test-Path -LiteralPath $temporary) { Remove-Item -LiteralPath $temporary -Force -ErrorAction SilentlyContinue }
+    }
+    return Get-ProfileIdentityState $ProfileId $SessionMarker
+}
+
 function Get-DefaultAccountId {
     $log = Join-Path $env:LOCALAPPDATA 'Claude\logs\main.log'
     if (-not (Test-Path $log)) { return $null }
