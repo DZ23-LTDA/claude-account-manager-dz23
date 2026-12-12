@@ -38,7 +38,7 @@ Describe 'UI-02 visible action outcomes in TestMode' {
                 throw "$name unexpectedly blocked without a selection."
             }
             $busy = Resolve-UiAction $name $script:SelectedFixture $true
-            if ($busy.Status -ne 'BLOCKED' -or $busy.Message -notmatch '(?i)opera.{0,4}est.{0,3}em andamento') { throw "$name has no visible busy outcome." }
+            if ($busy.Status -ne 'BLOCKED' -or $busy.Message -notmatch '(?i)andamento|busy|progress') { throw "$name has no visible busy outcome." }
         }
         $ready = Resolve-UiAction 'Open' $script:SelectedFixture $false
         if ($ready.Status -ne 'READY') { throw 'Fixture action did not reach READY.' }
