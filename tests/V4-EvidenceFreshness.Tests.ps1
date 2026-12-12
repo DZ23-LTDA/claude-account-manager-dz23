@@ -33,4 +33,8 @@ Describe 'V4 evidence freshness' {
         $record.commit = (& git -C $script:repo rev-parse HEAD).Trim()
         (Test-EvidenceRecordFreshness -Record $record -CurrentCommit $record.commit -EvidenceRoot $script:repo -RepositoryPath $script:repo).reason | Should -Be 'result-hash-mismatch'
     }
+
+    It 'does not treat an ordinary evidence path as a reparse point' {
+        (Test-NoEvidenceReparsePoint -Path $script:result -Root $script:repo) | Should -BeTrue
+    }
 }

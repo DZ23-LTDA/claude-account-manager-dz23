@@ -18,7 +18,7 @@ Describe 'V4-001 capability matrix truth boundary' {
 
     It 'records measured capability with bounded parity and validates it' {
         $matrix = New-InferenceCapabilityMatrix
-        $entry = Add-InferenceCapability -Matrix $matrix -Provider 'fixture' -Model 'x' -ModelVersion '1' -ClaudeVersion '2.5' -Environment 'authorized-test' -Feature 'files' -Classification 'ADAPTED' -Evidence 'fixture-comparison-report.json' -Result 'pass' -ParityPercent 80
+        $entry = Add-InferenceCapability -Matrix $matrix -Provider 'fixture' -Model 'x' -ModelVersion '1' -ClaudeVersion '2.5' -Environment 'authorized-test' -Feature 'files' -Classification 'ADAPTED' -Evidence 'fixture-comparison-report.json' -Result 'pass' -ParityPercent 80 -Runs 20 -Successes 16 -BaselineRef 'claude-baseline-1'
         $entry.parityPercent | Should -Be 80
         (Test-InferenceCapabilityMatrix $matrix).valid | Should -BeTrue
     }
@@ -49,5 +49,19 @@ Describe 'V4-001 capability matrix truth boundary' {
         $check = Test-InferenceCapabilityMatrix -Matrix $matrix
         $check.valid | Should -BeFalse
         $check.errors.Count | Should -BeGreaterThan 2
+    }
+
+    It 'rejects unverified parity, missing required fields and duplicate cells' {
+        $matrix = [pscustomobject]@{
+            schema='dz23-inference-capability/v1'
+            entries=@(
+                [pscustomobject]@{ provider='p'; model='m'; modelVersion='1'; claudeVersion='2'; environment='e'; feature='chat'; classification='NOT_TESTED'; parityPercent=50 },
+                [pscustomobject]@{ provider='p'; model='m'; modelVersion='1'; claudeVersion='2'; environment='e'; feature='chat'; classification='NOT_TESTED' },
+                [pscustomobject]@{ provider=''; model='m'; modelVersion='1'; claudeVersion='2'; environment='e'; feature='files'; classification='NOT_TESTED' }
+            )
+        }
+        $check = Test-InferenceCapabilityMatrix -Matrix $matrix
+        $check.valid | Should -BeFalse
+        ($check.errors -join '|') | Should -Match 'parity-unverified|duplicate|required:provider'
     }
 }
