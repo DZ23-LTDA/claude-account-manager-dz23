@@ -22,12 +22,12 @@ if (-not (Test-Path -LiteralPath $Core)) {
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Claude Contas | DZ23" Height="760" Width="1120" MinHeight="650" MinWidth="960" WindowStartupLocation="CenterScreen" Background="#F4F5F7" FontFamily="Segoe UI">
  <Grid Margin="26"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
   <DockPanel Grid.Row="0" Margin="0,0,0,22"><StackPanel><TextBlock Text="CLAUDE CONTAS" FontSize="12" FontWeight="Bold" Foreground="#D97757"/><TextBlock Text="Gerenciador de perfis" FontSize="29" FontWeight="SemiBold" Foreground="#17191D"/><TextBlock Text="Sessões isoladas, manutenção e cópias de segurança locais." Foreground="#667085" FontSize="13" Margin="0,4,0,0"/></StackPanel><StackPanel DockPanel.Dock="Right" HorizontalAlignment="Right" VerticalAlignment="Center"><TextBlock x:Name="VersionText" Text="DZ23 · Windows" Foreground="#667085" HorizontalAlignment="Right"/><Button x:Name="RefreshButton" Content="Atualizar lista" Padding="14,8" Margin="0,8,0,0" Background="#FFFFFF" BorderBrush="#D8DCE3"/></StackPanel></DockPanel>
-  <Border Grid.Row="1" Background="#FFFFFF" BorderBrush="#E1E4EA" BorderThickness="1" CornerRadius="10" Padding="15" Margin="0,0,0,14"><DockPanel><StackPanel><TextBlock Text="Perfis cadastrados" FontSize="16" FontWeight="SemiBold"/><TextBlock x:Name="SummaryText" Text="Carregando perfis..." Foreground="#667085" Margin="0,3,0,0"/></StackPanel><TextBlock DockPanel.Dock="Right" Text="STATUS INFERIDO DOS LOGS" FontSize="10" FontWeight="Bold" Foreground="#98A2B3" VerticalAlignment="Center"/></DockPanel></Border>
+  <Border Grid.Row="1" Background="#FFFFFF" BorderBrush="#E1E4EA" BorderThickness="1" CornerRadius="10" Padding="15" Margin="0,0,0,14"><DockPanel><StackPanel><TextBlock Text="Perfis cadastrados" FontSize="16" FontWeight="SemiBold"/><TextBlock x:Name="SummaryText" Text="Carregando perfis..." Foreground="#667085" Margin="0,3,0,0"/></StackPanel><TextBlock DockPanel.Dock="Right" Text="ESTADO REAL INSPECIONADO (QUI)" FontSize="10" FontWeight="Bold" Foreground="#98A2B3" VerticalAlignment="Center"/></DockPanel></Border>
   <Grid Grid.Row="2"><Grid.ColumnDefinitions><ColumnDefinition Width="2.1*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="1*"/></Grid.ColumnDefinitions>
    <Border Grid.Column="0" Background="#FFFFFF" BorderBrush="#E1E4EA" BorderThickness="1" CornerRadius="10" Padding="8"><DataGrid x:Name="AccountsGrid" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True" HeadersVisibility="Column" GridLinesVisibility="None" BorderThickness="0" Background="White" RowHeight="48" SelectionMode="Single"><DataGrid.Columns><DataGridTextColumn Header="#" Binding="{Binding numero}" Width="48"/><DataGridTextColumn Header="PERFIL" Binding="{Binding nome}" Width="*"/><DataGridTextColumn Header="SESSÃO" Binding="{Binding status}" Width="130"/><DataGridTextColumn Header="PROCESSO" Binding="{Binding processo}" Width="105"/><DataGridTextColumn Header="TIPO" Binding="{Binding tipo}" Width="85"/></DataGrid.Columns></DataGrid></Border>
    <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto"><StackPanel><TextBlock Text="AÇÕES DO PERFIL" FontSize="11" FontWeight="Bold" Foreground="#667085" Margin="2,0,0,10"/><Button x:Name="OpenButton" Content="Abrir perfil" Height="42" Background="#D97757" Foreground="White" BorderThickness="0" FontWeight="SemiBold" Margin="0,0,0,8"/><Button x:Name="OpenAllButton" Content="Abrir todos os perfis" Height="40" Margin="0,0,0,8"/><Button x:Name="CloseButton" Content="Fechar perfil" Height="40" Margin="0,0,0,8"/><Button x:Name="LoginButton" Content="Entrar / autenticar" Height="40" Margin="0,0,0,8"/><Button x:Name="AddButton" Content="Adicionar perfil" Height="40" Margin="0,0,0,8"/><Button x:Name="ImportButton" Content="Importar perfil" Height="40" Margin="0,0,0,8"/><Button x:Name="RenameButton" Content="Renomear perfil" Height="40" Margin="0,0,0,8"/><Button x:Name="ReorderButton" Content="Reordenar perfil" Height="40" Margin="0,0,0,8"/><Button x:Name="RemoveButton" Content="Remover cadastro" Height="40" Margin="0,0,0,8"/><Button x:Name="DeleteDataButton" Content="Excluir dados + backup" Height="40" Margin="0,0,0,8"/><Button x:Name="BackupButton" Content="Criar backup protegido" Height="40" Margin="0,0,0,8"/><Button x:Name="RestoreButton" Content="Restaurar backup protegido" Height="40" Margin="0,0,0,18"/><Separator Margin="0,0,0,14"/><TextBlock Text="MANUTENÇÃO" FontSize="11" FontWeight="Bold" Foreground="#667085" Margin="2,0,0,10"/><Button x:Name="DiagnoseButton" Content="Diagnóstico" Height="38" Margin="0,0,0,7"/><Button x:Name="ExportDiagnosticButton" Content="Exportar diagnóstico sanitizado" Height="38" Margin="0,0,0,7"/><Button x:Name="TestButton" Content="Autoteste" Height="38" Margin="0,0,0,7"/><Button x:Name="RepairButton" Content="Reparar atalhos" Height="38" Margin="0,0,0,7"/><Button x:Name="AboutButton" Content="Sobre / licença" Height="38" Margin="0,0,0,7"/><Button x:Name="UpdateButton" Content="Atualização remota indisponível" Height="38" IsEnabled="False" ToolTip="Atualização remota fica desativada até existir distribuição DZ23 com assinatura e manifesto confiável."/></StackPanel></ScrollViewer>
   </Grid>
-  <DockPanel Grid.Row="3" Margin="0,15,0,0"><TextBlock x:Name="FooterText" Text="Login é inferido dos logs locais, não validado ao vivo. Backups contêm dados sensíveis." Foreground="#667085" FontSize="11"/><TextBlock DockPanel.Dock="Right" Text="DZ23 · 2.5.0" FontWeight="Bold" Foreground="#D97757"/></DockPanel>
+  <DockPanel Grid.Row="3" Margin="0,15,0,0"><TextBlock x:Name="FooterText" Text="Estado derivado da inspeção QUI; autenticação não é inferida por log antigo. Backups contêm dados sensíveis." Foreground="#667085" FontSize="11"/><TextBlock DockPanel.Dock="Right" Text="DZ23 · 2.5.0" FontWeight="Bold" Foreground="#D97757"/></DockPanel>
  </Grid>
 </Window>
 '@
@@ -180,20 +180,19 @@ function Get-ProfileFolder($cfg, $row) {
     if ($c) { return [string]$c.pasta }
     return $null
 }
-function Get-SessionLabel([string]$folder) {
-    $log = Join-Path $folder 'logs\main.log'
-    if (-not (Test-Path -LiteralPath $log)) { $log = Join-Path $folder 'Logs\main.log' }
-    if (-not (Test-Path -LiteralPath $log)) { return 'Não verificada' }
-    try {
-        $tail = Get-Content -LiteralPath $log -Tail 1500 -ErrorAction Stop
-        for ($i=$tail.Count-1; $i -ge 0; $i--) {
-            if ($tail[$i] -match 'account active and logged in') { return 'Login no log' }
-            if ($tail[$i] -match 'User is logged out|User logged out') { return 'Logout no log' }
-        }
-    } catch { return 'Erro de leitura' }
-    return 'Não verificada'
+function ConvertTo-UiProfileState([object]$Probe) {
+    # UI-01: the label is a pure mapping of QUI inspection evidence. No log or
+    # historical authentication marker is an admissible input to this function.
+    if ($null -eq $Probe) { return 'Desconhecido' }
+    switch ([string]$Probe.State.ToUpperInvariant()) {
+        'OPEN'     { return 'Aberto' }
+        'CLOSED'   { return 'Fechado' }
+        'STARTING' { return 'Iniciando' }
+        'ERROR'    { return 'Erro' }
+        default    { return 'Desconhecido' }
+    }
 }
-function Test-ProfileProcess([string]$folder) {
+function Get-ProfileProcessProbe([string]$folder, [bool]$Starting = $false) {
     try {
         $isMain = [IO.Path]::GetFullPath($folder).TrimEnd('\').Equals(
             [IO.Path]::GetFullPath($MainProfile).TrimEnd('\'),
@@ -201,7 +200,9 @@ function Test-ProfileProcess([string]$folder) {
         )
         $escaped = [regex]::Escape($folder.TrimEnd('\'))
         $allProcesses = @(Get-CimInstance Win32_Process -Filter "Name='claude.exe'" -ErrorAction Stop)
-        if (@($allProcesses | Where-Object { [string]::IsNullOrWhiteSpace([string]$_.ExecutablePath) }).Count -gt 0) { return $null }
+        if (@($allProcesses | Where-Object { [string]::IsNullOrWhiteSpace([string]$_.ExecutablePath) }).Count -gt 0) {
+            return [pscustomobject]@{ State = 'UNKNOWN'; Source = 'QUI'; Reason = 'ExecutablePath ausente' }
+        }
         $desktop = @($allProcesses | Where-Object {
             $_.ExecutablePath -and (
                 $_.ExecutablePath -like '*\WindowsApps\Claude_*' -or
@@ -209,15 +210,21 @@ function Test-ProfileProcess([string]$folder) {
                 $_.ExecutablePath -like '*\AnthropicClaude\*'
             )
         })
-        if (@($desktop | Where-Object { [string]::IsNullOrWhiteSpace([string]$_.CommandLine) }).Count -gt 0) { return $null }
+        if (@($desktop | Where-Object { [string]::IsNullOrWhiteSpace([string]$_.CommandLine) }).Count -gt 0) {
+            return [pscustomobject]@{ State = 'UNKNOWN'; Source = 'QUI'; Reason = 'CommandLine ausente' }
+        }
         $procs = @($desktop | Where-Object {
             $_.CommandLine -notmatch '--type=' -and (
                 ($isMain -and $_.CommandLine -notmatch '--user-data-dir') -or
                 (-not $isMain -and $_.CommandLine -match ('--user-data-dir="?'+$escaped+'(\\?("|\s|$))'))
             )
         })
-        return ($procs.Count -gt 0)
-    } catch { return $null }
+        if ($procs.Count -gt 0) { return [pscustomobject]@{ State = 'OPEN'; Source = 'QUI' } }
+        if ($Starting) { return [pscustomobject]@{ State = 'STARTING'; Source = 'QUI' } }
+        return [pscustomobject]@{ State = 'CLOSED'; Source = 'QUI' }
+    } catch {
+        return [pscustomobject]@{ State = 'ERROR'; Source = 'QUI'; Reason = $_.Exception.Message }
+    }
 }
 function Refresh-Accounts {
     try {
@@ -225,16 +232,17 @@ function Refresh-Accounts {
         $cfg = Get-Content -LiteralPath $Config -Raw -Encoding UTF8 | ConvertFrom-Json
         $rows = @()
         $mainFolder = $MainProfile
-        $mainProcess = Test-ProfileProcess $mainFolder
-        $mainProcessLabel = if ($null -eq $mainProcess) {'Não verificado'} elseif ($mainProcess) {'Aberto'} else {'Fechado'}
-        $rows += [pscustomobject]@{numero=1;nome=$cfg.principal.nome;status=(Get-SessionLabel $mainFolder);processo=$mainProcessLabel;tipo='Principal'}
+        $mainProbe = Get-ProfileProcessProbe $mainFolder
+        $mainState = ConvertTo-UiProfileState $mainProbe
+        $rows += [pscustomobject]@{numero=1;nome=$cfg.principal.nome;status=$mainState;processo='QUI';tipo='Principal'}
         foreach ($c in @($cfg.contas | Sort-Object {[int]$_.numero})) {
             $folder = [string]$c.pasta
             $insideRoot = Test-UnderManagedRoot $folder
-            $state = if (-not $insideRoot) {'Caminho fora da raiz'} elseif (-not (Test-Path -LiteralPath $folder)) {'Pasta ausente'} else { Get-SessionLabel $folder }
-            $procState = if (-not $insideRoot -or -not (Test-Path -LiteralPath $folder -PathType Container)) {$null} else { Test-ProfileProcess $folder }
-            $processLabel = if ($null -eq $procState) {'Não verificado'} elseif ($procState) {'Aberto'} else {'Fechado'}
-            $rows += [pscustomobject]@{numero=$c.numero;nome=$c.nome;status=$state;processo=$processLabel;tipo='Extra'}
+            $probe = if (-not $insideRoot -or -not (Test-Path -LiteralPath $folder -PathType Container)) {
+                [pscustomobject]@{ State = 'UNKNOWN'; Source = 'QUI'; Reason = 'Pasta fora ou ausente' }
+            } else { Get-ProfileProcessProbe $folder }
+            $state = ConvertTo-UiProfileState $probe
+            $rows += [pscustomobject]@{numero=$c.numero;nome=$c.nome;status=$state;processo='QUI';tipo='Extra'}
         }
         $AccountsGrid.ItemsSource = $rows
         $SummaryText.Text = ('{0} perfil(is) · {1} extra(s)' -f $rows.Count, @($cfg.contas).Count)
