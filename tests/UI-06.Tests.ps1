@@ -13,4 +13,16 @@ Describe 'UI-06 PT-BR/EN localization catalog' {
         $text | Should -Not -Match "InputBox\('[^']*[^\x00-\x7F]"
         $text | Should -Not -Match "Start-Action[^\r\n]*'[^\x00-\x7F][^']*\.\.\."
     }
+
+    It 'executes the localization lookup for both supported languages' {
+        $text = Get-Content -LiteralPath (Join-Path (Split-Path $PSScriptRoot -Parent) 'claude-contas-gui.ps1') -Raw -Encoding UTF8
+        $match = [regex]::Match($text, '(?s)(function Get-UiText[\s\S]*?)\nfunction Format-UiText')
+        if (-not $match.Success) { throw 'Get-UiText function could not be isolated.' }
+        $UsePT = $true
+        . ([scriptblock]::Create($match.Groups[1].Value))
+        Get-UiText 'NavProfiles' | Should -Be 'Perfis'
+        $UsePT = $false
+        Get-UiText 'NavProfiles' | Should -Be 'Profiles'
+        Get-UiText 'NoBackups' | Should -Be 'No local backups found.'
+    }
 }
