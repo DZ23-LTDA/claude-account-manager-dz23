@@ -5,7 +5,7 @@ Describe 'V4 SSRF endpoint policy' {
         . (Join-Path (Split-Path $PSScriptRoot -Parent) 'tools\InferenceEndpointPolicy.ps1')
         $script:allow = @(
             [pscustomobject]@{ scheme='http'; host='127.0.0.1'; port=11434 },
-            [pscustomobject]@{ scheme='https'; host='api.example.test'; port=443 }
+            [pscustomobject]@{ scheme='https'; host='api.example.test'; port=443; allowedAddresses=@('203.0.113.10') }
         )
     }
 
@@ -24,5 +24,12 @@ Describe 'V4 SSRF endpoint policy' {
         )) {
             (Test-InferenceEndpointAllowed -Uri $uri -AllowList $script:allow).allowed | Should -BeFalse
         }
+    }
+
+    It 'revalidates resolved addresses and redirects' {
+        (Test-InferenceEndpointAllowed -Uri 'https://api.example.test/v1/messages' -AllowList $script:allow -ResolvedAddresses @('203.0.113.10')).allowed | Should -BeTrue
+        (Test-InferenceEndpointAllowed -Uri 'https://api.example.test/v1/messages' -AllowList $script:allow -ResolvedAddresses @('192.168.1.20')).reason | Should -Be 'resolved-private-address-not-allowed'
+        (Test-InferenceRedirectAllowed -Location 'https://api.example.test/v1/messages' -AllowList $script:allow -ResolvedAddresses @('203.0.113.10')).allowed | Should -BeTrue
+        (Test-InferenceRedirectAllowed -Location 'https://evil.example.test/v1/messages' -AllowList $script:allow).allowed | Should -BeFalse
     }
 }
