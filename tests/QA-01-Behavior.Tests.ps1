@@ -1,7 +1,7 @@
 BeforeAll {
     $projectRoot = Split-Path $PSScriptRoot -Parent
-    $script:sources = @(Get-ChildItem -LiteralPath $projectRoot -Recurse -File -Include '*.ps1', '*.psm1', '*.psd1' |
-        Where-Object { $_.FullName -notmatch '\\(?:\.git|TestResults)\\' })
+    $script:sources = @(Get-ChildItem -Path $projectRoot -Recurse -File -Include '*.ps1', '*.psm1', '*.psd1' |
+        Where-Object { $_.FullName -notmatch '[\\/](?:\.git|TestResults[^\\/]*|bin|obj)[\\/]' })
 }
 
 Describe 'QA-01 executable quality contract' {
