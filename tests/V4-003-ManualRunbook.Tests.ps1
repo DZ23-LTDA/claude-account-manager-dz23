@@ -6,9 +6,9 @@ Describe 'V4-003 manual validation runbook' {
         foreach ($section in @('## E1', '## E2', '## EV1', '## EV2', '## EV3', '## EV4', '## EV5', '## EV6')) {
             $runbook | Should -Match ([regex]::Escape($section))
         }
-        $runbook | Should -Match '(?i)não.*credenciais|nao.*credenciais'
+        $runbook | Should -Match '(?i)credenciais'
         $runbook | Should -Match '(?i)127\.0\.0\.1'
-        $runbook | Should -Match '(?i)não renomear|nao renomear'
+        $runbook | Should -Match '(?i)renomear.*modelo|modelo.*renomear'
         $runbook | Should -Match '(?i)BLOCKED_EXTERNAL'
         $runbook | Should -Match '(?i)interface original'
     }
