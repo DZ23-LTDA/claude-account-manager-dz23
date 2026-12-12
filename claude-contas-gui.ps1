@@ -18,7 +18,7 @@ $BackupRoot = Join-Path $Base 'backups'
 $MainProfile = if ($UsingDataRoot) { Join-Path $Base 'principal' } else { Join-Path $env:LOCALAPPDATA 'Claude' }
 if (-not (Test-Path -LiteralPath $BackupRoot)) { New-Item -ItemType Directory -Path $BackupRoot -Force | Out-Null }
 if (-not (Test-Path -LiteralPath $Core)) {
-    [System.Windows.MessageBox]::Show('O núcleo Claude Contas não está instalado. Execute install.ps1 primeiro.','Claude Contas') | Out-Null
+    [System.Windows.MessageBox]::Show((Get-UiText CoreMissing),(Get-UiText AppTitle)) | Out-Null
     exit 1
 }
 [xml]$xaml = @'
@@ -27,22 +27,26 @@ if (-not (Test-Path -LiteralPath $Core)) {
   <Style TargetType="Button"><Setter Property="FocusVisualStyle"><Setter.Value><Style><Setter Property="Control.Template"><Setter.Value><ControlTemplate><Border BorderBrush="#1D4ED8" BorderThickness="3" CornerRadius="3" IsHitTestVisible="False"><AdornedElementPlaceholder/></Border></ControlTemplate></Setter.Value></Setter></Style></Setter.Value></Setter></Style>
  </Window.Resources>
  <Grid Margin="26"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-  <DockPanel Grid.Row="0" Margin="0,0,0,22"><StackPanel><TextBlock Text="CLAUDE CONTAS" FontSize="12" FontWeight="Bold" Foreground="#D97757"/><TextBlock Text="Gerenciador de perfis" FontSize="29" FontWeight="SemiBold" Foreground="#17191D"/><TextBlock Text="Sessões isoladas, manutenção e cópias de segurança locais." Foreground="#667085" FontSize="13" Margin="0,4,0,0"/></StackPanel><StackPanel DockPanel.Dock="Right" HorizontalAlignment="Right" VerticalAlignment="Center"><TextBlock x:Name="VersionText" Text="DZ23 · Windows" Foreground="#667085" HorizontalAlignment="Right"/><Button x:Name="RefreshButton" Content="Atualizar lista" Padding="14,8" Margin="0,8,0,0" Background="#FFFFFF" BorderBrush="#D8DCE3"/></StackPanel></DockPanel>
-  <Border Grid.Row="1" Background="#FFFFFF" BorderBrush="#E1E4EA" BorderThickness="1" CornerRadius="10" Padding="15" Margin="0,0,0,14"><DockPanel><StackPanel><TextBlock Text="Perfis cadastrados" FontSize="16" FontWeight="SemiBold"/><TextBlock x:Name="SummaryText" Text="Carregando perfis..." Foreground="#667085" Margin="0,3,0,0"/></StackPanel><TextBlock DockPanel.Dock="Right" Text="ESTADO REAL INSPECIONADO (QUI)" FontSize="10" FontWeight="Bold" Foreground="#98A2B3" VerticalAlignment="Center"/></DockPanel></Border>
+  <DockPanel Grid.Row="0" Margin="0,0,0,22"><StackPanel><TextBlock x:Name="AppTitleText" Text="" FontSize="12" FontWeight="Bold" Foreground="#D97757"/><TextBlock x:Name="SubtitleText" Text="" FontSize="29" FontWeight="SemiBold" Foreground="#17191D"/><TextBlock x:Name="DescriptionText" Text="" Foreground="#667085" FontSize="13" Margin="0,4,0,0"/></StackPanel><StackPanel DockPanel.Dock="Right" HorizontalAlignment="Right" VerticalAlignment="Center"><TextBlock x:Name="VersionText" Text="" Foreground="#667085" HorizontalAlignment="Right"/><Button x:Name="RefreshButton" Content="" Padding="14,8" Margin="0,8,0,0" Background="#FFFFFF" BorderBrush="#D8DCE3"/></StackPanel></DockPanel>
+  <Border Grid.Row="1" Background="#FFFFFF" BorderBrush="#E1E4EA" BorderThickness="1" CornerRadius="10" Padding="15" Margin="0,0,0,14"><DockPanel><StackPanel><TextBlock x:Name="RegisteredText" Text="" FontSize="16" FontWeight="SemiBold"/><TextBlock x:Name="SummaryText" Text="" Foreground="#667085" Margin="0,3,0,0"/></StackPanel><TextBlock x:Name="InspectionText" DockPanel.Dock="Right" Text="" FontSize="10" FontWeight="Bold" Foreground="#98A2B3" VerticalAlignment="Center"/></DockPanel></Border>
   <Grid Grid.Row="2"><Grid.ColumnDefinitions><ColumnDefinition Width="2.1*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="1*"/></Grid.ColumnDefinitions>
-   <Border Grid.Column="0" Background="#FFFFFF" BorderBrush="#E1E4EA" BorderThickness="1" CornerRadius="10" Padding="8"><DataGrid x:Name="AccountsGrid" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True" HeadersVisibility="Column" GridLinesVisibility="None" BorderThickness="0" Background="White" RowHeight="48" SelectionMode="Single"><DataGrid.Columns><DataGridTextColumn Header="#" Binding="{Binding numero}" Width="48"/><DataGridTextColumn Header="PERFIL" Binding="{Binding nome}" Width="*"/><DataGridTextColumn Header="SESSÃO" Binding="{Binding status}" Width="130"/><DataGridTextColumn Header="PROCESSO" Binding="{Binding processo}" Width="105"/><DataGridTextColumn Header="TIPO" Binding="{Binding tipo}" Width="85"/></DataGrid.Columns></DataGrid></Border>
-   <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto" KeyboardNavigation.TabNavigation="Local"><StackPanel><TextBlock Text="AÇÕES DO PERFIL" FontSize="11" FontWeight="Bold" Foreground="#667085" Margin="2,0,0,10"/><Button x:Name="OpenButton" AutomationProperties.Name="Abrir perfil" Content="Abrir perfil" Height="42" Background="#D97757" Foreground="White" BorderThickness="0" FontWeight="SemiBold" Margin="0,0,0,8"/><Button x:Name="OpenAllButton" AutomationProperties.Name="Abrir todos os perfis" Content="Abrir todos os perfis" Height="40" Margin="0,0,0,8"/><Button x:Name="CloseButton" AutomationProperties.Name="Fechar perfil" Content="Fechar perfil" Height="40" Margin="0,0,0,8"/><Button x:Name="LoginButton" AutomationProperties.Name="Entrar ou autenticar" Content="Entrar / autenticar" Height="40" Margin="0,0,0,8"/><Button x:Name="AddButton" AutomationProperties.Name="Adicionar perfil" Content="Adicionar perfil" Height="40" Margin="0,0,0,8"/><Button x:Name="ImportButton" AutomationProperties.Name="Importar perfil" Content="Importar perfil" Height="40" Margin="0,0,0,8"/><Button x:Name="RenameButton" AutomationProperties.Name="Renomear perfil" Content="Renomear perfil" Height="40" Margin="0,0,0,8"/><Button x:Name="ReorderButton" AutomationProperties.Name="Reordenar perfil" Content="Reordenar perfil" Height="40" Margin="0,0,0,8"/><Button x:Name="RemoveButton" AutomationProperties.Name="Remover cadastro" Content="Remover cadastro" Height="40" Margin="0,0,0,8"/><Button x:Name="DeleteDataButton" AutomationProperties.Name="Excluir dados e backup" Content="Excluir dados + backup" Height="40" Margin="0,0,0,8"/><Button x:Name="BackupButton" AutomationProperties.Name="Criar backup protegido" Content="Criar backup protegido" Height="40" Margin="0,0,0,8"/><Button x:Name="RestoreButton" AutomationProperties.Name="Restaurar backup protegido" Content="Restaurar backup protegido" Height="40" Margin="0,0,0,18"/><Separator Margin="0,0,0,14"/><TextBlock Text="MANUTENÇÃO" FontSize="11" FontWeight="Bold" Foreground="#667085" Margin="2,0,0,10"/><Button x:Name="DiagnoseButton" Content="Diagnóstico" Height="38" Margin="0,0,0,7"/><Button x:Name="ExportDiagnosticButton" Content="Exportar diagnóstico sanitizado" Height="38" Margin="0,0,0,7"/><Button x:Name="TestButton" Content="Autoteste" Height="38" Margin="0,0,0,7"/><Button x:Name="RepairButton" Content="Reparar atalhos" Height="38" Margin="0,0,0,7"/><Button x:Name="AboutButton" Content="Sobre / licença" Height="38" Margin="0,0,0,7"/><Button x:Name="UpdateButton" Content="Atualização remota indisponível" Height="38" IsEnabled="False" ToolTip="Atualização remota fica desativada até existir distribuição DZ23 com assinatura e manifesto confiável."/></StackPanel></ScrollViewer>
+   <Border Grid.Column="0" Background="#FFFFFF" BorderBrush="#E1E4EA" BorderThickness="1" CornerRadius="10" Padding="8"><DataGrid x:Name="AccountsGrid" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True" HeadersVisibility="Column" GridLinesVisibility="None" BorderThickness="0" Background="White" RowHeight="48" SelectionMode="Single"><DataGrid.Columns><DataGridTextColumn Header="" Binding="{Binding numero}" Width="48"/><DataGridTextColumn Header="" Binding="{Binding nome}" Width="*"/><DataGridTextColumn Header="" Binding="{Binding status}" Width="130"/><DataGridTextColumn Header="" Binding="{Binding processo}" Width="105"/><DataGridTextColumn Header="" Binding="{Binding tipo}" Width="85"/><DataGridTextColumn Header="" Binding="{Binding cpu}" Width="105"/><DataGridTextColumn Header="" Binding="{Binding ram}" Width="105"/></DataGrid.Columns></DataGrid></Border>
+   <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto" KeyboardNavigation.TabNavigation="Local"><StackPanel><TextBlock x:Name="ActionsHeadingText" Text="" FontSize="11" FontWeight="Bold" Foreground="#667085" Margin="2,0,0,10"/><Button x:Name="OpenButton" AutomationProperties.Name="Abrir perfil" Content="" Height="42" Background="#D97757" Foreground="White" BorderThickness="0" FontWeight="SemiBold" Margin="0,0,0,8"/><Button x:Name="OpenAllButton" AutomationProperties.Name="Abrir todos os perfis" Content="" Height="40" Margin="0,0,0,8"/><Button x:Name="CloseButton" AutomationProperties.Name="Fechar perfil" Content="" Height="40" Margin="0,0,0,8"/><Button x:Name="LoginButton" AutomationProperties.Name="Entrar ou autenticar" Content="" Height="40" Margin="0,0,0,8"/><Button x:Name="AddButton" AutomationProperties.Name="Adicionar perfil" Content="" Height="40" Margin="0,0,0,8"/><Button x:Name="ImportButton" AutomationProperties.Name="Importar perfil" Content="" Height="40" Margin="0,0,0,8"/><Button x:Name="RenameButton" AutomationProperties.Name="Renomear perfil" Content="" Height="40" Margin="0,0,0,8"/><Button x:Name="ReorderButton" AutomationProperties.Name="Reordenar perfil" Content="" Height="40" Margin="0,0,0,8"/><Button x:Name="RemoveButton" AutomationProperties.Name="Remover cadastro" Content="" Height="40" Margin="0,0,0,8"/><Button x:Name="DeleteDataButton" AutomationProperties.Name="Excluir dados e backup" Content="" Height="40" Margin="0,0,0,8"/><Button x:Name="BackupButton" AutomationProperties.Name="Criar backup protegido" Content="" Height="40" Margin="0,0,0,8"/><Button x:Name="RestoreButton" AutomationProperties.Name="Restaurar backup protegido" Content="" Height="40" Margin="0,0,0,18"/><Separator Margin="0,0,0,14"/><TextBlock x:Name="MaintenanceHeadingText" Text="" FontSize="11" FontWeight="Bold" Foreground="#667085" Margin="2,0,0,10"/><Button x:Name="DiagnoseButton" Content="" Height="38" Margin="0,0,0,7"/><Button x:Name="ExportDiagnosticButton" Content="" Height="38" Margin="0,0,0,7"/><Button x:Name="TestButton" Content="" Height="38" Margin="0,0,0,7"/><Button x:Name="RepairButton" Content="" Height="38" Margin="0,0,0,7"/><Button x:Name="AboutButton" Content="" Height="38" Margin="0,0,0,7"/><Button x:Name="UpdateButton" Content="" Height="38" IsEnabled="False" ToolTip=""/></StackPanel></ScrollViewer>
   </Grid>
-  <DockPanel Grid.Row="3" Margin="0,15,0,0"><StackPanel><TextBlock x:Name="FooterText" Text="Estado derivado da inspeção QUI; autenticação não é inferida por log antigo. Backups contêm dados sensíveis." Foreground="#667085" FontSize="11"/><StackPanel Orientation="Horizontal" Margin="0,6,0,0"><ProgressBar x:Name="OperationProgress" Width="180" Height="8" IsIndeterminate="False" IsTabStop="False" AutomationProperties.Name="Progresso da operação"/><TextBlock x:Name="OperationStatus" Text="Pronto" Margin="8,0,0,0" Foreground="#667085" AutomationProperties.LiveSetting="Polite"/><Button x:Name="CancelButton" Content="Cancelar operação" Margin="12,0,0,0" Padding="10,3" Visibility="Collapsed" AutomationProperties.Name="Cancelar operação"/></StackPanel></StackPanel><TextBlock DockPanel.Dock="Right" Text="DZ23 · 2.5.0" FontWeight="Bold" Foreground="#D97757"/></DockPanel>
+     <DockPanel Grid.Row="3" Margin="0,15,0,0"><StackPanel><TextBlock x:Name="FooterText" Text="" Foreground="#667085" FontSize="11"/><StackPanel Orientation="Horizontal" Margin="0,6,0,0"><ProgressBar x:Name="OperationProgress" Width="180" Height="8" IsIndeterminate="False" IsTabStop="False" AutomationProperties.Name="Progresso da operação"/><TextBlock x:Name="OperationStatus" Text="" Margin="8,0,0,0" Foreground="#667085" AutomationProperties.LiveSetting="Polite"/><Button x:Name="CancelButton" Content="" Margin="12,0,0,0" Padding="10,3" Visibility="Collapsed" AutomationProperties.Name="Cancelar operação"/></StackPanel></StackPanel><TextBlock DockPanel.Dock="Right" Text="DZ23 · 2.5.0" FontWeight="Bold" Foreground="#D97757"/></DockPanel>
  </Grid>
 </Window>
 '@
 $reader = New-Object System.Xml.XmlNodeReader $xaml
 $Window = [Windows.Markup.XamlReader]::Load($reader)
-$names = 'AccountsGrid','SummaryText','VersionText','RefreshButton','OpenButton','OpenAllButton','CloseButton','LoginButton','AddButton','ImportButton','RenameButton','ReorderButton','RemoveButton','DeleteDataButton','BackupButton','RestoreButton','DiagnoseButton','ExportDiagnosticButton','TestButton','RepairButton','AboutButton','UpdateButton','FooterText','OperationProgress','OperationStatus','CancelButton'
+$names = 'AccountsGrid','AppTitleText','SubtitleText','DescriptionText','RegisteredText','InspectionText','ActionsHeadingText','MaintenanceHeadingText','SummaryText','VersionText','RefreshButton','OpenButton','OpenAllButton','CloseButton','LoginButton','AddButton','ImportButton','RenameButton','ReorderButton','RemoveButton','DeleteDataButton','BackupButton','RestoreButton','DiagnoseButton','ExportDiagnosticButton','TestButton','RepairButton','AboutButton','UpdateButton','FooterText','OperationProgress','OperationStatus','CancelButton'
 foreach ($n in $names) { Set-Variable -Name $n -Value $Window.FindName($n) }
 function Get-UiText([string]$key) {
     $catalog = @{
+        AppTitle = @{ pt = 'CLAUDE CONTAS'; en = 'CLAUDE ACCOUNTS' }; Subtitle = @{ pt = 'Gerenciador de perfis'; en = 'Profile manager' }
+        Description = @{ pt = 'Sessões isoladas, manutenção e cópias de segurança locais.'; en = 'Isolated sessions, maintenance and local backups.' }
+        Registered = @{ pt = 'Perfis cadastrados'; en = 'Registered profiles' }; Inspection = @{ pt = 'ESTADO REAL INSPECIONADO (QUI)'; en = 'INSPECTED REAL STATE (QUI)' }
+        ActionsHeading = @{ pt = 'AÇÕES DO PERFIL'; en = 'PROFILE ACTIONS' }; MaintenanceHeading = @{ pt = 'MANUTENÇÃO'; en = 'MAINTENANCE' }
         Version = @{ pt = 'Claude Contas 2.5.0 · DZ23'; en = 'Claude Accounts 2.5.0 · DZ23' }
         Refresh = @{ pt = 'Atualizar lista'; en = 'Refresh list' }
         Summary = @{ pt = 'Carregando perfis...'; en = 'Loading profiles...' }
@@ -56,16 +60,50 @@ function Get-UiText([string]$key) {
         Test = @{ pt = 'Autoteste'; en = 'Self-test' }; Repair = @{ pt = 'Reparar atalhos'; en = 'Repair shortcuts' }
         About = @{ pt = 'Sobre / licença'; en = 'About / license' }; Update = @{ pt = 'Atualização externa: não controlável pelo DZ23'; en = 'External update: not controlled by DZ23' }
         Footer = @{ pt = 'Estado derivado da inspeção QUI; autenticação não é inferida por log antigo. Backups contêm dados sensíveis.'; en = 'State comes from QUI inspection; authentication is not inferred from old logs. Backups contain sensitive data.' }
-        Cancel = @{ pt = 'Cancelar operação'; en = 'Cancel operation' }
+        CancelOperation = @{ pt = 'Cancelar operação'; en = 'Cancel operation' }; CoreMissing = @{ pt = 'O núcleo Claude Contas não está instalado. Execute install.ps1 primeiro.'; en = 'The Claude Accounts core is not installed. Run install.ps1 first.' }; ColumnNumber = @{ pt = '#'; en = '#' }; ColumnProfile = @{ pt = 'PERFIL'; en = 'PROFILE' }
+        ColumnSession = @{ pt = 'SESSÃO'; en = 'SESSION' }; ColumnProcess = @{ pt = 'PROCESSO'; en = 'PROCESS' }; ColumnType = @{ pt = 'TIPO'; en = 'TYPE' }
+        ColumnCpu = @{ pt = 'CPU'; en = 'CPU' }; ColumnRam = @{ pt = 'RAM'; en = 'RAM' }; Unavailable = @{ pt = 'Indisponível'; en = 'Unavailable' }
+        Busy = @{ pt = 'Em andamento; aguarde ou cancele com segurança.'; en = 'In progress; wait or cancel safely.' }; Ready = @{ pt = 'Pronto'; en = 'Ready' }
+        NoOperation = @{ pt = 'Nenhuma operação em andamento.'; en = 'No operation is in progress.' }; CancelWaiting = @{ pt = 'Cancelamento solicitado; aguardando encerramento seguro...'; en = 'Cancellation requested; waiting for safe exit...' }
+        CancelRejected = @{ pt = 'O processo não aceitou cancelamento seguro; a operação continua.'; en = 'The process did not accept safe cancellation; the operation continues.' }
+        CancelFailed = @{ pt = 'Não foi possível solicitar cancelamento seguro: {0}'; en = 'Could not request safe cancellation: {0}' }
+        BusyError = @{ pt = 'Outra operação está em andamento. Aguarde a conclusão.'; en = 'Another operation is in progress. Wait for it to finish.' }
+        SelectProfile = @{ pt = 'Selecione um perfil antes de continuar.'; en = 'Select a profile before continuing.' }
+        ConfirmRequired = @{ pt = 'Esta ação destrutiva exige confirmação específica.'; en = 'This destructive action requires specific confirmation.' }
+        InvalidArgument = @{ pt = 'Argumento inválido.'; en = 'Invalid argument.' }; AboutTitle = @{ pt = 'Sobre o Claude Account Manager DZ23'; en = 'About Claude Account Manager DZ23' }
+        AboutClose = @{ pt = 'Fechar'; en = 'Close' }; DiagnosticPrepareFailed = @{ pt = 'Não foi possível preparar o diagnóstico sanitizado.'; en = 'Could not prepare the sanitized diagnostic.' }; FolderDescription = @{ pt = 'Selecione a pasta existente do perfil a importar'; en = 'Select the existing profile folder to import' }; BackupFilter = @{ pt = 'Backups Claude Contas (*.dzbackup)|*.dzbackup'; en = 'Claude Accounts backups (*.dzbackup)|*.dzbackup' }
+        DiagnosticPreview = @{ pt = 'Pré-visualização do diagnóstico sanitizado'; en = 'Sanitized diagnostic preview' }
+        DiagnosticIntro = @{ pt = 'Revise o conteúdo abaixo. Nenhum log, nome de perfil, caminho, token, cookie, URL de callback ou conteúdo de sessão é incluído.'; en = 'Review the content below. No log, profile name, path, token, cookie, callback URL, or session content is included.' }
+        DiagnosticConsent = @{ pt = 'Confirmo que desejo exportar este diagnóstico sanitizado.'; en = 'I confirm that I want to export this sanitized diagnostic.' }
+        SaveFile = @{ pt = 'Salvar arquivo...'; en = 'Save file...' }; Cancel = @{ pt = 'Cancelar'; en = 'Cancel' }; SaveDiagnostic = @{ pt = 'Salvar diagnóstico sanitizado'; en = 'Save sanitized diagnostic' }
+        DiagnosticExported = @{ pt = 'Diagnóstico sanitizado exportado com consentimento.'; en = 'Sanitized diagnostic exported with consent.' }
+        MainLogin = @{ pt = 'A conta principal usa o login normal do Claude.'; en = 'The main account uses Claude normal sign-in.' }; Info = @{ pt = 'Informação'; en = 'Information' }
+        NewProfileName = @{ pt = 'Nome do novo perfil (até 40 caracteres):'; en = 'New profile name (up to 40 characters):' }; ImportedProfileName = @{ pt = 'Nome do perfil importado (até 40 caracteres):'; en = 'Imported profile name (up to 40 characters):' }
+        InvalidName = @{ pt = 'Nome inválido.'; en = 'Invalid name.' }; Validation = @{ pt = 'Validação'; en = 'Validation' }; NewPosition = @{ pt = 'Nova posição numérica:'; en = 'New numeric position:' }
+        PositionInvalid = @{ pt = 'A posição deve ser um número maior ou igual a 2.'; en = 'The position must be a number greater than or equal to 2.' }
+        RemoveQuestion = @{ pt = 'Remover o cadastro e os atalhos de "{0}"? Os dados locais serão preservados por padrão.'; en = 'Remove the registration and shortcuts for "{0}"? Local data will be preserved by default.' }
+        ConfirmRemoval = @{ pt = 'Confirmar remoção'; en = 'Confirm removal' }; MainCannotRemove = @{ pt = 'A conta principal não pode ser removida por este painel.'; en = 'The main account cannot be removed from this panel.' }; Protection = @{ pt = 'Proteção'; en = 'Protection' }
+        DeleteQuestion = @{ pt = 'Isto cria e verifica um backup e depois exclui os dados locais de "{0}". A ação não pode ser desfeita automaticamente. Continuar?'; en = 'This creates and verifies a backup, then deletes local data for "{0}". The action cannot be automatically undone. Continue?' }
+        DeleteDataTitle = @{ pt = 'Excluir dados'; en = 'Delete data' }; MainCannotDelete = @{ pt = 'Os dados da conta principal não podem ser excluídos por este painel.'; en = 'Main account data cannot be deleted from this panel.' }
+        BackupQuestion = @{ pt = 'O backup inclui cookies, sessões, credenciais locais, histórico e configurações de "{0}". Feche o Claude deste perfil antes de continuar. Guarde o arquivo .dzbackup em local protegido. O lock não garante exclusão mútua contra o Claude ou outro aplicativo externo. Continuar?'; en = 'The backup includes cookies, sessions, local credentials, history, and settings for "{0}". Close Claude for this profile first. Store the .dzbackup file securely. The lock does not guarantee mutual exclusion against Claude or another external application. Continue?' }
+        SensitiveBackup = @{ pt = 'Backup sensível'; en = 'Sensitive backup' }; RestoreQuestion = @{ pt = 'A restauração substitui o conteúdo atual de "{0}". O diretório atual será preservado como cópia de rollback. O Claude precisa estar fechado. O lock não garante exclusão mútua contra o Claude ou outro aplicativo externo. Continuar?'; en = 'Restore replaces the current contents of "{0}". The current directory will be preserved as a rollback copy. Claude must be closed. The lock does not guarantee mutual exclusion against Claude or another external application. Continue?' }
+        ConfirmRestore = @{ pt = 'Confirmar restauração'; en = 'Confirm restore' }; ResourceUnavailable = @{ pt = 'Indisponível'; en = 'Unavailable' }
+        OpenProgress = @{ pt = 'Abrindo perfil {0}...'; en = 'Opening profile {0}...' }; OpenAllProgress = @{ pt = 'Abrindo todos os perfis cadastrados...'; en = 'Opening all registered profiles...' }; CloseProgress = @{ pt = 'Fechando perfil {0}...'; en = 'Closing profile {0}...' }; LoginProgress = @{ pt = 'Aguardando autenticação de {0}...'; en = 'Waiting for {0} authentication...' }
+        AddProgress = @{ pt = 'Criando perfil...'; en = 'Creating profile...' }; ImportProgress = @{ pt = 'Importando perfil...'; en = 'Importing profile...' }; RenameProgress = @{ pt = 'Renomeando perfil...'; en = 'Renaming profile...' }; ReorderProgress = @{ pt = 'Reordenando perfil...'; en = 'Reordering profile...' }; RemoveProgress = @{ pt = 'Removendo cadastro...'; en = 'Removing registration...' }; DeleteProgress = @{ pt = 'Criando backup e excluindo dados...'; en = 'Creating backup and deleting data...' }; BackupProgress = @{ pt = 'Criando backup de {0}...'; en = 'Creating backup for {0}...' }; RestoreProgress = @{ pt = 'Restaurando perfil...'; en = 'Restoring profile...' }; DiagnoseProgress = @{ pt = 'Executando diagnóstico...'; en = 'Running diagnostics...' }; TestProgress = @{ pt = 'Executando autoteste...'; en = 'Running self-test...' }; RepairProgress = @{ pt = 'Reparando atalhos...'; en = 'Repairing shortcuts...' }
+        InvalidPosition = @{ pt = 'A posição deve ser um número maior ou igual a 2.'; en = 'The position must be a number greater than or equal to 2.' }; SelectBackup = @{ pt = 'Selecione um backup criado pelo Claude Contas'; en = 'Select a backup created by Claude Accounts' }
+        OperationCancelled = @{ pt = 'Operação cancelada com segurança; nenhum encerramento forçado foi usado.'; en = 'Operation cancelled safely; no forced termination was used.' }; OperationSucceeded = @{ pt = 'Operação concluída. A lista foi atualizada.'; en = 'Operation completed. The list was refreshed.' }; OperationError = @{ pt = 'A operação terminou com erro (código {0}). Nenhuma nova mutação foi iniciada. Atualize a lista e tente novamente após revisar o motivo.'; en = 'The operation ended with error (code {0}). No new mutation was started. Refresh the list and try again after reviewing the reason.' }
     }
     return $catalog[$key][$(if ($UsePT) { 'pt' } else { 'en' })]
 }
-$VersionText.Text = Get-UiText Version; $RefreshButton.Content = Get-UiText Refresh; $SummaryText.Text = Get-UiText Summary
+function Format-UiText([string]$key, [object[]]$arguments) { return (Get-UiText $key) -f $arguments }
+$AppTitleText.Text = Get-UiText AppTitle; $SubtitleText.Text = Get-UiText Subtitle; $DescriptionText.Text = Get-UiText Description; $RegisteredText.Text = Get-UiText Registered; $InspectionText.Text = Get-UiText Inspection; $ActionsHeadingText.Text = Get-UiText ActionsHeading; $MaintenanceHeadingText.Text = Get-UiText MaintenanceHeading
+$VersionText.Text = Get-UiText Version; $RefreshButton.Content = Get-UiText Refresh; $SummaryText.Text = Get-UiText Summary; $OperationStatus.Text = Get-UiText Ready
 $OpenButton.Content = Get-UiText Open; $OpenAllButton.Content = Get-UiText OpenAll; $CloseButton.Content = Get-UiText Close; $LoginButton.Content = Get-UiText Login
 $AddButton.Content = Get-UiText Add; $ImportButton.Content = Get-UiText Import; $RenameButton.Content = Get-UiText Rename; $ReorderButton.Content = Get-UiText Reorder
 $RemoveButton.Content = Get-UiText Remove; $DeleteDataButton.Content = Get-UiText DeleteData; $BackupButton.Content = Get-UiText Backup; $RestoreButton.Content = Get-UiText Restore
 $DiagnoseButton.Content = Get-UiText Diagnose; $ExportDiagnosticButton.Content = Get-UiText ExportDiagnostic; $TestButton.Content = Get-UiText Test; $RepairButton.Content = Get-UiText Repair
-$AboutButton.Content = Get-UiText About; $UpdateButton.Content = Get-UiText Update; $FooterText.Text = Get-UiText Footer; $CancelButton.Content = Get-UiText Cancel
+$AboutButton.Content = Get-UiText About; $UpdateButton.Content = Get-UiText Update; $FooterText.Text = Get-UiText Footer; $CancelButton.Content = Get-UiText CancelOperation
+$columns = @($AccountsGrid.Columns); $columns[0].Header = Get-UiText ColumnNumber; $columns[1].Header = Get-UiText ColumnProfile; $columns[2].Header = Get-UiText ColumnSession; $columns[3].Header = Get-UiText ColumnProcess; $columns[4].Header = Get-UiText ColumnType; $columns[5].Header = Get-UiText ColumnCpu; $columns[6].Header = Get-UiText ColumnRam
 $UpdateButton.ToolTip = if ($UsePT) { 'O atualizador do Claude Desktop é externo e não controlável pelo DZ23. A atualização remota do próprio DZ23 está indisponível nesta distribuição.' } else { 'The Claude Desktop updater is external and not controlled by DZ23. DZ23 remote updates are unavailable in this distribution.' }
 # UI-06 limit documented in docs/VIA-06-resource-matrix.md: dialogs added
 # outside this catalog must provide both PT-BR and EN text before promotion.
@@ -81,7 +119,7 @@ function Set-Busy([bool]$busy, [string]$message = '') {
     $CancelButton.Visibility = if ($busy) { 'Visible' } else { 'Collapsed' }
     $OperationProgress.IsIndeterminate = $busy
     $OperationProgress.Value = 0
-    $OperationStatus.Text = if ($busy) { 'Em andamento; aguarde ou cancele com segurança.' } else { 'Pronto' }
+    $OperationStatus.Text = if ($busy) { Get-UiText Busy } else { Get-UiText Ready }
     if ($message) { $FooterText.Text = $message }
 }
 function Get-UiActionDefinitions {
@@ -110,17 +148,18 @@ function Resolve-UiAction([string]$Name, [object]$Selected, [bool]$Busy, [bool]$
     $definition = (Get-UiActionDefinitions)[$Name]
     if ($null -eq $definition) { throw "Ação GUI desconhecida: $Name" }
     if ($Busy) {
-        return [pscustomobject]@{ Status = 'BLOCKED'; Message = 'Outra operação está em andamento. Aguarde a conclusão.'; Args = @(); Definition = $definition }
+        return [pscustomobject]@{ Status = 'BLOCKED'; Message = (Get-UiText BusyError); Args = @(); Definition = $definition }
     }
     if ($definition.RequiresSelection -and $null -eq $Selected) {
-        return [pscustomobject]@{ Status = 'BLOCKED'; Message = 'Selecione um perfil antes de continuar.'; Args = @(); Definition = $definition }
+        return [pscustomobject]@{ Status = 'BLOCKED'; Message = (Get-UiText SelectProfile); Args = @(); Definition = $definition }
     }
     if ($definition.Destructive -and -not $Confirmed) {
-        return [pscustomobject]@{ Status = 'CONFIRMATION_REQUIRED'; Message = 'Esta ação destrutiva exige confirmação específica.'; Args = @(); Definition = $definition }
+        return [pscustomobject]@{ Status = 'CONFIRMATION_REQUIRED'; Message = (Get-UiText ConfirmRequired); Args = @(); Definition = $definition }
     }
     return [pscustomobject]@{ Status = 'READY'; Message = ''; Args = @(); Definition = $definition }
 }
-function Show-UiActionError([string]$Message, [string]$Title = 'Claude Contas') {
+function Show-UiActionError([string]$Message, [string]$Title = '') {
+    if (-not $Title) { $Title = Get-UiText AppTitle }
     $FooterText.Text = $Message
     [System.Windows.MessageBox]::Show($Message, $Title, 'OK', 'Warning') | Out-Null
 }
@@ -130,7 +169,7 @@ function Invoke-Core([string[]]$ArgsText, [bool]$Visible = $true) {
     if ($UiLanguage) { $rootArgs += @('-Idioma', $UiLanguage) }
     $parts = @('-NoProfile','-File',$Core) + $rootArgs + $ArgsText
     $launchArgs = @($parts | ForEach-Object {
-        if ($_ -match '[\x00-\x1f"]') { throw 'Argumento inválido.' }
+        if ($_ -match '[\x00-\x1f"]') { throw (Get-UiText InvalidArgument) }
         '"' + ($_ -replace '(\\+)$','$1$1') + '"'
     })
     $startOptions = @{ FilePath = 'powershell.exe'; ArgumentList = $launchArgs; WorkingDirectory = (Split-Path $Core); PassThru = $true }
@@ -139,7 +178,7 @@ function Invoke-Core([string[]]$ArgsText, [bool]$Visible = $true) {
 }
 function Start-Action([string[]]$ArgsText, [string]$Message) {
     if ($script:BusyProcess -and -not $script:BusyProcess.HasExited) {
-        Show-UiActionError 'Outra operação está em andamento. Aguarde a conclusão.'
+        Show-UiActionError (Get-UiText BusyError)
         return $false
     }
     try {
@@ -156,32 +195,32 @@ function Start-Action([string[]]$ArgsText, [string]$Message) {
 }
 function Request-ActionCancellation {
     if (-not $script:BusyProcess -or $script:BusyProcess.HasExited) {
-        $OperationStatus.Text = 'Nenhuma operação em andamento.'
+        $OperationStatus.Text = Get-UiText NoOperation
         return $false
     }
     $script:CancelRequested = $true
-    $OperationStatus.Text = 'Cancelamento solicitado; aguardando encerramento seguro...'
+    $OperationStatus.Text = Get-UiText CancelWaiting
     try {
         if (-not $script:BusyProcess.CloseMainWindow()) {
-            $OperationStatus.Text = 'O processo não aceitou cancelamento seguro; a operação continua.'
+            $OperationStatus.Text = Get-UiText CancelRejected
             $script:CancelRequested = $false
             return $false
         }
         return $true
     } catch {
-        $OperationStatus.Text = 'Não foi possível solicitar cancelamento seguro: ' + $_.Exception.Message
+        $OperationStatus.Text = Format-UiText CancelFailed @($_.Exception.Message)
         $script:CancelRequested = $false
         return $false
     }
 }
 function Get-UiProcessOutcome([int]$ExitCode, [bool]$CancellationRequested) {
-    if ($CancellationRequested) { return [pscustomobject]@{ State = 'CANCELLED'; Message = 'Operação cancelada com segurança; nenhum encerramento forçado foi usado.' } }
-    if ($ExitCode -eq 0) { return [pscustomobject]@{ State = 'SUCCEEDED'; Message = 'Operação concluída. A lista foi atualizada.' } }
-    return [pscustomobject]@{ State = 'ERROR'; Message = ('A operação terminou com erro (código ' + $ExitCode + '). Nenhuma nova mutação foi iniciada. Atualize a lista e tente novamente após revisar o motivo.') }
+    if ($CancellationRequested) { return [pscustomobject]@{ State = 'CANCELLED'; Message = (Get-UiText OperationCancelled) } }
+    if ($ExitCode -eq 0) { return [pscustomobject]@{ State = 'SUCCEEDED'; Message = (Get-UiText OperationSucceeded) } }
+    return [pscustomobject]@{ State = 'ERROR'; Message = (Format-UiText OperationError @($ExitCode)) }
 }
 function Show-AboutDialog {
     $dialog = New-Object Windows.Window
-    $dialog.Title = 'Sobre o Claude Account Manager DZ23'
+    $dialog.Title = Get-UiText AboutTitle
     $dialog.Width = 620; $dialog.Height = 470; $dialog.WindowStartupLocation = 'CenterOwner'; $dialog.Owner = $Window
     $panel = New-Object Windows.Controls.StackPanel
     $panel.Margin = New-Object Windows.Thickness(24)
@@ -192,7 +231,7 @@ function Show-AboutDialog {
     $body.Text = "Produto comunitário não oficial. Não é desenvolvido, patrocinado, endossado nem mantido pela Anthropic.`nEnglish notice: this is an unofficial community product, not developed, sponsored, endorsed or maintained by Anthropic.`n`nLicença: MIT (texto integral no arquivo LICENSE).`n`nAtribuição: evolução comunitária do upstream VinguardCP/claude-desktop-multi-account-windows.`nhttps://github.com/VinguardCP/claude-desktop-multi-account-windows`n`nClaude é uma marca da Anthropic e é mencionado apenas para identificar o aplicativo compatível.`n`nConsulte NOTICE.md para as atribuições e avisos completos."
     $body.TextWrapping = 'Wrap'; $body.FontSize = 14
     $close = New-Object Windows.Controls.Button
-    $close.Content = 'Fechar'; $close.Width = 100; $close.HorizontalAlignment = 'Right'; $close.Margin = New-Object Windows.Thickness(0,20,0,0); $close.Padding = New-Object Windows.Thickness(12,6,12,6)
+    $close.Content = Get-UiText AboutClose; $close.Width = 100; $close.HorizontalAlignment = 'Right'; $close.Margin = New-Object Windows.Thickness(0,20,0,0); $close.Padding = New-Object Windows.Thickness(12,6,12,6)
     $close.Add_Click({ $dialog.Close() })
     [void]$panel.Children.Add($title); [void]$panel.Children.Add($body); [void]$panel.Children.Add($close)
     $dialog.Content = $panel
@@ -214,12 +253,12 @@ function Show-DiagnosticExportDialog {
     try {
         $exitCode = Invoke-CoreAndWait @('-ExportarDiagnostico','-SaidaDiagnostico',$temporary)
         if ($exitCode -ne 0 -or -not (Test-Path -LiteralPath $temporary -PathType Leaf)) {
-            [System.Windows.MessageBox]::Show('Não foi possível preparar o diagnóstico sanitizado.','Exportar diagnóstico','OK','Warning') | Out-Null
+            [System.Windows.MessageBox]::Show((Get-UiText DiagnosticPrepareFailed),(Get-UiText ExportDiagnostic),'OK','Warning') | Out-Null
             return
         }
         $preview = Get-Content -LiteralPath $temporary -Raw -Encoding UTF8
         $dialog = New-Object Windows.Window
-        $dialog.Title = 'Pré-visualização do diagnóstico sanitizado'
+        $dialog.Title = Get-UiText DiagnosticPreview
         $dialog.Width = 760; $dialog.Height = 620; $dialog.WindowStartupLocation = 'CenterOwner'; $dialog.Owner = $Window
         $grid = New-Object Windows.Controls.Grid
         $grid.Margin = New-Object Windows.Thickness(18)
@@ -228,28 +267,28 @@ function Show-DiagnosticExportDialog {
         $consentRow = New-Object Windows.Controls.RowDefinition; $consentRow.Height = 'Auto'; [void]$grid.RowDefinitions.Add($consentRow)
         $buttonsRow = New-Object Windows.Controls.RowDefinition; $buttonsRow.Height = 'Auto'; [void]$grid.RowDefinitions.Add($buttonsRow)
         $intro = New-Object Windows.Controls.TextBlock
-        $intro.Text = 'Revise o conteúdo abaixo. Nenhum log, nome de perfil, caminho, token, cookie, URL de callback ou conteúdo de sessão é incluído.'
+        $intro.Text = Get-UiText DiagnosticIntro
         $intro.TextWrapping = 'Wrap'; $intro.Margin = New-Object Windows.Thickness(0,0,0,10)
         [void]$grid.Children.Add($intro)
         $box = New-Object Windows.Controls.TextBox
         $box.Text = $preview; $box.IsReadOnly = $true; $box.AcceptsReturn = $true; $box.VerticalScrollBarVisibility = 'Auto'; $box.HorizontalScrollBarVisibility = 'Auto'; $box.FontFamily = 'Consolas'; $box.TextWrapping = 'NoWrap'
         [Windows.Controls.Grid]::SetRow($box, 1); [void]$grid.Children.Add($box)
         $consent = New-Object Windows.Controls.CheckBox
-        $consent.Content = 'Confirmo que desejo exportar este diagnóstico sanitizado.'; $consent.Margin = New-Object Windows.Thickness(0,12,0,12)
+        $consent.Content = Get-UiText DiagnosticConsent; $consent.Margin = New-Object Windows.Thickness(0,12,0,12)
         [Windows.Controls.Grid]::SetRow($consent, 2); [void]$grid.Children.Add($consent)
         $buttons = New-Object Windows.Controls.StackPanel; $buttons.Orientation = 'Horizontal'; $buttons.HorizontalAlignment = 'Right'
-        $save = New-Object Windows.Controls.Button; $save.Content = 'Salvar arquivo...'; $save.Padding = New-Object Windows.Thickness(14,7,14,7); $save.IsEnabled = $false
-        $cancel = New-Object Windows.Controls.Button; $cancel.Content = 'Cancelar'; $cancel.Margin = New-Object Windows.Thickness(8,0,0,0); $cancel.Padding = New-Object Windows.Thickness(14,7,14,7)
+        $save = New-Object Windows.Controls.Button; $save.Content = Get-UiText SaveFile; $save.Padding = New-Object Windows.Thickness(14,7,14,7); $save.IsEnabled = $false
+        $cancel = New-Object Windows.Controls.Button; $cancel.Content = Get-UiText Cancel; $cancel.Margin = New-Object Windows.Thickness(8,0,0,0); $cancel.Padding = New-Object Windows.Thickness(14,7,14,7)
         [void]$buttons.Children.Add($save); [void]$buttons.Children.Add($cancel); [Windows.Controls.Grid]::SetRow($buttons, 3); [void]$grid.Children.Add($buttons)
         $consent.Add_Checked({ $save.IsEnabled = $true }); $consent.Add_Unchecked({ $save.IsEnabled = $false })
         $cancel.Add_Click({ $dialog.DialogResult = $false; $dialog.Close() })
         $save.Add_Click({
             $saveDialog = New-Object Microsoft.Win32.SaveFileDialog
-            $saveDialog.Title = 'Salvar diagnóstico sanitizado'; $saveDialog.Filter = 'Diagnóstico JSON (*.json)|*.json'; $saveDialog.FileName = 'claude-contas-diagnostico.json'
+            $saveDialog.Title = Get-UiText SaveDiagnostic; $saveDialog.Filter = 'JSON (*.json)|*.json'; $saveDialog.FileName = 'claude-contas-diagnostico.json'
             if ($saveDialog.ShowDialog() -eq $true) {
                 Copy-Item -LiteralPath $temporary -Destination $saveDialog.FileName -Force
                 $dialog.DialogResult = $true; $dialog.Close()
-                $FooterText.Text = 'Diagnóstico sanitizado exportado com consentimento.'
+                $FooterText.Text = Get-UiText DiagnosticExported
             }
         })
         $dialog.Content = $grid
@@ -341,6 +380,24 @@ function Get-ProfileProcessProbe([string]$folder, [bool]$Starting = $false) {
         return [pscustomobject]@{ State = 'ERROR'; Source = 'QUI'; Reason = $_.Exception.Message }
     }
 }
+function Get-UiResourceMetrics([object]$Probe) {
+    # UI-10: resource values are admissible only when QUI has identified the
+    # exact profile process and the current-session identity was confirmed.
+    # Missing, stale, or aggregate values must remain visibly unavailable.
+    $unavailable = [pscustomobject]@{ Cpu = (Get-UiText Unavailable); Ram = (Get-UiText Unavailable); Available = $false; Reason = 'IDENTITY_NOT_CONFIRMED' }
+    if ($null -eq $Probe -or [string]$Probe.State -ne 'OPEN') { return $unavailable }
+    if ([string]$Probe.IdentityState -ne 'CONFIRMADA' -or [string]$Probe.IdentitySource -ne 'QUI') { return $unavailable }
+    $cpu = 0.0; $ram = 0L
+    if (-not [double]::TryParse([string]$Probe.CpuPercent, [Globalization.NumberStyles]::Float, [Globalization.CultureInfo]::InvariantCulture, [ref]$cpu)) { return $unavailable }
+    if (-not [long]::TryParse([string]$Probe.WorkingSetBytes, [Globalization.NumberStyles]::Integer, [Globalization.CultureInfo]::InvariantCulture, [ref]$ram)) { return $unavailable }
+    if ($cpu -lt 0 -or $ram -le 0) { return $unavailable }
+    return [pscustomobject]@{
+        Cpu = ('{0:N1}%' -f $cpu)
+        Ram = ('{0:N0} MB' -f ($ram / 1MB))
+        Available = $true
+        Reason = 'CONFIRMED_PROFILE_PROCESS'
+    }
+}
 function Refresh-Accounts {
     try {
         if (-not (Test-Path -LiteralPath $Config)) { throw 'Configuração não encontrada. Execute a instalação.' }
@@ -349,7 +406,8 @@ function Refresh-Accounts {
         $mainFolder = $MainProfile
         $mainProbe = Get-ProfileProcessProbe $mainFolder
         $mainState = ConvertTo-UiProfileState $mainProbe
-        $rows += [pscustomobject]@{numero=1;nome=$cfg.principal.nome;status=$mainState;processo='QUI';tipo='Principal'}
+        $mainMetrics = Get-UiResourceMetrics $mainProbe
+        $rows += [pscustomobject]@{numero=1;nome=$cfg.principal.nome;status=$mainState;processo='QUI';tipo='Principal';cpu=$mainMetrics.Cpu;ram=$mainMetrics.Ram}
         foreach ($c in @($cfg.contas | Sort-Object {[int]$_.numero})) {
             $folder = [string]$c.pasta
             $insideRoot = Test-UnderManagedRoot $folder
@@ -357,60 +415,61 @@ function Refresh-Accounts {
                 [pscustomobject]@{ State = 'UNKNOWN'; Source = 'QUI'; Reason = 'Pasta fora ou ausente' }
             } else { Get-ProfileProcessProbe $folder }
             $state = ConvertTo-UiProfileState $probe
-            $rows += [pscustomobject]@{numero=$c.numero;nome=$c.nome;status=$state;processo='QUI';tipo='Extra'}
+            $metrics = Get-UiResourceMetrics $probe
+            $rows += [pscustomobject]@{numero=$c.numero;nome=$c.nome;status=$state;processo='QUI';tipo='Extra';cpu=$metrics.Cpu;ram=$metrics.Ram}
         }
         $AccountsGrid.ItemsSource = $rows
-        $SummaryText.Text = ('{0} perfil(is) · {1} extra(s)' -f $rows.Count, @($cfg.contas).Count)
-        $VersionText.Text = 'Claude Contas 2.5.0 · DZ23'
+        $SummaryText.Text = if ($UsePT) { '{0} perfil(is) · {1} extra(s)' -f $rows.Count, @($cfg.contas).Count } else { '{0} profile(s) · {1} extra(s)' -f $rows.Count, @($cfg.contas).Count }
+        $VersionText.Text = Get-UiText Version
     } catch { $AccountsGrid.ItemsSource = $null; $SummaryText.Text = $_.Exception.Message }
 }
 $RefreshButton.Add_Click({ Refresh-Accounts })
-$OpenButton.Add_Click({ $a=Get-Selected; $d=Resolve-UiAction 'Open' $a $false; if($d.Status -eq 'READY'){Start-Action @('-Abrir',[string]$a.nome) ('Abrindo perfil '+$a.nome+'...')}else{Show-UiActionError $d.Message} })
-$OpenAllButton.Add_Click({ $d=Resolve-UiAction 'OpenAll' $null $false; if($d.Status -eq 'READY'){Start-Action '-AbrirTodas' 'Abrindo todos os perfis cadastrados...'}else{Show-UiActionError $d.Message} })
-$CloseButton.Add_Click({ $a=Get-Selected; $d=Resolve-UiAction 'Close' $a $false; if($d.Status -eq 'READY'){Start-Action @('-Fechar',[string]$a.nome) ('Fechando perfil '+$a.nome+'...')}else{Show-UiActionError $d.Message} })
-$LoginButton.Add_Click({ $a=Get-Selected; $d=Resolve-UiAction 'Login' $a $false; if($d.Status -ne 'READY'){Show-UiActionError $d.Message}elseif([int]$a.numero -ne 1){Start-Action @('-Entrar',[string]$a.nome) ('Aguardando autenticação de '+$a.nome+'...')}else{[System.Windows.MessageBox]::Show('A conta principal usa o login normal do Claude.','Informação')|Out-Null} })
+$OpenButton.Add_Click({ $a=Get-Selected; $d=Resolve-UiAction 'Open' $a $false; if($d.Status -eq 'READY'){Start-Action @('-Abrir',[string]$a.nome) (Format-UiText OpenProgress @($a.nome))}else{Show-UiActionError $d.Message} })
+$OpenAllButton.Add_Click({ $d=Resolve-UiAction 'OpenAll' $null $false; if($d.Status -eq 'READY'){Start-Action '-AbrirTodas' (Get-UiText OpenAllProgress)}else{Show-UiActionError $d.Message} })
+$CloseButton.Add_Click({ $a=Get-Selected; $d=Resolve-UiAction 'Close' $a $false; if($d.Status -eq 'READY'){Start-Action @('-Fechar',[string]$a.nome) (Format-UiText CloseProgress @($a.nome))}else{Show-UiActionError $d.Message} })
+$LoginButton.Add_Click({ $a=Get-Selected; $d=Resolve-UiAction 'Login' $a $false; if($d.Status -ne 'READY'){Show-UiActionError $d.Message}elseif([int]$a.numero -ne 1){Start-Action @('-Entrar',[string]$a.nome) (Format-UiText LoginProgress @($a.nome))}else{[System.Windows.MessageBox]::Show((Get-UiText MainLogin),(Get-UiText Info))|Out-Null} })
 $AddButton.Add_Click({
-    $name=[Microsoft.VisualBasic.Interaction]::InputBox('Nome do novo perfil (até 40 caracteres):','Adicionar perfil','Trabalho')
-    if($name){ if($name -notmatch '^[\p{L}\p{N} _.-]{1,40}$'){[System.Windows.MessageBox]::Show('Nome inválido.','Validação')|Out-Null}else{Start-Action @('-Adicionar',$name) 'Criando perfil...'} }
+    $name=[Microsoft.VisualBasic.Interaction]::InputBox((Get-UiText NewProfileName),(Get-UiText Add),'Trabalho')
+    if($name){ if($name -notmatch '^[\p{L}\p{N} _.-]{1,40}$'){[System.Windows.MessageBox]::Show((Get-UiText InvalidName),(Get-UiText Validation))|Out-Null}else{Start-Action @('-Adicionar',$name) (Get-UiText AddProgress)} }
 })
 $ImportButton.Add_Click({
-    $name=[Microsoft.VisualBasic.Interaction]::InputBox('Nome do perfil importado (até 40 caracteres):','Importar perfil','Importado')
+    $name=[Microsoft.VisualBasic.Interaction]::InputBox((Get-UiText ImportedProfileName),(Get-UiText Import),'Importado')
     if(-not $name){ return }
-    if($name -notmatch '^[\p{L}\p{N} _.-]{1,40}$'){[System.Windows.MessageBox]::Show('Nome inválido.','Validação')|Out-Null; return}
+    if($name -notmatch '^[\p{L}\p{N} _.-]{1,40}$'){[System.Windows.MessageBox]::Show((Get-UiText InvalidName),(Get-UiText Validation))|Out-Null; return}
     $dialog=New-Object System.Windows.Forms.FolderBrowserDialog
-    $dialog.Description='Selecione a pasta existente do perfil a importar'
-    if($dialog.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK){Start-Action @('-Importar',$name,'-Pasta',[string]$dialog.SelectedPath) 'Importando perfil...'}
+    $dialog.Description=Get-UiText FolderDescription
+    if($dialog.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK){Start-Action @('-Importar',$name,'-Pasta',[string]$dialog.SelectedPath) (Get-UiText ImportProgress)}
     $dialog.Dispose()
 })
-$RenameButton.Add_Click({ $a=Get-Selected; $d=Resolve-UiAction 'Rename' $a $false; if($d.Status -ne 'READY'){Show-UiActionError $d.Message;return}; $name=[Microsoft.VisualBasic.Interaction]::InputBox('Novo nome:','Renomear perfil',[string]$a.nome); if($name -and $name -ne $a.nome){if($name -notmatch '^[\p{L}\p{N} _.-]{1,40}$'){[System.Windows.MessageBox]::Show('Nome inválido.','Validação')|Out-Null;return};Start-Action @('-Renomear',[string]$a.nome,'-Para',$name) 'Renomeando perfil...'} })
+$RenameButton.Add_Click({ $a=Get-Selected; $d=Resolve-UiAction 'Rename' $a $false; if($d.Status -ne 'READY'){Show-UiActionError $d.Message;return}; $name=[Microsoft.VisualBasic.Interaction]::InputBox((Get-UiText Rename),(Get-UiText Rename),[string]$a.nome); if($name -and $name -ne $a.nome){if($name -notmatch '^[\p{L}\p{N} _.-]{1,40}$'){[System.Windows.MessageBox]::Show((Get-UiText InvalidName),(Get-UiText Validation))|Out-Null;return};Start-Action @('-Renomear',[string]$a.nome,'-Para',$name) (Get-UiText RenameProgress)} })
 $ReorderButton.Add_Click({
     $a=Get-Selected
     $d=Resolve-UiAction 'Reorder' $a $false
     if($d.Status -ne 'READY'){Show-UiActionError $d.Message;return}
     if([int]$a.numero -ne 1){
-        $position=[Microsoft.VisualBasic.Interaction]::InputBox('Nova posição numérica:','Reordenar perfil',[string]$a.numero)
+        $position=[Microsoft.VisualBasic.Interaction]::InputBox((Get-UiText NewPosition),(Get-UiText Reorder),[string]$a.numero)
         $parsed=0
-        if($position -and [int]::TryParse($position,[ref]$parsed) -and $parsed -ge 2){Start-Action @('-Reordenar',[string]$a.nome,'-Posicao',[string]$parsed) 'Reordenando perfil...'} elseif($position){[System.Windows.MessageBox]::Show('A posição deve ser um número maior ou igual a 2.','Validação')|Out-Null}
+        if($position -and [int]::TryParse($position,[ref]$parsed) -and $parsed -ge 2){Start-Action @('-Reordenar',[string]$a.nome,'-Posicao',[string]$parsed) (Get-UiText ReorderProgress)} elseif($position){[System.Windows.MessageBox]::Show((Get-UiText InvalidPosition),(Get-UiText Validation))|Out-Null}
     }
 })
-$RemoveButton.Add_Click({ $a=Get-Selected; $d=Resolve-UiAction 'Remove' $a $false; if($d.Status -eq 'BLOCKED'){Show-UiActionError $d.Message;return}; if([int]$a.numero -ne 1){$ans=[System.Windows.MessageBox]::Show(('Remover o cadastro e os atalhos de "{0}"? Os dados locais serão preservados por padrão.' -f $a.nome),'Confirmar remoção','YesNo','Warning'); $d=Resolve-UiAction 'Remove' $a $false ($ans -eq 'Yes'); if($d.Status -eq 'READY'){Start-Action @('-Remover',[string]$a.nome) 'Removendo cadastro...'}} else{[System.Windows.MessageBox]::Show('A conta principal não pode ser removida por este painel.','Proteção')|Out-Null} })
+$RemoveButton.Add_Click({ $a=Get-Selected; $d=Resolve-UiAction 'Remove' $a $false; if($d.Status -eq 'BLOCKED'){Show-UiActionError $d.Message;return}; if([int]$a.numero -ne 1){$ans=[System.Windows.MessageBox]::Show((Format-UiText RemoveQuestion @($a.nome)),(Get-UiText ConfirmRemoval),'YesNo','Warning'); $d=Resolve-UiAction 'Remove' $a $false ($ans -eq 'Yes'); if($d.Status -eq 'READY'){Start-Action @('-Remover',[string]$a.nome) (Get-UiText RemoveProgress)}} else{[System.Windows.MessageBox]::Show((Get-UiText MainCannotRemove),(Get-UiText Protection))|Out-Null} })
 $DeleteDataButton.Add_Click({
     $a=Get-Selected
     $d=Resolve-UiAction 'DeleteData' $a $false
     if($d.Status -eq 'BLOCKED'){Show-UiActionError $d.Message;return}
     if([int]$a.numero -ne 1){
-        $ans=[System.Windows.MessageBox]::Show(('Isto cria e verifica um backup e depois exclui os dados locais de "{0}". A ação não pode ser desfeita automaticamente. Continuar?' -f $a.nome),'Excluir dados','YesNo','Warning')
+        $ans=[System.Windows.MessageBox]::Show((Format-UiText DeleteQuestion @($a.nome)),(Get-UiText DeleteDataTitle),'YesNo','Warning')
         $d=Resolve-UiAction 'DeleteData' $a $false ($ans -eq 'Yes')
-        if($d.Status -eq 'READY'){Start-Action @('-ExcluirDados','-Remover',[string]$a.nome,'-ConfirmarExclusao') 'Criando backup e excluindo dados...'}
-    } elseif($a){[System.Windows.MessageBox]::Show('Os dados da conta principal não podem ser excluídos por este painel.','Proteção')|Out-Null}
+        if($d.Status -eq 'READY'){Start-Action @('-ExcluirDados','-Remover',[string]$a.nome,'-ConfirmarExclusao') (Get-UiText DeleteProgress)}
+    } elseif($a){[System.Windows.MessageBox]::Show((Get-UiText MainCannotDelete),(Get-UiText Protection))|Out-Null}
 })
 $BackupButton.Add_Click({
     $a=Get-Selected
     $d=Resolve-UiAction 'Backup' $a $false
     if($d.Status -eq 'BLOCKED'){Show-UiActionError $d.Message;return}
     if($d.Status -eq 'READY'){
-        $ans=[System.Windows.MessageBox]::Show(('O backup inclui cookies, sessões, credenciais locais, histórico e configurações de "{0}". Feche o Claude deste perfil antes de continuar. Guarde o arquivo .dzbackup em local protegido. O lock não garante exclusão mútua contra o Claude ou outro aplicativo externo. Continuar?' -f $a.nome),'Backup sensível','YesNo','Warning')
-        if($ans -eq 'Yes'){Start-Action @('-Backup',[string]$a.nome) ('Criando backup de '+$a.nome+'...')}
+        $ans=[System.Windows.MessageBox]::Show((Format-UiText BackupQuestion @($a.nome)),(Get-UiText SensitiveBackup),'YesNo','Warning')
+        if($ans -eq 'Yes'){Start-Action @('-Backup',[string]$a.nome) (Format-UiText BackupProgress @($a.nome))}
     }
 })
 $RestoreButton.Add_Click({
@@ -419,20 +478,20 @@ $RestoreButton.Add_Click({
     if($d.Status -eq 'BLOCKED'){Show-UiActionError $d.Message;return}
     if($d.Status -eq 'READY'){
         $dialog=New-Object Microsoft.Win32.OpenFileDialog
-        $dialog.Title='Selecione um backup criado pelo Claude Contas'
-        $dialog.Filter='Backups Claude Contas (*.dzbackup)|*.dzbackup'
+        $dialog.Title=Get-UiText SelectBackup
+        $dialog.Filter=Get-UiText BackupFilter
         $dialog.InitialDirectory=$BackupRoot
         if($dialog.ShowDialog() -eq $true){
-            $ans=[System.Windows.MessageBox]::Show(('A restauração substitui o conteúdo atual de "{0}". O diretório atual será preservado como cópia de rollback. O Claude precisa estar fechado. O lock não garante exclusão mútua contra o Claude ou outro aplicativo externo. Continuar?' -f $a.nome),'Confirmar restauração','YesNo','Warning')
+            $ans=[System.Windows.MessageBox]::Show((Format-UiText RestoreQuestion @($a.nome)),(Get-UiText ConfirmRestore),'YesNo','Warning')
             $d=Resolve-UiAction 'Restore' $a $false ($ans -eq 'Yes')
-            if($d.Status -eq 'READY'){Start-Action @('-Restaurar',[string]$a.nome,'-De',$dialog.FileName) 'Restaurando perfil...'}
+            if($d.Status -eq 'READY'){Start-Action @('-Restaurar',[string]$a.nome,'-De',$dialog.FileName) (Get-UiText RestoreProgress)}
         }
     }
 })
-$DiagnoseButton.Add_Click({Start-Action '-Diagnostico' 'Executando diagnóstico...'})
+$DiagnoseButton.Add_Click({Start-Action '-Diagnostico' (Get-UiText DiagnoseProgress)})
 $ExportDiagnosticButton.Add_Click({Show-DiagnosticExportDialog})
-$TestButton.Add_Click({Start-Action '-Testar' 'Executando autoteste...'})
-$RepairButton.Add_Click({Start-Action '-Reparar' 'Reparando atalhos...'})
+$TestButton.Add_Click({Start-Action '-Testar' (Get-UiText TestProgress)})
+$RepairButton.Add_Click({Start-Action '-Reparar' (Get-UiText RepairProgress)})
 $AboutButton.Add_Click({Show-AboutDialog})
 Refresh-Accounts
 [void]$Window.ShowDialog()

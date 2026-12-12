@@ -41,4 +41,32 @@ Describe 'text fixture' {
             if (Test-Path -LiteralPath $root) { Remove-Item -LiteralPath $root -Recurse -Force -ErrorAction SilentlyContinue }
         }
     }
+
+    It 'maps explicit composite test filenames and in-process product calls' {
+        $root = Join-Path $env:TEMP ('dz23-qa02-composite-' + [guid]::NewGuid().ToString('N'))
+        $requirements = Join-Path $root 'REQUIREMENTS.json'
+        $tests = Join-Path $root 'tests'
+        $tool = Join-Path (Split-Path $PSScriptRoot -Parent) 'tools\Test-N1BehaviorCoverage.ps1'
+        try {
+            New-Item -ItemType Directory -Path $tests -Force | Out-Null
+            @([pscustomobject]@{ id='BKP-03'; level='N1'; status='NOT_STARTED' }) |
+                ConvertTo-Json | Set-Content -LiteralPath $requirements -Encoding UTF8
+            @'
+function Invoke-FixtureOperation { return 'done' }
+Describe 'composite runtime fixture' {
+    It 'executes an in-process operation and asserts the result' {
+        Invoke-FixtureOperation | Should -Be 'done'
+    }
+}
+'@ | Set-Content -LiteralPath (Join-Path $tests 'BKP-02-03-08.Tests.ps1') -Encoding UTF8
+
+            $json = & pwsh -NoProfile -File $tool -RequirementsPath $requirements -TestsPath $tests -Json 2>$null | Out-String
+            $LASTEXITCODE | Should -Be 0
+            $report = $json | ConvertFrom-Json
+            $report.covered_count | Should -Be 1
+            @($report.missing_ids) | Should -Not -Contain 'BKP-03'
+        } finally {
+            if (Test-Path -LiteralPath $root) { Remove-Item -LiteralPath $root -Recurse -Force -ErrorAction SilentlyContinue }
+        }
+    }
 }

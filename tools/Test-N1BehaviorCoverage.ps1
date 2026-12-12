@@ -35,13 +35,29 @@ function Test-BehavioralIt($ItAst) {
             'invoke-webrequest','invoke-restmethod','test-path') -or
         $_ -match '^(invoke|backup|restore|start|stop|open|close|remove|add|set|new)-'
     }).Count -gt 0
+    # A behavior test may exercise an in-process product function instead of a
+    # filesystem/process command.  Do not count the Pester assertion or source
+    # inspection helpers as behavior; count only a non-framework command that
+    # is actually invoked by the It block.
+    $inspectionOnly = @(
+        'should','get-content','get-childitem','select-string','join-path','split-path',
+        'test-path','get-filehash','convertfrom-json','convertto-json','write-output',
+        'write-host','foreach-object','where-object','sort-object','measure-object',
+        'get-command','get-member','out-string','out-null','set-variable','new-object'
+    )
+    $customInvocation = @($commands | Where-Object {
+        $_ -notin $inspectionOnly -and
+        $_ -notmatch '^(describe|context|beforeall|afterall|beforeeach|aftereach|it)$' -and
+        $_ -notmatch '^(assert|mock|inmodule|invoke-pester)$' -and
+        $_ -notmatch '^(add-type|import-module|remove-module|set-location|push-location|pop-location)$'
+    }).Count -gt 0
     $invocations = @($body.FindAll({ param($node)
         $node -is [System.Management.Automation.Language.CommandAst] -and
         $node.InvocationOperator -ne [System.Management.Automation.Language.TokenKind]::Unknown
     }, $true))
     $externalInvocation = ($text -match '(?m)(?:^|\s)[&.]\s*[^\r\n;]*\.ps1\b') -or ($invocations.Count -gt 0)
     $assertion = ($commands -contains 'should') -or ($text -match '(?m)\bthrow\b') -or ($text -match '(?i)Assert-')
-    return ($assertion -and ($operation -or $externalInvocation))
+    return ($assertion -and ($operation -or $customInvocation -or $externalInvocation))
 }
 
 function Get-TestAssessment([string]$Path) {
@@ -67,6 +83,35 @@ function Get-CandidateFiles([string]$Id, [string]$Root) {
     $files = @()
     if (Test-Path -LiteralPath $exact -PathType Leaf) { $files += Get-Item -LiteralPath $exact }
     $files += @(Get-ChildItem -LiteralPath $Root -Filter ($Id + '-*.Tests.ps1') -File -ErrorAction SilentlyContinue)
+    # Composite test files are allowed only when the filename explicitly lists
+    # the requirement number in the same area, e.g. BKP-02-03-08 or
+    # INS-01-03.  This maps an existing executable test to each named ID; it
+    # does not infer coverage from prose or from a neighboring file.
+    $parts = $Id -split '-'
+    if ($parts.Count -eq 2 -and $parts[1] -match '^\d+$') {
+        $area = [regex]::Escape($parts[0])
+        $number = [regex]::Escape($parts[1])
+        $compositePattern = "^$area-(?:\d{2}-)*$number(?:-\d{2})*\.Tests\.ps1$"
+        $files += @(Get-ChildItem -LiteralPath $Root -Filter '*.Tests.ps1' -File -ErrorAction SilentlyContinue |
+            Where-Object { $_.Name -match $compositePattern })
+
+        # Some suites use an explicit range/list in the Describe title,
+        # e.g. INS-01/02/03.  Expand only that declared list for file
+        # association; behavioral coverage is still decided by the AST above.
+        $target = [int]$parts[1]
+        foreach ($file in @(Get-ChildItem -LiteralPath $Root -Filter '*.Tests.ps1' -File -ErrorAction SilentlyContinue)) {
+            $content = Get-Content -LiteralPath $file.FullName -Raw -Encoding UTF8
+            $describes = [regex]::Matches($content, "(?im)^\s*Describe\s+(?:\x27|\x22)([^\x27\x22]+)(?:\x27|\x22)")
+            foreach ($describe in $describes) {
+                $title = $describe.Groups[1].Value
+                $matches = [regex]::Matches($title, "$area-([0-9]{2}(?:/[0-9]{2})+)")
+                foreach ($match in $matches) {
+                    $numbers = @($match.Groups[1].Value -split '/' | ForEach-Object { [int]$_ })
+                    if ($numbers -contains $target) { $files += $file; break }
+                }
+            }
+        }
+    }
     return @($files | Sort-Object FullName -Unique)
 }
 
