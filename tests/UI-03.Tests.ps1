@@ -1,4 +1,4 @@
-$ErrorActionPreference = 'Stop'
+﻿$ErrorActionPreference = 'Stop'
 
 $root = Split-Path $PSScriptRoot -Parent
 Describe 'UI-03 asynchronous operation recovery in TestMode' {

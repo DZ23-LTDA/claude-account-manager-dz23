@@ -1,4 +1,4 @@
-Describe 'VIA-06 and UPC-05/06/07 deterministic supervision contracts' {
+﻿Describe 'VIA-06 and UPC-05/06/07 deterministic supervision contracts' {
     BeforeAll {
         $script:Root = Split-Path $PSScriptRoot -Parent
         $script:Isolated = Join-Path $env:TEMP ('dz23-upc-supervision-' + [guid]::NewGuid().ToString('N'))
