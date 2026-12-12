@@ -4,9 +4,11 @@
 integrações autorizadas: resolve o destino, aplica `InferenceEndpointPolicy` antes
 da chamada, desabilita redirecionamento automático e revalida cada redirecionamento.
 
-O chamador deve fornecer uma allowlist por perfil. Para testes determinísticos,
-`ResolvedAddresses` pode ser fornecido; em uso normal o consumidor resolve o host
-antes de cada tentativa. O corpo e os cabeçalhos não são gravados pelo consumidor.
+O chamador deve fornecer uma allowlist por perfil. O consumidor aceita por padrão
+somente destinos IP literais: hostnames são recusados porque `Invoke-WebRequest`
+pode resolver novamente o nome depois da validação. `ResolvedAddresses` serve para
+testes determinísticos, não é uma prova de pinning. Um transporte com conexão
+fixada por IP deverá ser homologado antes de liberar hostnames externos.
 
 Este artefato ainda não é uma alteração do binário ou da interface do Claude
 Desktop e não prova EV1/V4-N1. A integração com o caminho oficial do app só pode

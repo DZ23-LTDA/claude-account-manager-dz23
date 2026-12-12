@@ -13,9 +13,16 @@ Describe 'V4 authorized gateway consumer' {
     }
 
     It 'does not follow a redirect unless the caller allows one' {
-        $headers = @{ Location='https://evil.example.test/v1/messages' }
+        $localAllow = @([pscustomobject]@{ scheme='http'; host='127.0.0.1'; port=11434 })
+        $headers = @{ Location='http://127.0.0.1:11435/v1/messages' }
         Mock -CommandName Invoke-WebRequest -MockWith { [pscustomobject]@{ StatusCode=302; Headers=$headers } }
-        { Invoke-AuthorizedInferenceGateway -Uri 'https://api.example.test/v1/messages' -AllowList $script:allow -ResolvedAddresses @('203.0.113.10') } | Should -Throw '*redirect limit exceeded*'
+        { Invoke-AuthorizedInferenceGateway -Uri 'http://127.0.0.1:11434/v1/messages' -AllowList $localAllow -ResolvedAddresses @('127.0.0.1') } | Should -Throw '*redirect limit exceeded*'
         Should -Invoke -CommandName Invoke-WebRequest -Times 1 -Scope It
+    }
+
+    It 'denies hostname transport when connection-level pinning is unavailable' {
+        Mock -CommandName Invoke-WebRequest -MockWith { throw 'request should not be reached' }
+        { Invoke-AuthorizedInferenceGateway -Uri 'https://api.example.test/v1/messages' -AllowList $script:allow -ResolvedAddresses @('203.0.113.10') } | Should -Throw '*connection-level DNS pinning*'
+        Should -Invoke -CommandName Invoke-WebRequest -Times 0 -Scope It
     }
 }
