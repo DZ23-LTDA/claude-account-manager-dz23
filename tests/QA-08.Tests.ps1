@@ -10,8 +10,8 @@ Describe 'QA-08 independent review contract' {
     It 'defines a deterministic, read-only, synthetic-safe contract and report' {
         foreach ($marker in @(
             'id: QA-08', 'version: 1.0.0', ('Proveni' + [char]0x00EA + 'ncia'), ('Determinismo'),
-            'Somente leitura', 'Achado rastreável', 'Reteste', 'Independência',
-            'Critérios de reprovação', 'QA08-C01', 'QA08-C05'
+            'Somente leitura', ('Achado rastre' + [char]0x00E1 + 'vel'), 'Reteste', ('Independ' + [char]0x00EA + 'ncia'),
+            ('Crit' + [char]0x00E9 + 'rios de reprova' + [char]0x00E7 + [char]0x00E3 + 'o'), 'QA08-C01', 'QA08-C05'
         )) {
             $contract | Should -Match ([regex]::Escape($marker))
         }
@@ -24,8 +24,8 @@ Describe 'QA-08 independent review contract' {
         }
         $contract | Should -Match 'Pester 6\.3\.0'
         $contract | Should -Match 'PowerShell 7'
-        $contract | Should -Match 'nenhum relógio, rede, aleatoriedade'
-        $contract | Should -Match 'não acessa credenciais'
+        $contract | Should -Match ('nenhum rel' + [char]0x00F3 + 'gio, rede, aleatoriedade')
+        $contract | Should -Match ('n' + [char]0x00E3 + 'o acessa credenciais')
         $contract | Should -Match 'não altera `planning/REQUIREMENTS\.json`'
         $report | Should -Match 'Não houve acesso a Claude Desktop, contas, credenciais'
         $report | Should -Not -Match '(?i)conta real.*(validad|executad|passou)'

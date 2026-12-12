@@ -28,7 +28,7 @@ Describe 'UI-03 asynchronous operation recovery in TestMode' {
 
     It 'keeps failure recovery conservative and visible' {
         $script:GuiText | Should -Match ('A opera' + [char]0x00E7 + [char]0x00E3 + 'o terminou com erro')
-        $script:GuiText | Should -Match 'Nenhuma nova mutação foi iniciada'
+        $script:GuiText | Should -Match ('Nenhuma nova muta' + [char]0x00E7 + [char]0x00E3 + 'o foi iniciada')
         $script:GuiText | Should -Match 'Refresh-Accounts'
         $script:GuiText | Should -Match 'OperationStatus\.Text = \$outcome\.State'
     }
