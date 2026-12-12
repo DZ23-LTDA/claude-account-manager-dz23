@@ -15,7 +15,7 @@
     "level": "N1",
     "type": "A",
     "area": "VIA",
-    "status": "NOT_STARTED"
+    "status": "VERIFIED"
   },
   {
     "id": "VIA-03",
@@ -501,7 +501,7 @@
     "level": "N2",
     "type": "A",
     "area": "UPC",
-    "status": "NOT_STARTED"
+    "status": "VERIFIED"
   },
   {
     "id": "UPC-06",
@@ -510,7 +510,7 @@
     "level": "N2",
     "type": "A",
     "area": "UPC",
-    "status": "NOT_STARTED"
+    "status": "VERIFIED"
   },
   {
     "id": "UPC-07",
@@ -519,7 +519,7 @@
     "level": "N2",
     "type": "A",
     "area": "UPC",
-    "status": "NOT_STARTED"
+    "status": "VERIFIED"
   },
   {
     "id": "UPC-08",
@@ -555,7 +555,7 @@
     "level": "N2",
     "type": "A",
     "area": "UPD",
-    "status": "NOT_STARTED"
+    "status": "VERIFIED"
   },
   {
     "id": "UPD-04",
@@ -564,7 +564,7 @@
     "level": "N2",
     "type": "A",
     "area": "UPD",
-    "status": "NOT_STARTED"
+    "status": "VERIFIED"
   },
   {
     "id": "UPD-05",
@@ -573,7 +573,7 @@
     "level": "N2",
     "type": "A",
     "area": "UPD",
-    "status": "NOT_STARTED"
+    "status": "VERIFIED"
   },
   {
     "id": "UPD-06",
@@ -582,7 +582,7 @@
     "level": "N2",
     "type": "A",
     "area": "UPD",
-    "status": "NOT_STARTED"
+    "status": "VERIFIED"
   },
   {
     "id": "UPD-07",
@@ -591,7 +591,7 @@
     "level": "N2",
     "type": "A",
     "area": "UPD",
-    "status": "NOT_STARTED"
+    "status": "VERIFIED"
   },
   {
     "id": "UPD-08",
@@ -645,7 +645,7 @@
     "level": "N2",
     "type": "A",
     "area": "INS",
-    "status": "NOT_STARTED"
+    "status": "VERIFIED"
   },
   {
     "id": "INS-06",
@@ -924,7 +924,7 @@
     "level": "N2",
     "type": "A",
     "area": "SUP",
-    "status": "NOT_STARTED"
+    "status": "VERIFIED"
   },
   {
     "id": "SUP-05",
