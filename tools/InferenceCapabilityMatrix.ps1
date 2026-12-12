@@ -72,8 +72,21 @@ function Test-InferenceCapabilityMatrix {
     $errors = New-Object System.Collections.Generic.List[string]
     if ($Matrix.schema -ne 'dz23-inference-capability/v1') { [void]$errors.Add('schema') }
     foreach ($entry in @($Matrix.entries)) {
-        if ($script:InferenceCapabilityStates -notcontains [string]$entry.classification) { [void]$errors.Add("classification:$($entry.feature)") }
-        if ([string]$entry.classification -ne 'NOT_TESTED' -and [string]$entry.classification -ne 'BLOCKED_BY_EXTERNAL_DEPENDENCY' -and [string]::IsNullOrWhiteSpace([string]$entry.evidence)) { [void]$errors.Add("evidence:$($entry.feature)") }
+        $feature = if ($entry.PSObject.Properties.Name -contains 'feature') { [string]$entry.feature } else { '<missing>' }
+        $classification = if ($entry.PSObject.Properties.Name -contains 'classification') { [string]$entry.classification } else { '' }
+        if ($script:InferenceCapabilityStates -notcontains $classification) { [void]$errors.Add("classification:$feature") }
+        $evidence = if ($entry.PSObject.Properties.Name -contains 'evidence') { [string]$entry.evidence } else { '' }
+        if ($classification -ne 'NOT_TESTED' -and $classification -ne 'BLOCKED_BY_EXTERNAL_DEPENDENCY' -and [string]::IsNullOrWhiteSpace($evidence)) { [void]$errors.Add("evidence:$feature") }
+        if ($entry.PSObject.Properties.Name -contains 'parityPercent' -and $null -ne $entry.parityPercent) {
+            try { $parity = [double]$entry.parityPercent; if ($parity -lt 0 -or $parity -gt 100) { [void]$errors.Add("parity:$feature") } } catch { [void]$errors.Add("parity:$feature") }
+        }
+        $runs = 0; $successes = 0
+        try { if ($entry.PSObject.Properties.Name -contains 'runs') { $runs = [int]$entry.runs }; if ($entry.PSObject.Properties.Name -contains 'successes') { $successes = [int]$entry.successes } } catch { [void]$errors.Add("sample:$feature") }
+        if ($runs -lt 0 -or $successes -lt 0 -or $successes -gt $runs) { [void]$errors.Add("sample:$feature") }
+        if ($runs -gt 0 -and ($entry.PSObject.Properties.Name -notcontains 'baselineRef' -or [string]::IsNullOrWhiteSpace([string]$entry.baselineRef))) { [void]$errors.Add("baseline:$feature") }
+        if ($entry.PSObject.Properties.Name -contains 'evidenceSha256' -and -not [string]::IsNullOrWhiteSpace([string]$entry.evidenceSha256) -and [string]$entry.evidenceSha256 -notmatch '^[0-9a-fA-F]{64}$') { [void]$errors.Add("evidence-hash:$feature") }
+        if ($entry.PSObject.Properties.Name -contains 'cause' -and -not [string]::IsNullOrWhiteSpace([string]$entry.cause) -and $script:InferenceCapabilityCauses -notcontains [string]$entry.cause) { [void]$errors.Add("cause:$feature") }
+        if ($entry.PSObject.Properties.Name -contains 'requirementType' -and [string]$entry.requirementType -notin @('','A','M','X')) { [void]$errors.Add("requirement-type:$feature") }
     }
     return [pscustomobject]@{ valid=($errors.Count -eq 0); errors=@($errors); entryCount=@($Matrix.entries).Count }
 }

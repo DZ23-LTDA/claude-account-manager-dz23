@@ -5,14 +5,26 @@ function Test-EvidenceRecordFreshness {
     param(
         [Parameter(Mandatory)][object]$Record,
         [Parameter(Mandatory)][ValidatePattern('^[0-9a-fA-F]{40}$')][string]$CurrentCommit,
-        [Parameter(Mandatory)][string]$EvidenceRoot
+        [Parameter(Mandatory)][string]$EvidenceRoot,
+        [Parameter(Mandatory)][string]$RepositoryPath
     )
 
+    $actualCommit = (& git -C $RepositoryPath rev-parse HEAD 2>$null | Out-String).Trim()
+    if ($actualCommit -notmatch '^[0-9a-fA-F]{40}$') {
+        return [pscustomobject]@{ fresh=$false; reason='repository-head-unavailable' }
+    }
+    if ($actualCommit.ToLowerInvariant() -ne $CurrentCommit.ToLowerInvariant()) {
+        return [pscustomobject]@{ fresh=$false; reason='repository-head-mismatch' }
+    }
+    $status = (& git -C $RepositoryPath status --porcelain 2>$null | Out-String).Trim()
+    if (-not [string]::IsNullOrWhiteSpace($status)) {
+        return [pscustomobject]@{ fresh=$false; reason='repository-tree-dirty' }
+    }
     $commit = [string]$Record.commit
     if ($commit -notmatch '^[0-9a-fA-F]{40}$') {
         return [pscustomobject]@{ fresh=$false; reason='invalid-commit' }
     }
-    if ($commit.ToLowerInvariant() -ne $CurrentCommit.ToLowerInvariant()) {
+    if ($commit.ToLowerInvariant() -ne $actualCommit.ToLowerInvariant()) {
         return [pscustomobject]@{ fresh=$false; reason='commit-mismatch' }
     }
     if ($Record.tree_clean -ne $true) {

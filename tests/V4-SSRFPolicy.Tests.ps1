@@ -32,4 +32,15 @@ Describe 'V4 SSRF endpoint policy' {
         (Test-InferenceRedirectAllowed -Location 'https://api.example.test/v1/messages' -AllowList $script:allow -ResolvedAddresses @('203.0.113.10')).allowed | Should -BeTrue
         (Test-InferenceRedirectAllowed -Location 'https://evil.example.test/v1/messages' -AllowList $script:allow).allowed | Should -BeFalse
     }
+
+    It 'blocks IPv6 loopback, unique-local, link-local and mapped loopback resolutions' {
+        foreach ($address in @('::1','fc00::1','fe80::1','::ffff:127.0.0.1')) {
+            (Test-InferenceEndpointAllowed -Uri 'https://api.example.test/v1/messages' -AllowList $script:allow -ResolvedAddresses @($address)).allowed | Should -BeFalse
+        }
+    }
+
+    It 'fails closed for an allowlist entry without optional address metadata' {
+        $minimal = @([pscustomobject]@{ scheme='https'; host='api.example.test'; port=443 })
+        (Test-InferenceEndpointAllowed -Uri 'https://api.example.test/v1/messages' -AllowList $minimal -ResolvedAddresses @('::1')).allowed | Should -BeFalse
+    }
 }

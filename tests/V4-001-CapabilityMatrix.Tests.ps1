@@ -40,4 +40,14 @@ Describe 'V4-001 capability matrix truth boundary' {
         $matrix = New-InferenceCapabilityMatrix
         { Add-InferenceCapability -Matrix $matrix -Provider 'fixture' -Model 'x' -ModelVersion '1' -ClaudeVersion '2.5' -Environment 'authorized-test' -Feature 'chat' -Classification 'PARTIAL' -Evidence 'report' -Runs 10 -Successes 11 -BaselineRef 'baseline' } | Should -Throw
     }
+
+    It 'rejects invalid serialized matrix fields' {
+        $matrix = [pscustomobject]@{
+            schema='dz23-inference-capability/v1'
+            entries=@([pscustomobject]@{ feature='chat'; classification='PARTIAL'; evidence='report'; parityPercent=999; runs=0; successes=1; evidenceSha256='bad'; cause='unknown'; requirementType='Z' })
+        }
+        $check = Test-InferenceCapabilityMatrix -Matrix $matrix
+        $check.valid | Should -BeFalse
+        $check.errors.Count | Should -BeGreaterThan 2
+    }
 }

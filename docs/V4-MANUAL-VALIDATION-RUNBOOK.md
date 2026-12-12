@@ -1,4 +1,4 @@
-# Runbook de homologação manual — V3 E1/E2 e V4 EV1–EV6
+# Runbook de homologação manual — V3 E1/E2 e V4 EV1–EV12
 
 Estado: roteiro preparado; nenhuma prova deste documento foi executada pelo agente.
 
