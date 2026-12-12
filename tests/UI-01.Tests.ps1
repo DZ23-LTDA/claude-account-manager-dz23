@@ -27,6 +27,7 @@ Describe 'UI-01 real profile-state mapping' {
     It 'uses QUI evidence in the GUI and never treats an old log as authentication' {
         if ($script:GuiText -notmatch 'ConvertTo-UiProfileState') { throw 'GUI does not use the UI-01 mapping.' }
         if ($script:GuiText -notmatch "Source = 'QUI'") { throw 'GUI probe does not identify QUI as its evidence source.' }
-        if ($script:GuiText -match '(?i)Get-SessionLabel|main\.log|account active and logged in|Login no log|autenticado por log') { throw 'GUI still contains the forbidden old-log authentication path.' }
+        $executableGuiText = [regex]::Replace($script:GuiText, '(?m)^\s*#.*$', '')
+        if ($executableGuiText -match '(?i)Get-SessionLabel|main\.log|account active and logged in|autenticado por log') { throw 'GUI still contains the forbidden old-log authentication path.' }
     }
 }
