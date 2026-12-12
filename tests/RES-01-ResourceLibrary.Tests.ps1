@@ -55,4 +55,12 @@ Describe 'RES-01/02/03/04/05/06 central Skills and MCP library' {
         $restoredAssignments = ConvertFrom-ResourceJson (Get-ResourceLibraryPaths $script:Root).Assignments
         $restoredAssignments.profiles.PSObject.Properties.Name | Should -Not -Contain 'profile-2'
     }
+
+    It 'publishes assignment JSON atomically without leaving temporary state' {
+        Set-ResourceAssignment -DataRoot $script:Root -ProfileId 'atomic-profile' -ResourceId 'safe-skill-1.0.0' | Out-Null
+        $paths = Get-ResourceLibraryPaths $script:Root
+        $assignments = ConvertFrom-ResourceJson $paths.Assignments
+        @($assignments.profiles.'atomic-profile') | Should -Contain 'safe-skill-1.0.0'
+        @(Get-ChildItem -LiteralPath $paths.Root -Filter 'assignments.json.tmp-*' -File -ErrorAction SilentlyContinue).Count | Should -Be 0
+    }
 }
