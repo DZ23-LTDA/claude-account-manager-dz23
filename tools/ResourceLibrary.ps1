@@ -90,12 +90,23 @@ function Get-ResourceCatalog {
     return ConvertFrom-ResourceJson $paths.Catalog
 }
 
+function Write-ResourceJsonAtomic {
+    param([Parameter(Mandatory)][string]$Path,[Parameter(Mandatory)][object]$Value)
+    $temporary = $Path + '.tmp-' + [guid]::NewGuid().ToString('N')
+    try {
+        $Value | ConvertTo-Json -Depth 12 | Set-Content -LiteralPath $temporary -Encoding UTF8
+        Move-Item -LiteralPath $temporary -Destination $Path -Force
+    } finally {
+        if (Test-Path -LiteralPath $temporary -PathType Leaf) {
+            Remove-Item -LiteralPath $temporary -Force -ErrorAction SilentlyContinue
+        }
+    }
+}
+
 function Save-ResourceCatalog {
     param([Parameter(Mandatory)][string]$DataRoot,[Parameter(Mandatory)][object]$Catalog)
     $paths = Initialize-ResourceLibrary $DataRoot
-    $tmp = $paths.Catalog + '.tmp-' + [guid]::NewGuid().ToString('N')
-    $Catalog | ConvertTo-Json -Depth 12 | Set-Content -LiteralPath $tmp -Encoding UTF8
-    Move-Item -LiteralPath $tmp -Destination $paths.Catalog -Force
+    Write-ResourceJsonAtomic -Path $paths.Catalog -Value $Catalog
 }
 
 function Import-ResourceDefinition {
@@ -141,7 +152,7 @@ function Set-ResourceAssignment {
     $current = @($assignments.profiles.$ProfileId | Where-Object { $_ -ne $ResourceId })
     if ($Enabled) { $current += $ResourceId }
     $assignments.profiles.$ProfileId = @($current | Sort-Object -Unique)
-    $assignments | ConvertTo-Json -Depth 12 | Set-Content -LiteralPath $paths.Assignments -Encoding UTF8
+    Write-ResourceJsonAtomic -Path $paths.Assignments -Value $assignments
     return [pscustomobject]@{ profileId=$ProfileId; resourceId=$ResourceId; enabled=$Enabled }
 }
 

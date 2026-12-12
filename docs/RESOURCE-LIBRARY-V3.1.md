@@ -16,6 +16,7 @@ explícita.
 
 - conflitos de mesmo ID são detectados por versão/hash e rejeitados antes de qualquer gravação;
 - atribuições são independentes por perfil;
+- catálogo e atribuições são publicados por substituição atômica, sem deixar estado temporário publicado;
 - backup cobre catálogo, atribuições e definições, sem copiar a própria pasta de backups;
 - restore cria rollback fora da raiz restaurada antes de substituir o estado;
 - nenhum segredo é persistido ou “mascarado” para permitir importação;
