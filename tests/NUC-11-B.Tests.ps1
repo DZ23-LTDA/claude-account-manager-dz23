@@ -7,6 +7,7 @@ BeforeAll {
         $parent = Join-Path ([IO.Path]::GetTempPath()) ('dz23-nuc11b-' + [guid]::NewGuid().ToString('N'))
         $root = Join-Path $parent 'data'
         New-Item -ItemType Directory -Path $root -Force | Out-Null
+        Set-Content -LiteralPath (Join-Path $root 'test-claude-version.txt') -Value 'fixture-known' -Encoding UTF8
         [pscustomobject]@{ Parent = $parent; Root = $root }
     }
 
@@ -99,6 +100,11 @@ AfterEach {
     It 'opens all registered profiles and confirms each isolated launch' {
         Invoke-Core @('-Adicionar', 'AbrirA') | Out-Null
         Invoke-Core @('-Adicionar', 'AbrirB') | Out-Null
+        # The TestMode version fixture is already smoke-approved. Mark it as
+        # known-good so this contract test never starts a real Claude process.
+        $cfg = Read-TestConfig
+        $cfg.ultimaVersaoClaude = 'fixture-known'
+        $cfg | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $script:Workspace.Root 'contas.json') -Encoding UTF8
         Invoke-Core @('-AbrirTodas') | Out-Null
 
         $ledger = @(Read-TestLedger)
