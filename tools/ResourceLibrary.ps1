@@ -69,6 +69,14 @@ function Test-ResourceSafePropertyNames {
     return $true
 }
 
+function Test-ResourceSafeContent {
+    param([Parameter(Mandatory)][AllowEmptyString()][string]$Content)
+    $secretValue = '(?i)(?:api[_-]?key|access[_-]?token|refresh[_-]?token|bearer|password|secret)\s*[:=]\s*["'' ]*[A-Za-z0-9_\-.]{8,}'
+    if ($Content -match $secretValue) { return $false }
+    if ($Content -match '(?i)\b(?:sk-[A-Za-z0-9]{16,}|gh[pousr]_[A-Za-z0-9]{16,}|xox[baprs]-[A-Za-z0-9-]{16,})\b') { return $false }
+    return $true
+}
+
 function Get-ResourceId {
     param([Parameter(Mandatory)][string]$Name,[Parameter(Mandatory)][string]$Version)
     $safe = (($Name + '-' + $Version) -replace '[^A-Za-z0-9._-]', '-').Trim('-')
@@ -109,13 +117,14 @@ function Import-ResourceDefinition {
         $content = Get-Content -LiteralPath $SourcePath -Raw -Encoding UTF8
         if ([string]::IsNullOrWhiteSpace($content)) { throw 'Skill definition is empty.' }
     }
+    if (-not (Test-ResourceSafeContent $content)) { throw 'Resource definition contains a secret-like value; import refused.' }
     $hash = ([Security.Cryptography.SHA256]::Create()).ComputeHash([Text.Encoding]::UTF8.GetBytes($content))
     $sha = ([BitConverter]::ToString($hash) -replace '-','').ToLowerInvariant()
     $definitionPath = Join-Path $paths.Definitions ($id + $(if ($Type -eq 'MCP') { '.json' } else { '.md' }))
-    Set-Content -LiteralPath $definitionPath -Value $content -Encoding UTF8
     $catalog = Get-ResourceCatalog $DataRoot
     $existing = @($catalog.resources | Where-Object { $_.id -eq $id })
     if ($existing.Count -gt 0 -and $existing[0].sha256 -ne $sha) { throw "Resource conflict: $id already has different content." }
+    Set-Content -LiteralPath $definitionPath -Value $content -Encoding UTF8
     $entry = [pscustomobject]@{ id=$id; name=$Name; version=$Version; type=$Type; sha256=$sha; definition=(Split-Path $definitionPath -Leaf); executable=$false; importedAtUtc=[DateTime]::UtcNow.ToString('o') }
     $catalog.resources = @($catalog.resources | Where-Object { $_.id -ne $id }) + $entry
     Save-ResourceCatalog $DataRoot $catalog
