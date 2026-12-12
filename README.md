@@ -17,6 +17,31 @@
 > [!WARNING]
 > This is a **community workaround**, not an official feature, and it is **not affiliated with Anthropic**. "Claude" is a trademark of Anthropic and is mentioned only to say which app this works with.
 
+> [!IMPORTANT]
+> **Verification boundary (12 December 2026):** isolated profile management, installation/rollback, Skills/MCP resource handling, and the local inference gateway contract are verified by automated fixtures. Real authenticated accounts, real provider inference, and parity with the official Claude Desktop interface remain **BLOCKED_EXTERNAL** until they are reproduced in a disposable Windows environment with authorized test accounts. This repository does not claim full Claude Desktop parity or release readiness.
+
+## Two distinct operating modes
+
+Claude Account Manager DZ23 keeps two concepts separate:
+
+| Mode | Current state | What the evidence proves |
+| --- | --- | --- |
+| Official Claude accounts | `PARTIAL` / `BLOCKED_EXTERNAL` | Isolated profile creation, simultaneous fixture launches, registration/rename/removal, preservation and rollback pass. Real sign-in of two authorized accounts has not been run in this environment. |
+| Third-party inference | `EXPERIMENTAL` / fixture-verified | Loopback gateway contract, streaming fragments, profile-key authentication, allowlists and SSRF fail-closed behavior pass. A real provider, OAuth flow or external-model parity is not claimed. |
+
+The manager is independent administration around the official app. It does not modify Claude Desktop binaries, replace its interface, share credentials, bypass provider limits, or declare unsupported providers. See the [V4 validation runbook](docs/V4-MANUAL-VALIDATION-RUNBOOK.md), [gateway fixture boundary](docs/V4-GATEWAY-FIXTURE.md), [compatibility audit](docs/V4-POWERSHELL-COMPATIBILITY-AUDIT-2026-12-12.md), and [security policy](SECURITY.md).
+
+### Verification snapshot
+
+- **10/10** targeted V4 tests pass in PowerShell 7 and Windows PowerShell 5.1.
+- **8/8** installer, rollback and legal-artifact tests pass in both test environments.
+- **45/45** isolated account/profile, Skills/MCP, gateway, inference-policy and VIA fixture tests pass in PowerShell 7.
+- The exact CI status and SHA are authoritative on the [GitHub Actions page](https://github.com/DZ23-LTDA/claude-account-manager-dz23/actions); do not infer external homologation from fixture results.
+
+### What is not verified
+
+The following require a disposable Windows VM, an authorized test account or provider, and owner-signed evidence: two real authenticated accounts used concurrently, real external inference in the original Claude interface, Cowork/Computer Use/browser parity, provider-specific OAuth/API behavior, update/soak behavior, and the complete EV1–EV12 external run. Until then, the project remains `NOT_RELEASE_READY`.
+
 ## 📌 What Claude Contas is
 
 **Version of this distribution:** 2.5.0. The 2.4.1/2.4.2 notes below are historical and do not replace the current distribution behavior or checklist.
