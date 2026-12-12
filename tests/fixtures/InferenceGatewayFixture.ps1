@@ -46,11 +46,17 @@ function Write-JsonResponse {
 
 function Write-SseEvent {
     param($Context, [string]$Event, [object]$Payload)
-    $text = 'event: {0}`n' -f $Event
-    $text += 'data: {0}`n`n' -f ($Payload | ConvertTo-Json -Depth 12 -Compress)
+    $text = Get-SseEventText $Event $Payload
     $bytes = [Text.Encoding]::UTF8.GetBytes($text)
     $Context.Response.OutputStream.Write($bytes, 0, $bytes.Length)
     $Context.Response.OutputStream.Flush()
+}
+
+function Get-SseEventText {
+    param([string]$Event, [object]$Payload)
+    $text = "event: $Event`n"
+    $text += "data: $(($Payload | ConvertTo-Json -Depth 12 -Compress))`n`n"
+    return $text
 }
 
 function Get-BearerToken($Request) {
@@ -121,13 +127,22 @@ try {
             $context.Response.ContentType = 'text/event-stream'
             $context.Response.Headers['Cache-Control'] = 'no-cache'
             $context.Response.KeepAlive = $false
-            $context.Response.SendChunked = $true
-            Write-SseEvent $context 'message_start' ([ordered]@{ type='message_start'; message=[ordered]@{ id='msg_fixture'; type='message'; role='assistant'; model=$Model; content=@(); stop_reason=$null } })
-            Write-SseEvent $context 'content_block_start' ([ordered]@{ type='content_block_start'; index=0; content_block=[ordered]@{ type='text'; text='' } })
-            Write-SseEvent $context 'content_block_delta' ([ordered]@{ type='content_block_delta'; index=0; delta=[ordered]@{ type='text_delta'; text='fixture-response' } })
-            Write-SseEvent $context 'content_block_stop' ([ordered]@{ type='content_block_stop'; index=0 })
-            Write-SseEvent $context 'message_delta' ([ordered]@{ type='message_delta'; delta=[ordered]@{ stop_reason='end_turn'; stop_sequence=$null }; usage=[ordered]@{ input_tokens=0; output_tokens=1 } })
-            Write-SseEvent $context 'message_stop' ([ordered]@{ type='message_stop' })
+            $events = @(
+                (Get-SseEventText 'message_start' ([ordered]@{ type='message_start'; message=[ordered]@{ id='msg_fixture'; type='message'; role='assistant'; model=$Model; content=@(); stop_reason=$null } }))
+                (Get-SseEventText 'content_block_start' ([ordered]@{ type='content_block_start'; index=0; content_block=[ordered]@{ type='text'; text='' } }))
+                (Get-SseEventText 'content_block_delta' ([ordered]@{ type='content_block_delta'; index=0; delta=[ordered]@{ type='text_delta'; text='fixture-response' } }))
+                (Get-SseEventText 'content_block_stop' ([ordered]@{ type='content_block_stop'; index=0 }))
+                (Get-SseEventText 'message_delta' ([ordered]@{ type='message_delta'; delta=[ordered]@{ stop_reason='end_turn'; stop_sequence=$null }; usage=[ordered]@{ input_tokens=0; output_tokens=1 } }))
+                (Get-SseEventText 'message_stop' ([ordered]@{ type='message_stop' }))
+            )
+            $allBytes = [Text.Encoding]::UTF8.GetBytes(($events -join ''))
+            $context.Response.SendChunked = $false
+            $context.Response.ContentLength64 = $allBytes.Length
+            foreach ($eventText in $events) {
+                $eventBytes = [Text.Encoding]::UTF8.GetBytes($eventText)
+                $context.Response.OutputStream.Write($eventBytes, 0, $eventBytes.Length)
+                $context.Response.OutputStream.Flush()
+            }
             $context.Response.Close()
             $status = 200
         } catch {
