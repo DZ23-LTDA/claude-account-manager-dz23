@@ -588,6 +588,13 @@ function Get-ClaudeLauncher {
 }
 
 function Get-ClaudeVersion {
+    if ($TestMode) {
+        $fixtureVersionPath = Join-Path $Base 'test-claude-version.txt'
+        if (Test-Path -LiteralPath $fixtureVersionPath -PathType Leaf) {
+            $fixtureVersion = (Get-Content -LiteralPath $fixtureVersionPath -Raw -Encoding UTF8).Trim()
+            if ($fixtureVersion) { return $fixtureVersion }
+        }
+    }
     $p = Get-ClaudePackage
     if ($p) { return [string]$p.Version }
     $legacy = Get-ChildItem (Join-Path $env:LOCALAPPDATA 'AnthropicClaude') -Directory -Filter 'app-*' -ErrorAction SilentlyContinue |
@@ -1930,15 +1937,17 @@ function Invoke-Abrir([string]$nome) {
 
 
 function Invoke-AbrirTodas {
+    # VIA-05 may run the isolated smoke, which acquires lifecycle.lock itself.
+    # Run that gate before taking the open-all lock to avoid lock re-entry.
+    if (-not (Invoke-VersionCompatibilityGate)) {
+        return $false
+    }
     $lifecycleLock = Enter-ExclusiveFileLock (Join-Path (Join-Path $Base 'locks') 'lifecycle.lock') 'operação de perfil'
     try {
     $operationLock = Enter-ExclusiveFileLock (Join-Path (Join-Path $Base 'locks') 'open-all.lock') 'abertura de todos os perfis'
     try {
     $cfg = Get-Config
     if (-not $TestMode -and -not (Get-ClaudeLauncher)) { throw (T 'O Claude Desktop não está instalado.' 'Claude Desktop is not installed.') }
-    if (-not (Invoke-VersionCompatibilityGate)) {
-        return $false
-    }
     $targets = [System.Collections.Generic.List[object]]::new()
     if (@(Get-DefaultInstance).Count -eq 0) {
         $targets.Add([pscustomobject]@{ nome = $cfg.principal.nome; pasta = $null })
