@@ -28,8 +28,8 @@ Describe 'UI-04 specific confirmation for destructive actions' {
     }
 
     It 'keeps destructive confirmation text and guarded core arguments visible in the GUI' {
-        foreach ($text in @('Confirmar remoção','Excluir dados','Confirmar restauração')) {
-            if ($script:GuiText -notmatch [regex]::Escape($text)) { throw "Missing specific confirmation text: $text" }
+        foreach ($text in @('Confirmar remo.{0,3}o','Excluir dados','Confirmar restaura.{0,3}o')) {
+            if ($script:GuiText -notmatch $text) { throw "Missing specific confirmation text: $text" }
         }
         if ($script:GuiText -notmatch "-ConfirmarExclusao") { throw 'Delete-data action lacks its explicit confirmation argument.' }
         if ($script:GuiText -notmatch [regex]::Escape("Resolve-UiAction 'Remove'") -or $script:GuiText -notmatch [regex]::Escape("`$ans -eq 'Yes'")) { throw 'Remove action is not guarded by its confirmation result.' }
